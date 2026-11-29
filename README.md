@@ -1,36 +1,133 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# NOIR ULN — Minimalist Streetwear & Fashion E-Commerce
 
-## Getting Started
+Full-stack minimalist streetwear and contemporary fashion e-commerce application built with **Next.js App Router**, **TypeScript (strict mode)**, **Tailwind CSS**, **PostgreSQL**, **Prisma ORM**, **Zod**, and **Zustand**.
 
-First, run the development server:
+All product pricing is in **Mongolian Tugrik (MNT)** and the UI supports **Mongolian (`mn`)** and **English (`en`)**.
+
+---
+
+## Tech Stack
+
+- **Framework:** Next.js 16 (App Router, React 19, `proxy.ts`, Cache Components)
+- **Language:** TypeScript (`strict: true`)
+- **Styling:** Tailwind CSS v4
+- **Database & ORM:** PostgreSQL + Prisma ORM (`@prisma/client`)
+- **Validation:** Zod v4
+- **Client State:** Zustand v5
+
+---
+
+## Project Architecture
+
+```text
+├── prisma/
+│   └── schema.prisma              # PostgreSQL datasource, Prisma generator, core enums
+├── public/                        # Static assets
+├── src/
+│   ├── app/
+│   │   ├── (shop)/                # Customer storefront route group (/, /products, ...)
+│   │   ├── (admin)/admin/         # Server-protected admin route group (/admin/...)
+│   │   ├── api/                   # REST / Route Handlers (/api/health, /api/admin/health)
+│   │   ├── globals.css            # Tailwind CSS v4 design tokens
+│   │   ├── layout.tsx             # Root layout
+│   │   ├── error.tsx              # Global error boundary
+│   │   └── not-found.tsx          # Global 404 UI
+│   ├── components/
+│   │   ├── ui/                    # Atomic UI primitives (Button, Badge, Card, Empty/Error/Loading)
+│   │   ├── shared/                # Cross-cutting components (PriceDisplay, LocaleSwitcher, PageHeader)
+│   │   ├── layout/                # StorefrontShell and AdminShell
+│   │   ├── storefront/            # Customer storefront domain components
+│   │   └── admin/                 # Admin dashboard domain components
+│   ├── config/                    # Env validation (client & server-only) and i18n dictionary
+│   ├── constants/                 # Store, route, and auth constants
+│   ├── db/                        # Server-only Prisma singleton, transactions, DB health check
+│   ├── hooks/                     # Client React hooks (useLocale, useMounted)
+│   ├── lib/
+│   │   ├── auth/                  # Server-only session & RBAC authorization guards
+│   │   └── utils/                 # Pure utilities (cn, MNT currency formatter, API responses)
+│   ├── schemas/                   # Zod validation schemas (env, pagination, IDs, MNT amounts)
+│   ├── services/                  # Business logic layer & domain error classes
+│   ├── stores/                    # Zustand client stores (UI preferences, cart references)
+│   ├── types/                     # Strict TypeScript interfaces & API contracts
+│   └── proxy.ts                   # Next.js 16 request proxy (security headers)
+├── .env.example                   # Environment variable template
+├── next.config.ts
+├── tsconfig.json
+└── package.json
+```
+
+### Architectural Principles
+
+1. **Strict Layer Separation:** Route Handlers validate inputs with Zod and delegate business logic to `src/services/`, which coordinate PostgreSQL operations via `src/db/`.
+2. **Server-Only Secrets & Auth:** `src/config/env.server.ts`, `src/db/`, `src/lib/auth/`, and `src/services/` import `server-only` to guarantee database credentials, `AUTH_SECRET`, and QPay credentials never enter browser bundles.
+3. **Never Trust Client Authority:** Cart state in Zustand holds only `{ productId, variantId, quantity }`. Prices, discounts, stock quantities, and user roles are always resolved authoritatively on the server.
+4. **Fail-Closed Admin Boundary:** Both `(admin)/admin/layout.tsx` and `/api/admin/*` enforce server-side session and `ADMIN` role verification.
+
+---
+
+## Local Setup Instructions
+
+### 1. Prerequisites
+
+- Node.js `>= 20.19` (or `>= 22.13` / `23.x`)
+- PostgreSQL `15+` running locally or via Docker/managed database
+
+### 2. Install Dependencies
+
+```bash
+npm install
+```
+
+### 3. Configure Environment Variables
+
+Copy `.env.example` to `.env` and fill in your PostgreSQL, authentication, and QPay credentials:
+
+```bash
+cp .env.example .env
+```
+
+Required server variables (never prefix with `NEXT_PUBLIC_`):
+- `DATABASE_URL` — PostgreSQL connection string (`postgresql://USER:PASSWORD@HOST:5432/DB_NAME?schema=public`)
+- `AUTH_SECRET` — Cryptographically random secret (minimum 32 characters)
+- `QPAY_BASE_URL`, `QPAY_USERNAME`, `QPAY_PASSWORD`, `QPAY_INVOICE_CODE`, `QPAY_WEBHOOK_SECRET` — Server-side QPay gateway credentials
+
+Public variables:
+- `NEXT_PUBLIC_APP_NAME` — Brand name displayed in metadata
+- `NEXT_PUBLIC_APP_URL` — Public site URL
+- `NEXT_PUBLIC_DEFAULT_LOCALE` — Default UI locale (`mn` or `en`)
+
+### 4. Generate Prisma Client & Verify Database
+
+```bash
+npm run db:validate
+npm run db:generate
+```
+
+Once Phase 02 database models are added, apply migrations with:
+
+```bash
+npm run db:migrate
+```
+
+### 5. Run Development Server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
+- Storefront shell: `/`
+- Protected admin boundary: `/admin`
+- Health check API: `/api/health`
+- Protected admin health API: `/api/admin/health` (returns `401 Unauthorized` without a verified admin session)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Verification Commands
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run typecheck   # Generates Next.js route types and runs tsc --noEmit
+npm run lint        # Runs ESLint (Next.js core-web-vitals + TypeScript rules)
+npm run build       # Production build verification
+npm run db:validate # Validates prisma/schema.prisma
+```

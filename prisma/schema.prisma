@@ -1,0 +1,39 @@
+// Prisma schema — Phase 01: Initial PostgreSQL & Client configuration
+// Full domain models (User, Category, Product, ProductVariant, Order, OrderItem, Payment, etc.)
+// will be designed and migrated in Phase 02.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  CUSTOMER
+  ADMIN
+}
+
+enum Locale {
+  MN
+  EN
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAID
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  EXPIRED
+  REFUNDED
+}
