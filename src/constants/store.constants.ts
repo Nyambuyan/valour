@@ -1,13 +1,13 @@
 import type { CurrencyCode, Locale, StoreNavigationItem } from "@/types";
 
-export const STORE_NAME = "NOIR ULN" as const;
+export const STORE_NAME = "VALOUR" as const;
 
 export const DEFAULT_CURRENCY: CurrencyCode = "MNT";
 export const CURRENCY_SYMBOL = "₮" as const;
 
 export const SUPPORTED_LOCALES: readonly Locale[] = ["mn", "en"] as const;
 export const DEFAULT_LOCALE: Locale = "mn";
-export const LOCALE_COOKIE_NAME = "noir_locale" as const;
+export const LOCALE_COOKIE_NAME = "valour_locale" as const;
 
 export const DEFAULT_PAGE_SIZE = 24;
 export const MAX_PAGE_SIZE = 100;

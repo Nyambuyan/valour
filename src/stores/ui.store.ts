@@ -30,7 +30,7 @@ export const useUiStore = create<UiState>()(
       setMobileNavOpen: (isMobileNavOpen) => set({ isMobileNavOpen }),
     }),
     {
-      name: "noir-ui-preferences",
+      name: "valour-ui-preferences",
       partialize: (state) => ({ locale: state.locale }),
     },
   ),

@@ -1,4 +1,4 @@
-import type { CurrencyCode, LocalizedText } from "./common.types";
+import type { CurrencyCode, Locale, LocalizedText } from "./common.types";
 
 /**
  * Core e-commerce domain types.
@@ -39,4 +39,52 @@ export interface CartLineInput {
 export interface StoreNavigationItem {
   href: string;
   label: LocalizedText;
+}
+
+export interface ProductMediaItem {
+  url: string;
+  alt: LocalizedText;
+  width: number;
+  height: number;
+}
+
+export interface ProductVariantSummary {
+  id: string;
+  label: string;
+  sku: string;
+  inStock: boolean;
+}
+
+export interface ProductCardData {
+  id: string;
+  slug: string;
+  name: LocalizedText;
+  category: LocalizedText;
+  priceMnt: number;
+  compareAtPriceMnt?: number;
+  primaryImage: ProductMediaItem;
+  secondaryImage?: ProductMediaItem;
+  badge?: LocalizedText;
+  variants: readonly ProductVariantSummary[];
+  inStock: boolean;
+}
+
+export interface SelectOption {
+  value: string;
+  label: string;
+  disabled?: boolean;
+}
+
+export type ToastTone = "success" | "error" | "info" | "warning";
+
+export interface ToastItem {
+  id: string;
+  title: string;
+  description?: string;
+  tone: ToastTone;
+  durationMs: number;
+}
+
+export interface LocalizedProp {
+  locale: Locale;
 }

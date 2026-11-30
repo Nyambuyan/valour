@@ -1,3 +1,3 @@
-// Domain storefront components (ProductGrid, ProductCard, CartDrawer, CheckoutForm, etc.)
-// will be implemented in the storefront UI phases.
-export {};
+export { DesignSystemShowcase } from "./DesignSystemShowcase";
+export { ProductCard } from "./ProductCard";
+export type { ProductCardProps } from "./ProductCard";

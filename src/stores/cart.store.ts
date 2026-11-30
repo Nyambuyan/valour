@@ -75,7 +75,7 @@ export const useCartStore = create<CartState>()(
       clearCart: () => set({ items: [] }),
     }),
     {
-      name: "noir-cart-items",
+      name: "valour-cart-items",
     },
   ),
 );

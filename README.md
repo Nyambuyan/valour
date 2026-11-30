@@ -1,4 +1,4 @@
-# NOIR ULN — Minimalist Streetwear & Fashion E-Commerce
+# VALOUR — Minimalist Streetwear & Fashion E-Commerce
 
 Full-stack minimalist streetwear and contemporary fashion e-commerce application built with **Next.js App Router**, **TypeScript (strict mode)**, **Tailwind CSS**, **PostgreSQL**, **Prisma ORM**, **Zod**, and **Zustand**.
 

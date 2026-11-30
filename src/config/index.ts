@@ -1,6 +1,7 @@
 export { clientEnv } from "./env.client";
 export {
   PHASE_ONE_DICTIONARY,
+  UI_DICTIONARY,
   isSupportedLocale,
   pickLocalizedText,
   resolveLocale,

@@ -1,37 +1,52 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-type ButtonVariant = "primary" | "secondary" | "outline" | "ghost";
-type ButtonSize = "sm" | "md" | "lg";
+export type ButtonVariant =
+  | "primary"
+  | "secondary"
+  | "outline"
+  | "ghost"
+  | "danger";
+
+export type ButtonSize = "sm" | "md" | "lg" | "icon";
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
   size?: ButtonSize;
+  fullWidth?: boolean;
   isLoading?: boolean;
+  leftIcon?: ReactNode;
+  rightIcon?: ReactNode;
   children: ReactNode;
 }
 
 const VARIANT_STYLES: Record<ButtonVariant, string> = {
   primary:
-    "bg-neutral-950 text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200",
+    "border border-[var(--accent-solid)] bg-[var(--accent-solid)] text-[var(--accent-contrast)] hover:opacity-88",
   secondary:
-    "bg-neutral-100 text-neutral-950 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-50 dark:hover:bg-neutral-700",
+    "border border-transparent bg-[var(--bg-muted)] text-[var(--text-primary)] hover:border-[var(--border-hairline)] hover:bg-[var(--border-hairline)]",
   outline:
-    "border border-neutral-300 bg-transparent text-neutral-950 hover:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-50 dark:hover:bg-neutral-900",
+    "border border-[var(--border-hairline)] bg-transparent text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface)]",
   ghost:
-    "bg-transparent text-neutral-700 hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-300 dark:hover:bg-neutral-900 dark:hover:text-white",
+    "border border-transparent bg-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)]",
+  danger:
+    "border border-red-700 bg-red-700 text-white hover:bg-red-800 dark:border-red-600 dark:bg-red-600 dark:hover:bg-red-500",
 };
 
 const SIZE_STYLES: Record<ButtonSize, string> = {
-  sm: "h-8 px-3 text-xs tracking-wide",
-  md: "h-10 px-5 text-sm tracking-wide",
-  lg: "h-12 px-7 text-sm tracking-wider",
+  sm: "h-9 px-3.5 text-[11px] tracking-[0.14em]",
+  md: "h-11 px-5 text-xs tracking-[0.16em]",
+  lg: "h-13 px-8 text-xs tracking-[0.18em]",
+  icon: "h-10 w-10 p-0 text-xs",
 };
 
 export function Button({
   variant = "primary",
   size = "md",
+  fullWidth = false,
   isLoading = false,
+  leftIcon,
+  rightIcon,
   disabled,
   className,
   type = "button",
@@ -42,10 +57,12 @@ export function Button({
     <button
       type={type}
       disabled={disabled || isLoading}
+      aria-busy={isLoading || undefined}
       className={cn(
-        "inline-flex items-center justify-center gap-2 font-medium uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 disabled:cursor-not-allowed disabled:opacity-50 dark:focus-visible:outline-white",
+        "ease-editorial inline-flex cursor-pointer items-center justify-center gap-2 font-medium uppercase transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--border-strong)] disabled:cursor-not-allowed disabled:opacity-45",
         VARIANT_STYLES[variant],
         SIZE_STYLES[size],
+        fullWidth ? "w-full" : undefined,
         className,
       )}
       {...props}
@@ -55,8 +72,11 @@ export function Button({
           aria-hidden="true"
           className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent"
         />
-      ) : null}
+      ) : (
+        leftIcon
+      )}
       {children}
+      {!isLoading ? rightIcon : null}
     </button>
   );
 }
