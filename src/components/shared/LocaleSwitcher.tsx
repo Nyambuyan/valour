@@ -1,47 +1,41 @@
 "use client";
 
+import { Fragment } from "react";
 import { SUPPORTED_LOCALES } from "@/constants";
 import { useLocale } from "@/hooks";
 import { cn } from "@/lib/utils";
 
 export interface LocaleSwitcherProps {
   className?: string;
+  label?: string;
 }
 
 /**
- * Interactive MN / EN language switcher persisting to both Zustand and a cookie.
+ * "mn / en" mono toggle. Persists to a cookie so Server Components render the
+ * chosen language, then refreshes the route.
  */
-export function LocaleSwitcher({ className }: LocaleSwitcherProps) {
+export function LocaleSwitcher({ className, label = "Language" }: LocaleSwitcherProps) {
   const { locale, setLocale } = useLocale();
 
   return (
-    <div
-      role="group"
-      aria-label="Language switcher"
-      className={cn(
-        "inline-flex items-center border border-neutral-300 dark:border-neutral-700",
-        className,
-      )}
-    >
-      {SUPPORTED_LOCALES.map((item) => {
-        const isActive = locale === item;
-        return (
+    <div role="group" aria-label={label} className={cn("mono", className)} style={{ display: "flex", gap: 8 }}>
+      {SUPPORTED_LOCALES.map((item, i) => (
+        <Fragment key={item}>
+          {i > 0 ? (
+            <span aria-hidden="true" className="muted">
+              /
+            </span>
+          ) : null}
           <button
-            key={item}
             type="button"
+            aria-pressed={locale === item}
             onClick={() => setLocale(item)}
-            aria-pressed={isActive}
-            className={cn(
-              "px-2.5 py-1 text-[11px] font-medium tracking-[0.14em] uppercase transition-colors",
-              isActive
-                ? "bg-neutral-950 text-white dark:bg-white dark:text-neutral-950"
-                : "text-neutral-600 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white",
-            )}
+            className={locale === item ? undefined : "muted"}
           >
             {item}
           </button>
-        );
-      })}
+        </Fragment>
+      ))}
     </div>
   );
 }

@@ -1,17 +1,26 @@
-import { Suspense } from "react";
-import { DesignSystemShowcase } from "@/components/storefront";
-import { ProductGridSkeleton } from "@/components/ui";
-import { getRequestLocale } from "@/config/locale.server";
+import { AboutSection } from "@/components/storefront/home/AboutSection";
+import { DropListSignup } from "@/components/storefront/home/DropListSignup";
+import { DropSection } from "@/components/storefront/home/DropSection";
+import { HeroSection } from "@/components/storefront/home/HeroSection";
+import { StoreGrid } from "@/components/storefront/home/StoreGrid";
+import { TypeMarquee } from "@/components/storefront/home/TypeMarquee";
+import { WardrobeTiles } from "@/components/storefront/home/WardrobeTiles";
 
-async function StorefrontShowcaseContent() {
-  const locale = await getRequestLocale();
-  return <DesignSystemShowcase locale={locale} />;
-}
-
+/**
+ * Valour home — section order follows the design canvas:
+ * hero → (01) drop → type band → (02) wardrobes → (03) store → (04) about → (05) drop list.
+ * Catalogue data comes from the shop layout's StorefrontProvider.
+ */
 export default function ShopHomePage() {
   return (
-    <Suspense fallback={<ProductGridSkeleton count={3} />}>
-      <StorefrontShowcaseContent />
-    </Suspense>
+    <>
+      <HeroSection />
+      <DropSection />
+      <TypeMarquee />
+      <WardrobeTiles />
+      <StoreGrid />
+      <AboutSection />
+      <DropListSignup />
+    </>
   );
 }

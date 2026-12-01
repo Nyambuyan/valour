@@ -19,11 +19,22 @@ export type {
   MoneyMnt,
   OrderStatus,
   PaymentStatus,
-  ProductCardData,
-  ProductMediaItem,
-  ProductVariantSummary,
   SelectOption,
   StoreNavigationItem,
+  ToastAction,
   ToastItem,
   ToastTone,
 } from "./domain.types";
+
+export type {
+  DepartmentKey,
+  ProductAvailability,
+  ProductGender,
+  StorefrontCatalog,
+  StorefrontColor,
+  StorefrontDrop,
+  StorefrontProduct,
+  StorefrontVariant,
+  StorefrontWardrobe,
+  WardrobeSlug,
+} from "./catalog.types";

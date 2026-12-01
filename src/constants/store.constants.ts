@@ -26,3 +26,8 @@ export const STORE_NAVIGATION_ITEMS: readonly StoreNavigationItem[] = [
     label: { mn: "Цуглуулга", en: "Collections" },
   },
 ] as const;
+
+/** Public social profiles. Replace with the store's real handles before launch. */
+export const STORE_SOCIAL = {
+  instagram: "https://www.instagram.com/",
+} as const;

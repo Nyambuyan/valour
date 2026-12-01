@@ -14,6 +14,7 @@ All product pricing is in **Mongolian Tugrik (MNT)** and the UI supports **Mongo
 - **Database & ORM:** PostgreSQL + Prisma ORM (`@prisma/client`)
 - **Validation:** Zod v4
 - **Client State:** Zustand v5
+- **Design:** "Valour — Store Website" canvas (Archivo, DM Mono, Instrument Serif; styles in `src/app/valour.css`)
 
 ---
 
@@ -96,18 +97,18 @@ Public variables:
 - `NEXT_PUBLIC_APP_URL` — Public site URL
 - `NEXT_PUBLIC_DEFAULT_LOCALE` — Default UI locale (`mn` or `en`)
 
-### 4. Generate Prisma Client & Verify Database
+### 4. Create the Database Schema & Seed Demo Data
 
 ```bash
-npm run db:validate
-npm run db:generate
+npm run db:migrate   # applies prisma/migrations to DATABASE_URL
+npm run db:seed      # resets all tables and loads the Valour demo catalogue
 ```
 
-Once Phase 02 database models are added, apply migrations with:
-
-```bash
-npm run db:migrate
-```
+The seed (`prisma/seed.ts`, data in `prisma/data/catalog.ts`) creates the three wardrobes
+(Gorpcore, Old Money, Street), Drop 005 (live) and Drop 006 (upcoming), 12 products with
+3 colours each and 132 size/colour variants, two coupons (`WELCOME10`, `ALTITUDE20K`), demo
+users and reviews. **It deletes existing rows first — never run it against production.**
+`npm run db:reset` drops the database, re-applies migrations and re-seeds.
 
 ### 5. Run Development Server
 

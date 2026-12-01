@@ -1,10 +1,4 @@
 export { AdminShell } from "./AdminShell";
 export type { AdminShellProps } from "./AdminShell";
-export { CartDrawer } from "./CartDrawer";
-export type { CartDrawerProps } from "./CartDrawer";
-export { Footer } from "./Footer";
-export type { FooterProps } from "./Footer";
-export { Navbar } from "./Navbar";
-export type { NavbarProps } from "./Navbar";
 export { StorefrontShell } from "./StorefrontShell";
 export type { StorefrontShellProps } from "./StorefrontShell";

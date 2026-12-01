@@ -1,23 +1,37 @@
 import type { ReactNode } from "react";
-import type { Locale } from "@/types";
-import { CartDrawer } from "./CartDrawer";
-import { Footer } from "./Footer";
-import { Navbar } from "./Navbar";
+import { QuickView } from "@/components/storefront/QuickView";
+import { StorefrontProvider } from "@/components/storefront/StorefrontProvider";
+import type { Locale, StorefrontCatalog } from "@/types";
+import { AnnouncementBar } from "./AnnouncementBar";
+import { BagDrawer } from "./BagDrawer";
+import { OverlayScrim } from "./OverlayScrim";
+import { SiteFooter } from "./SiteFooter";
+import { SiteHeader } from "./SiteHeader";
+import { SiteMenu } from "./SiteMenu";
 
 export interface StorefrontShellProps {
   locale: Locale;
+  catalog: StorefrontCatalog;
   children: ReactNode;
 }
 
-export function StorefrontShell({ locale, children }: StorefrontShellProps) {
+/**
+ * Valour storefront chrome: announcement marquee, sticky header, full-screen menu,
+ * footer, and the quick-view / bag drawers shared by every storefront page.
+ */
+export function StorefrontShell({ locale, catalog, children }: StorefrontShellProps) {
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      <Navbar locale={locale} />
-      <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-5 py-10 sm:px-8 sm:py-14">
-        {children}
-      </main>
-      <Footer locale={locale} />
-      <CartDrawer locale={locale} />
-    </div>
+    <StorefrontProvider locale={locale} catalog={catalog}>
+      <div className="vl" id="top">
+        <AnnouncementBar locale={locale} />
+        <SiteHeader />
+        <main>{children}</main>
+        <SiteFooter />
+        <SiteMenu />
+        <OverlayScrim />
+        <QuickView />
+        <BagDrawer />
+      </div>
+    </StorefrontProvider>
   );
 }

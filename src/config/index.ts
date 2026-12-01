@@ -6,3 +6,4 @@ export {
   pickLocalizedText,
   resolveLocale,
 } from "./i18n";
+export * from "./storefront-copy";
