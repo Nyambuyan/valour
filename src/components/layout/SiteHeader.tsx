@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { AUTH_COPY, HEADER_COPY } from "@/config";
+import { AUTH_COPY, HEADER_COPY, SEARCH_COPY } from "@/config";
 import { LocaleSwitcher } from "@/components/shared";
 import { useMounted } from "@/hooks";
 import { cn } from "@/lib/utils";
@@ -22,6 +22,7 @@ export function SiteHeader() {
   const isMenuOpen = useUiStore((s) => s.isMenuOpen);
   const toggleMenu = useUiStore((s) => s.toggleMenu);
   const setCartOpen = useUiStore((s) => s.setCartOpen);
+  const setSearchOpen = useUiStore((s) => s.setSearchOpen);
   const bagCount = useCartStore((s) => s.items.reduce((sum, item) => sum + item.quantity, 0));
 
   const [scrolled, setScrolled] = useState(false);
@@ -80,6 +81,12 @@ export function SiteHeader() {
         </Link>
 
         <div className="hact">
+          <button type="button" className="xbtn" onClick={() => setSearchOpen(true)} aria-label={t(SEARCH_COPY.open)}>
+            <svg width="17" height="17" viewBox="0 0 17 17" fill="none" aria-hidden="true">
+              <circle cx="7.2" cy="7.2" r="5.6" stroke="currentColor" strokeWidth="1.3" />
+              <path d="M11.4 11.4L15.5 15.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+            </svg>
+          </button>
           <LocaleSwitcher className="hide-m" label={t(HEADER_COPY.language)} />
           <Link className="cap lnk hide-m" href={viewer ? "/account" : "/login"}>
             {t(viewer ? AUTH_COPY.account : AUTH_COPY.signIn)}

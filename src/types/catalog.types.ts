@@ -82,3 +82,67 @@ export interface StorefrontCatalog {
   liveDrop: StorefrontDrop | null;
   nextDrop: StorefrontDrop | null;
 }
+
+/** What `/category/[slug]` resolved to. */
+export interface CatalogScope {
+  kind: "wardrobe" | "category";
+  slug: string;
+  name: LocalizedText;
+  kicker: LocalizedText;
+  tagline: LocalizedText | null;
+  heroImage: string | null;
+}
+
+export type ProductSort = "newest" | "price-asc" | "price-desc" | "popular" | "rating";
+
+export interface ProductListParams {
+  scope: { kind: "all" } | { kind: "wardrobe" | "category"; slug: string };
+  department: DepartmentKey | null;
+  sizes: string[];
+  /** ProductColor keys, e.g. "black". */
+  colors: string[];
+  minPrice: number | null;
+  maxPrice: number | null;
+  inStock: boolean;
+  minRating: number | null;
+  sort: ProductSort;
+  page: number;
+}
+
+export interface ColorFacet {
+  key: string;
+  name: LocalizedText;
+  hex: string;
+}
+
+export interface ProductListResult {
+  items: StorefrontProduct[];
+  total: number;
+  page: number;
+  pageSize: number;
+  pageCount: number;
+  facets: {
+    sizes: string[];
+    colors: ColorFacet[];
+    priceMin: number;
+    priceMax: number;
+  };
+}
+
+export interface ProductReview {
+  id: string;
+  rating: number;
+  title: string | null;
+  body: string;
+  authorName: string;
+  isVerifiedPurchase: boolean;
+  createdAt: string;
+}
+
+export interface ProductDetail {
+  product: StorefrontProduct;
+  preorderDepositPct: number | null;
+  specs: { label: LocalizedText; value: LocalizedText }[];
+  reviews: ProductReview[];
+  related: StorefrontProduct[];
+}

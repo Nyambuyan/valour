@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { HERO_COPY } from "@/config";
 import { useStorefront } from "../StorefrontProvider";
 import { useStoreActions } from "../useStoreActions";
@@ -14,7 +15,7 @@ const ArrowIcon = () => (
 /** Hero: outlined drop number behind a floating hero garment, with coordinates in the corners. */
 export function HeroSection() {
   const { t, catalog } = useStorefront();
-  const { goToSection, goToShop } = useStoreActions();
+  const { goToSection } = useStoreActions();
   const drop = catalog.liveDrop;
   const dropNo = drop ? String(drop.number).padStart(3, "0") : "";
   const heroProduct = catalog.products.find((p) => p.inLiveDrop && p.isNew) ?? catalog.products[0];
@@ -72,9 +73,9 @@ export function HeroSection() {
             <span>{t(HERO_COPY.shopDrop)}</span>
             <ArrowIcon />
           </button>
-          <button type="button" className="btn ghost" onClick={() => goToShop("all", "all")}>
+          <Link className="btn ghost" href="/products">
             <span>{t(HERO_COPY.explore)}</span>
-          </button>
+          </Link>
         </div>
       </div>
     </section>

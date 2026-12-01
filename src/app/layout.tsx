@@ -42,6 +42,8 @@ const geistCyrillic = Geist({
 });
 
 export const metadata: Metadata = {
+  // Resolves relative Open Graph / canonical URLs against the public site URL.
+  metadataBase: new URL(clientEnv.NEXT_PUBLIC_APP_URL),
   title: {
     default: `${clientEnv.NEXT_PUBLIC_APP_NAME} — Courage, worn well`,
     template: `%s | ${clientEnv.NEXT_PUBLIC_APP_NAME}`,

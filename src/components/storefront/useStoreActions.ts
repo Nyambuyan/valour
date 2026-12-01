@@ -4,7 +4,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { useCallback } from "react";
 import { BAG_COPY, PRODUCT_COPY } from "@/config";
 import { toast, useCartStore, useUiStore } from "@/stores";
-import type { DepartmentFilter, WardrobeFilter } from "@/stores/ui.store";
 import type { StorefrontProduct } from "@/types";
 import { useStorefront } from "./StorefrontProvider";
 
@@ -24,7 +23,7 @@ export function useStoreActions() {
   const goToSection = useCallback(
     (sectionId: string) => {
       const ui = useUiStore.getState();
-      const hadOverlay = ui.isMenuOpen || ui.isCartOpen || ui.quickView !== null;
+      const hadOverlay = ui.isMenuOpen || ui.isCartOpen || ui.isSearchOpen;
       ui.setMenuOpen(false);
       ui.closeOverlays();
 
@@ -47,13 +46,15 @@ export function useStoreActions() {
     [pathname, router],
   );
 
-  /** Sets the store-grid filters and scrolls to the grid. */
-  const goToShop = useCallback(
-    (wardrobe: WardrobeFilter = "all", department: DepartmentFilter = "all") => {
-      useUiStore.getState().setFilters({ wardrobe, department });
-      goToSection("shop");
+  /** Closes any open overlay and navigates to another page. */
+  const goTo = useCallback(
+    (href: string) => {
+      const ui = useUiStore.getState();
+      ui.setMenuOpen(false);
+      ui.closeOverlays();
+      router.push(href);
     },
-    [goToSection],
+    [router],
   );
 
   /**
@@ -83,5 +84,5 @@ export function useStoreActions() {
     [addItem, t],
   );
 
-  return { goToSection, goToShop, addToBag };
+  return { goToSection, goTo, addToBag };
 }

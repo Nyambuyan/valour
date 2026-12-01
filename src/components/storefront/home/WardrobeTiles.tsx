@@ -1,11 +1,11 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { WARDROBE_COPY } from "@/config";
 import { cn } from "@/lib/utils";
 import type { WardrobeSlug } from "@/types";
 import { useStorefront } from "../StorefrontProvider";
-import { useStoreActions } from "../useStoreActions";
 
 const ArrowIcon = () => (
   <svg className="tarr" width="22" height="14" viewBox="0 0 15 10" fill="none" aria-hidden="true">
@@ -23,7 +23,6 @@ const TITLE_CLASS: Record<WardrobeSlug, string> = {
 /** (02) The wardrobes: three expanding tiles that filter the store grid. */
 export function WardrobeTiles() {
   const { t, catalog } = useStorefront();
-  const { goToShop } = useStoreActions();
 
   return (
     <section id="wardrobes" className="sec">
@@ -60,30 +59,23 @@ export function WardrobeTiles() {
                   </span>
                 </div>
                 <h3 className={TITLE_CLASS[w.slug]}>
-                  <a
-                    className="stretch"
-                    href="#shop"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      goToShop(w.slug, "all");
-                    }}
-                  >
+                  <Link className="stretch" href={`/category/${w.slug}`}>
                     {t(w.name)}
-                  </a>
+                  </Link>
                   <ArrowIcon />
                 </h3>
                 <div className="tb">
                   <p className="serif">{t(w.tagline)}</p>
                   <div className="subs">
-                    <button type="button" className="sub cap" onClick={() => goToShop(w.slug, "men")}>
+                    <Link className="sub cap" href={`/category/${w.slug}?dept=men`}>
                       {t(WARDROBE_COPY.men)}
-                    </button>
-                    <button type="button" className="sub cap" onClick={() => goToShop(w.slug, "women")}>
+                    </Link>
+                    <Link className="sub cap" href={`/category/${w.slug}?dept=women`}>
                       {t(WARDROBE_COPY.women)}
-                    </button>
-                    <button type="button" className="sub cap" onClick={() => goToShop(w.slug, "accessories")}>
+                    </Link>
+                    <Link className="sub cap" href={`/category/${w.slug}?dept=accessories`}>
                       {t(WARDROBE_COPY.accessories)}
-                    </button>
+                    </Link>
                   </div>
                 </div>
               </div>

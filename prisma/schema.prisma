@@ -9,12 +9,15 @@
 //   adapter shape so NextAuth can be wired in the auth section without migrations churn.
 
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  // Trigram matching powers typo-tolerant product search.
+  extensions = [pg_trgm]
 }
 
 // ============================================================================
@@ -371,6 +374,8 @@ model Product {
   @@index([priceMnt])
   @@index([soldCount])
   @@index([createdAt])
+  @@index([nameEn(ops: raw("gin_trgm_ops"))], type: Gin, map: "Product_nameEn_trgm_idx")
+  @@index([nameMn(ops: raw("gin_trgm_ops"))], type: Gin, map: "Product_nameMn_trgm_idx")
 }
 
 model ProductColor {

@@ -8,16 +8,11 @@ import type { DepartmentKey, Locale, WardrobeSlug } from "@/types";
 export type WardrobeFilter = WardrobeSlug | "all";
 export type DepartmentFilter = DepartmentKey | "all";
 
-interface QuickViewState {
-  productId: string;
-  colorId: string | null;
-}
-
 interface UiState {
   locale: Locale;
   isMenuOpen: boolean;
   isCartOpen: boolean;
-  quickView: QuickViewState | null;
+  isSearchOpen: boolean;
   /** Store-grid filters, shared so tiles, menu and footer links can set them. */
   wardrobeFilter: WardrobeFilter;
   departmentFilter: DepartmentFilter;
@@ -28,7 +23,7 @@ interface UiState {
   toggleMenu: () => void;
   setMenuOpen: (open: boolean) => void;
   setCartOpen: (open: boolean) => void;
-  openQuickView: (productId: string, colorId?: string | null) => void;
+  setSearchOpen: (open: boolean) => void;
   closeOverlays: () => void;
   setFilters: (filters: {
     wardrobe?: WardrobeFilter;
@@ -42,7 +37,7 @@ export const useUiStore = create<UiState>()(
       locale: DEFAULT_LOCALE,
       isMenuOpen: false,
       isCartOpen: false,
-      quickView: null,
+      isSearchOpen: false,
       wardrobeFilter: "all",
       departmentFilter: "all",
       filterTick: 0,
@@ -55,14 +50,14 @@ export const useUiStore = create<UiState>()(
       },
       // Only one overlay is open at a time, as in the design.
       toggleMenu: () =>
-        set((s) => ({ isMenuOpen: !s.isMenuOpen, isCartOpen: false, quickView: null })),
+        set((s) => ({ isMenuOpen: !s.isMenuOpen, isCartOpen: false, isSearchOpen: false })),
       setMenuOpen: (isMenuOpen) =>
-        set(isMenuOpen ? { isMenuOpen, isCartOpen: false, quickView: null } : { isMenuOpen }),
+        set(isMenuOpen ? { isMenuOpen, isCartOpen: false, isSearchOpen: false } : { isMenuOpen }),
       setCartOpen: (isCartOpen) =>
-        set(isCartOpen ? { isCartOpen, isMenuOpen: false, quickView: null } : { isCartOpen }),
-      openQuickView: (productId, colorId = null) =>
-        set({ quickView: { productId, colorId }, isCartOpen: false, isMenuOpen: false }),
-      closeOverlays: () => set({ isCartOpen: false, quickView: null }),
+        set(isCartOpen ? { isCartOpen, isMenuOpen: false, isSearchOpen: false } : { isCartOpen }),
+      setSearchOpen: (isSearchOpen) =>
+        set(isSearchOpen ? { isSearchOpen, isMenuOpen: false, isCartOpen: false } : { isSearchOpen }),
+      closeOverlays: () => set({ isCartOpen: false, isSearchOpen: false }),
       setFilters: ({ wardrobe, department }) =>
         set((s) => {
           const nextWardrobe = wardrobe ?? s.wardrobeFilter;

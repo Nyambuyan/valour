@@ -9,7 +9,6 @@ import { STORE_SOCIAL } from "@/constants";
 import { useMounted } from "@/hooks";
 import { cn } from "@/lib/utils";
 import { useCartStore, useUiStore } from "@/stores";
-import type { DepartmentFilter, WardrobeFilter } from "@/stores/ui.store";
 import type { LocalizedText } from "@/types";
 import { useStorefront } from "@/components/storefront/StorefrontProvider";
 import { useStoreActions } from "@/components/storefront/useStoreActions";
@@ -31,7 +30,7 @@ const pad = (n: number) => String(n).padStart(3, "0");
  */
 export function SiteMenu() {
   const { t, catalog, viewer } = useStorefront();
-  const { goToSection, goToShop } = useStoreActions();
+  const { goToSection, goTo } = useStoreActions();
   const mounted = useMounted();
   const isOpen = useUiStore((s) => s.isMenuOpen);
   const setMenuOpen = useUiStore((s) => s.setMenuOpen);
@@ -52,7 +51,6 @@ export function SiteMenu() {
   const countWardrobe = (slug: string) => products.filter((p) => p.wardrobe?.slug === slug).length;
   const accessoryCount = products.filter((p) => p.isAccessory).length;
   const featured = products.filter((p) => p.inLiveDrop || p.isFeatured);
-  const shop = (w: WardrobeFilter, d: DepartmentFilter = "all") => () => goToShop(w, d);
 
   const wardrobeCaptions: Record<string, LocalizedText> = {
     "old-money": MENU_COPY.timeless,
@@ -76,7 +74,7 @@ export function SiteMenu() {
       caption: wardrobeCaptions[w.slug] ?? w.name,
       captionCount: `${countWardrobe(w.slug)} ${t(MENU_COPY.pieces)}`,
       preview: w.heroImage ?? "",
-      go: shop(w.slug),
+      go: () => goTo(`/category/${w.slug}`),
     })),
     {
       label: MENU_COPY.accessories,
@@ -84,7 +82,7 @@ export function SiteMenu() {
       caption: MENU_COPY.accessories,
       captionCount: `${accessoryCount} ${t(MENU_COPY.pieces)}`,
       preview: products.find((p) => p.category.slug === "headwear")?.colors[1]?.imageUrl ?? "",
-      go: shop("all", "accessories"),
+      go: () => goTo("/category/accessories"),
     },
     {
       label: MENU_COPY.about,

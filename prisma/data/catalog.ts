@@ -482,3 +482,43 @@ export const SEED_REVIEWS = [
   { product: "cable-knit-crewneck", user: "sara@example.com", rating: 5, title: "Proper heavy knit", body: "Warm enough on its own for October in UB. The cream is beautiful." },
   { product: "boxy-logo-tee", user: "anu@example.com", rating: 4, title: "Сайхан даавуутай", body: "Мөр нь унжсан, гоё эсгүүртэй. Хэмжээ нь жаахан том." },
 ] as const;
+
+/** A type alias (not an interface) so it satisfies Prisma's JSON input type. */
+export type SeedSpec = {
+  labelEn: string;
+  labelMn: string;
+  valueEn: string;
+  valueMn: string;
+};
+
+const spec = (labelEn: string, labelMn: string, valueEn: string, valueMn: string): SeedSpec => ({
+  labelEn,
+  labelMn,
+  valueEn,
+  valueMn,
+});
+
+const MATERIAL = ["Material", "Материал"] as const;
+const FIT = ["Fit", "Эсгүүр"] as const;
+const CARE = ["Care", "Арчилгаа"] as const;
+const ORIGIN = ["Made in", "Үйлдвэрлэсэн"] as const;
+
+const WASH_COLD = spec(...CARE, "Machine wash cold, hang dry", "Хүйтэн усаар угааж, дэлгэж хатаана");
+const DRY_CLEAN = spec(...CARE, "Dry clean only", "Зөвхөн хими цэвэрлэгээ");
+const SPOT_CLEAN = spec(...CARE, "Spot clean", "Толбыг цэвэрлэнэ");
+
+/** Detail-page spec rows per product slug. */
+export const SEED_SPECS: Record<string, SeedSpec[]> = {
+  "alpine-shell-jacket": [spec(...MATERIAL, "3-layer nylon, 20K/20K membrane", "3 давхар нейлон, 20K/20K мембран"), spec(...FIT, "Relaxed — size down for a closer fit", "Чөлөөтэй — ойр эсгүүрт нэг хэмжээ бага"), WASH_COLD, spec(...ORIGIN, "South Korea", "Өмнөд Солонгос")],
+  "trail-cargo-pant": [spec(...MATERIAL, "Cotton–nylon ripstop", "Хөвөн–нейлон рипстоп"), spec(...FIT, "Straight, mid rise", "Шулуун, дунд бэлхүүс"), WASH_COLD, spec(...ORIGIN, "Vietnam", "Вьетнам")],
+  "cropped-down-puffer": [spec(...MATERIAL, "Nylon shell, 90/10 duck down", "Нейлон гадар, 90/10 нугасны өд"), spec(...FIT, "Boxy, cropped at the waist", "Хайрцаг хэлбэр, бэлхүүс хүртэл"), DRY_CLEAN, spec(...ORIGIN, "China", "Хятад")],
+  "ripstop-sling-bag": [spec(...MATERIAL, "Water-resistant ripstop nylon", "Ус тэсвэртэй рипстоп нейлон"), spec("Size", "Хэмжээ", "32 × 16 × 8 cm, 4 L", "32 × 16 × 8 см, 4 л"), SPOT_CLEAN, spec(...ORIGIN, "Vietnam", "Вьетнам")],
+  "cable-knit-crewneck": [spec(...MATERIAL, "70% Mongolian yak wool, 30% merino", "70% монгол сарлагийн ноос, 30% мерино"), spec(...FIT, "Relaxed", "Чөлөөтэй"), spec(...CARE, "Hand wash cold, dry flat", "Хүйтэн усаар гараар угааж, дэлгэж хатаана"), spec(...ORIGIN, "Mongolia", "Монгол")],
+  "pleated-wool-trouser": [spec(...MATERIAL, "60% wool, 40% polyester", "60% ноос, 40% полиэстр"), spec(...FIT, "High rise, tapered leg", "Өндөр бэлхүүс, нарийссан хөл"), DRY_CLEAN, spec(...ORIGIN, "Turkey", "Турк")],
+  "pleated-midi-skirt": [spec(...MATERIAL, "Polyester crepe", "Полиэстр креп"), spec(...FIT, "Elastic back waist, midi length", "Ар талдаа резинтэй, миди урт"), WASH_COLD, spec(...ORIGIN, "Turkey", "Турк")],
+  "penny-loafer": [spec(...MATERIAL, "Polished calf leather, leather sole", "Өнгөлсөн тугалын арьс, арьсан ул"), spec(...FIT, "True to EU size", "EU хэмжээгээр"), spec(...CARE, "Polish regularly, use shoe trees", "Тогтмол тосолж, хэлбэржүүлэгч хэрэглэнэ"), spec(...ORIGIN, "Portugal", "Португал")],
+  "heavyweight-hoodie": [spec(...MATERIAL, "480 gsm brushed cotton fleece", "480 гр/м² хөвөн флийс"), spec(...FIT, "Boxy, dropped shoulder", "Хайрцаг эсгүүр, унжсан мөр"), WASH_COLD, spec(...ORIGIN, "Mongolia", "Монгол")],
+  "boxy-logo-tee": [spec(...MATERIAL, "260 gsm cotton jersey", "260 гр/м² хөвөн трикотаж"), spec(...FIT, "Boxy, dropped shoulder", "Хайрцаг эсгүүр, унжсан мөр"), WASH_COLD, spec(...ORIGIN, "Mongolia", "Монгол")],
+  "baggy-denim": [spec(...MATERIAL, "14 oz rigid cotton denim", "14 oz хатуу хөвөн жинс"), spec(...FIT, "Wide leg, long inseam", "Өргөн хөл, урт"), spec(...CARE, "Wash inside out, cold", "Дотор талаар нь хүйтэн усаар угаана"), spec(...ORIGIN, "China", "Хятад")],
+  "ribbed-beanie": [spec(...MATERIAL, "Merino wool blend", "Мерино ноос холимог"), spec(...FIT, "One size, deep turn-up", "Нэг хэмжээ, гүн эргүүлэгтэй"), spec(...CARE, "Hand wash cold", "Хүйтэн усаар гараар угаана"), spec(...ORIGIN, "Mongolia", "Монгол")],
+};

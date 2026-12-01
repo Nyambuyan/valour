@@ -6,10 +6,10 @@ import { cn } from "@/lib/utils";
 import { useUiStore } from "@/stores";
 import { useStorefront } from "@/components/storefront/StorefrontProvider";
 
-/** Dimmed backdrop behind the quick-view and bag drawers; click or Esc closes them. */
+/** Dimmed backdrop behind the search panel and bag drawer; click or Esc closes them. */
 export function OverlayScrim() {
   const { t } = useStorefront();
-  const isOpen = useUiStore((s) => s.isCartOpen || s.quickView !== null);
+  const isOpen = useUiStore((s) => s.isCartOpen || s.isSearchOpen);
   const closeOverlays = useUiStore((s) => s.closeOverlays);
 
   useEffect(() => {

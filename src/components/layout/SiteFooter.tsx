@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { FOOTER_COPY } from "@/config";
+import Link from "next/link";
+import { FOOTER_COPY, LISTING_COPY, WISHLIST_COPY } from "@/config";
 import { STORE_SOCIAL } from "@/constants";
 import { useStorefront } from "@/components/storefront/StorefrontProvider";
 import { useStoreActions } from "@/components/storefront/useStoreActions";
@@ -9,7 +10,7 @@ import { useStoreActions } from "@/components/storefront/useStoreActions";
 /** Four link columns, the full-width wordmark, and the coordinates strip. */
 export function SiteFooter() {
   const { t, catalog } = useStorefront();
-  const { goToSection, goToShop } = useStoreActions();
+  const { goToSection } = useStoreActions();
 
   return (
     <footer className="ft">
@@ -21,13 +22,16 @@ export function SiteFooter() {
               {t(FOOTER_COPY.newDrop)}
             </button>
             {catalog.wardrobes.map((w) => (
-              <button key={w.slug} type="button" className="lnk" onClick={() => goToShop(w.slug)}>
+              <Link key={w.slug} className="lnk" href={`/category/${w.slug}`}>
                 {t(w.name)}
-              </button>
+              </Link>
             ))}
-            <button type="button" className="lnk" onClick={() => goToShop("all", "accessories")}>
+            <Link className="lnk" href="/category/accessories">
               {t(FOOTER_COPY.accessories)}
-            </button>
+            </Link>
+            <Link className="lnk" href="/products">
+              {t(LISTING_COPY.allTitle)}
+            </Link>
           </div>
           <div>
             <div className="mono fhead">{t(FOOTER_COPY.help)}</div>
@@ -44,6 +48,9 @@ export function SiteFooter() {
             <a className="lnk" href={STORE_SOCIAL.instagram} target="_blank" rel="noreferrer">
               Instagram
             </a>
+            <Link className="lnk" href="/wishlist">
+              {t(WISHLIST_COPY.title)}
+            </Link>
             <button type="button" className="lnk" onClick={() => goToSection("list")}>
               {t(FOOTER_COPY.dropList)}
             </button>

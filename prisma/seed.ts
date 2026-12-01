@@ -16,6 +16,7 @@ import {
   SEED_DROPS,
   SEED_PRODUCTS,
   SEED_REVIEWS,
+  SEED_SPECS,
   SEED_TAGS,
   SEED_USERS,
 } from "./data/catalog";
@@ -130,6 +131,7 @@ async function main() {
         isNew: p.isNew,
         isFeatured: p.isFeatured,
         soldCount: p.soldCount,
+        specs: SEED_SPECS[p.slug] ?? [],
         // Stagger so "newest" sorting is meaningful.
         publishedAt: new Date(publishedAt.getTime() - pi * 36e5),
         categoryId,

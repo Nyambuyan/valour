@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import Link from "next/link";
 import { DROP_COPY } from "@/config";
 import type { StorefrontDrop } from "@/types";
 import { ProductCard } from "../ProductCard";
@@ -62,7 +63,7 @@ function Countdown({ drop }: { drop: StorefrontDrop }) {
 /** (01) New drop: lede, the featured row, and the countdown to the next drop. */
 export function DropSection() {
   const { t, catalog } = useStorefront();
-  const { goToSection, goToShop } = useStoreActions();
+  const { goToSection } = useStoreActions();
   const { liveDrop, nextDrop, products } = catalog;
   const featured = products.filter((p) => p.isFeatured).slice(0, 4);
 
@@ -80,9 +81,9 @@ export function DropSection() {
           </div>
           <div className="rv" style={{ alignSelf: "end" }}>
             {liveDrop?.lede ? <p className="serif lede">{t(liveDrop.lede)}</p> : null}
-            <button type="button" className="cap lnk" onClick={() => goToShop("all", "all")} style={{ display: "inline-block", marginTop: 26 }}>
+            <Link className="cap lnk" href="/products" style={{ display: "inline-block", marginTop: 26 }}>
               {t(DROP_COPY.viewAll)} ({products.length})
-            </button>
+            </Link>
           </div>
         </div>
 

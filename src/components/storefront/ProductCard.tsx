@@ -1,28 +1,35 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useState } from "react";
 import { PRODUCT_COPY } from "@/config";
 import { cn, formatMnt } from "@/lib/utils";
-import { useUiStore } from "@/stores";
 import type { StorefrontProduct } from "@/types";
 import { badgeLabel, departmentLabel, isSoldOut, variantsForColor } from "./product-labels";
 import { useStorefront } from "./StorefrontProvider";
 import { useStoreActions } from "./useStoreActions";
+import { WishlistButton } from "./WishlistButton";
 
 export interface ProductCardProps {
   product: StorefrontProduct;
   priority?: boolean;
 }
 
+/** Product page URL, carrying the chosen colour so the page opens on it. */
+export function productHref(product: StorefrontProduct, colorKey?: string): string {
+  const first = product.colors[0]?.key;
+  return colorKey && colorKey !== first ? `/products/${product.slug}?color=${colorKey}` : `/products/${product.slug}`;
+}
+
 /**
  * Valour product card: floating garment on a soft radial stage, colour swatches
- * that cross-fade the image, and a hover "Quick add" size bar (hidden on touch).
+ * that cross-fade the image, a hover "Quick add" size bar (hidden on touch), and
+ * a link to the full product page.
  */
 export function ProductCard({ product, priority = false }: ProductCardProps) {
   const { t } = useStorefront();
   const { addToBag } = useStoreActions();
-  const openQuickView = useUiStore((s) => s.openQuickView);
   const [colorId, setColorId] = useState(product.colors[0]?.id ?? "");
 
   const name = t(product.name);
@@ -30,12 +37,13 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
   const badge = soldOut ? PRODUCT_COPY.soldOut : badgeLabel(product);
   const variants = variantsForColor(product, colorId);
   const oneSize = variants.length === 1;
-  const open = () => openQuickView(product.id, colorId);
+  const color = product.colors.find((c) => c.id === colorId);
+  const href = productHref(product, color?.key);
 
   return (
     <article className="card">
       <div className="cm">
-        <button type="button" className="copen" onClick={open} aria-label={`${t(PRODUCT_COPY.quickView)}: ${name}`}>
+        <Link className="copen" href={href} aria-label={name}>
           <span className="st">
             {product.colors.map((c, i) => (
               <Image
@@ -50,8 +58,9 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
               />
             ))}
           </span>
-        </button>
+        </Link>
         {badge ? <span className="badge">{t(badge)}</span> : null}
+        <WishlistButton productId={product.id} productName={name} className="cwish" />
         {!soldOut ? (
           <div className={cn("qa", variants.length > 4 && "many")}>
             <b>{t(PRODUCT_COPY.quickAdd)}</b>
@@ -73,9 +82,9 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
 
       <div className="cmeta">
         <div className="crow">
-          <button type="button" className="cn" onClick={open}>
+          <Link className="cn" href={href}>
             {name}
-          </button>
+          </Link>
           <span className="price">{formatMnt(product.priceMnt)}</span>
         </div>
         <div className="crow2">

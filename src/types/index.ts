@@ -27,7 +27,14 @@ export type {
 } from "./domain.types";
 
 export type {
+  CatalogScope,
+  ColorFacet,
   DepartmentKey,
+  ProductDetail,
+  ProductListParams,
+  ProductListResult,
+  ProductReview,
+  ProductSort,
   ProductAvailability,
   ProductGender,
   StorefrontCatalog,
