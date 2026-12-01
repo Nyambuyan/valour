@@ -3,7 +3,8 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { LocaleSwitcher } from "@/components/shared";
-import { BAG_COPY, FOOTER_COPY, HEADER_COPY, MENU_COPY } from "@/config";
+import Link from "next/link";
+import { AUTH_COPY, BAG_COPY, FOOTER_COPY, HEADER_COPY, MENU_COPY } from "@/config";
 import { STORE_SOCIAL } from "@/constants";
 import { useMounted } from "@/hooks";
 import { cn } from "@/lib/utils";
@@ -29,7 +30,7 @@ const pad = (n: number) => String(n).padStart(3, "0");
  * product preview on the right (desktop only).
  */
 export function SiteMenu() {
-  const { t, catalog } = useStorefront();
+  const { t, catalog, viewer } = useStorefront();
   const { goToSection, goToShop } = useStoreActions();
   const mounted = useMounted();
   const isOpen = useUiStore((s) => s.isMenuOpen);
@@ -138,6 +139,9 @@ export function SiteMenu() {
           <button type="button" className="cap lnk" onClick={() => setCartOpen(true)}>
             {t(BAG_COPY.title)} ({mounted ? bagCount : 0})
           </button>
+          <Link className="cap lnk" href={viewer ? "/account" : "/login"} onClick={() => setMenuOpen(false)}>
+            {t(viewer ? AUTH_COPY.account : AUTH_COPY.signIn)}
+          </Link>
           <a className="cap lnk" href={STORE_SOCIAL.instagram} target="_blank" rel="noreferrer">
             Instagram
           </a>

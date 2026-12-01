@@ -7,6 +7,7 @@
  * a production database.
  */
 import { PrismaClient } from "@prisma/client";
+import bcrypt from "bcryptjs";
 import {
   SEED_BRAND,
   SEED_CATEGORIES,
@@ -188,10 +189,20 @@ async function main() {
     await prisma.coupon.create({ data: { ...c } });
   }
 
+  // Demo passwords come from .env (SEED_ADMIN_PASSWORD / SEED_CUSTOMER_PASSWORD);
+  // accounts without one can only use "forgot password".
+  const adminHash = process.env.SEED_ADMIN_PASSWORD ? await bcrypt.hash(process.env.SEED_ADMIN_PASSWORD, 12) : null;
+  const customerHash = process.env.SEED_CUSTOMER_PASSWORD ? await bcrypt.hash(process.env.SEED_CUSTOMER_PASSWORD, 12) : null;
+
   const userIds = new Map<string, string>();
   for (const u of SEED_USERS) {
     const row = await prisma.user.create({
-      data: { ...u, emailVerified: new Date(), locale: "MN" },
+      data: {
+        ...u,
+        emailVerified: new Date(),
+        locale: "MN",
+        passwordHash: u.role === "ADMIN" ? adminHash : customerHash,
+      },
     });
     userIds.set(u.email, row.id);
   }

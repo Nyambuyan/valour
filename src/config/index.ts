@@ -7,3 +7,4 @@ export {
   resolveLocale,
 } from "./i18n";
 export * from "./storefront-copy";
+export * from "./auth-copy";

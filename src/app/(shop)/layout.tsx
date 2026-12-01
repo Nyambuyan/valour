@@ -2,13 +2,19 @@ import { Suspense, type ReactNode } from "react";
 import { StorefrontShell } from "@/components/layout";
 import { LoadingSpinner } from "@/components/ui";
 import { getRequestLocale } from "@/config/locale.server";
+import { getServerSession } from "@/lib/auth";
 import { getStorefrontCatalog } from "@/services";
 
 async function DynamicStorefrontLayout({ children }: { children: ReactNode }) {
   // Locale comes from a cookie (request-time); the catalogue is cached across requests.
-  const [locale, catalog] = await Promise.all([getRequestLocale(), getStorefrontCatalog()]);
+  const [locale, catalog, session] = await Promise.all([
+    getRequestLocale(),
+    getStorefrontCatalog(),
+    getServerSession(),
+  ]);
+  const viewer = session ? { name: session.user.name, isAdmin: session.user.role === "ADMIN" } : null;
   return (
-    <StorefrontShell locale={locale} catalog={catalog}>
+    <StorefrontShell locale={locale} catalog={catalog} viewer={viewer}>
       {children}
     </StorefrontShell>
   );

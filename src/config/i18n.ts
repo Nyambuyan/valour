@@ -54,8 +54,8 @@ export const PHASE_ONE_DICTIONARY = {
     en: "Authorization Required",
   },
   adminRestrictedDescription: {
-    mn: "Админ бүс нь серверийн түвшний баталгаажуулалтаар хамгаалагдсан. Жинхэнэ нэвтрэлтийн систем дараагийн үе шатанд хэрэгжинэ.",
-    en: "The admin route group is fail-closed and enforced by server-side authorization guards. Real authentication will be connected in the auth phase.",
+    mn: "Энэ хэсэгт зөвхөн админ эрхтэй хэрэглэгч нэвтэрнэ.",
+    en: "Only administrator accounts can open this area.",
   },
   backToStore: {
     mn: "Дэлгүүр рүү буцах",

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { HEADER_COPY } from "@/config";
+import { AUTH_COPY, HEADER_COPY } from "@/config";
 import { LocaleSwitcher } from "@/components/shared";
 import { useMounted } from "@/hooks";
 import { cn } from "@/lib/utils";
@@ -16,7 +16,7 @@ import { useStoreActions } from "@/components/storefront/useStoreActions";
  * of scroll and slides away while scrolling down (back on scroll up), per the design.
  */
 export function SiteHeader() {
-  const { t } = useStorefront();
+  const { t, viewer } = useStorefront();
   const { goToSection } = useStoreActions();
   const mounted = useMounted();
   const isMenuOpen = useUiStore((s) => s.isMenuOpen);
@@ -76,11 +76,14 @@ export function SiteHeader() {
             goToSection("top");
           }}
         >
-          <Image src="/images/valour/logo.svg" alt="Valour" width={190} height={19} priority unoptimized />
+          <Image src="/images/valour/logo.svg" alt="Valour" width={190} height={19} priority unoptimized style={{ width: "auto" }} />
         </Link>
 
         <div className="hact">
           <LocaleSwitcher className="hide-m" label={t(HEADER_COPY.language)} />
+          <Link className="cap lnk hide-m" href={viewer ? "/account" : "/login"}>
+            {t(viewer ? AUTH_COPY.account : AUTH_COPY.signIn)}
+          </Link>
           <button type="button" className="cap lnk" style={{ whiteSpace: "nowrap" }} onClick={() => setCartOpen(true)}>
             {t(HEADER_COPY.bag)} ({mounted ? bagCount : 0})
           </button>

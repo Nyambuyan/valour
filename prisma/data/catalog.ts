@@ -466,7 +466,7 @@ export const SEED_COUPONS = [
   },
 ] as const;
 
-/** Demo accounts. Passwords are set in the auth section (hashing lands there). */
+/** Demo accounts. Passwords come from SEED_ADMIN_PASSWORD / SEED_CUSTOMER_PASSWORD in .env. */
 export const SEED_USERS = [
   { email: "admin@valour.mn", name: "Valour Admin", role: "ADMIN" as const },
   { email: "temuulen@example.com", name: "Тэмүүлэн Б.", role: "CUSTOMER" as const },

@@ -110,6 +110,23 @@ The seed (`prisma/seed.ts`, data in `prisma/data/catalog.ts`) creates the three 
 users and reviews. **It deletes existing rows first — never run it against production.**
 `npm run db:reset` drops the database, re-applies migrations and re-seeds.
 
+### Authentication
+
+Auth.js (NextAuth v5) with email/password and optional Google sign-in.
+
+- **Demo logins** — after `npm run db:seed`: `admin@valour.mn` (ADMIN) and the three
+  `@example.com` customers. Their passwords are `SEED_ADMIN_PASSWORD` /
+  `SEED_CUSTOMER_PASSWORD` in your `.env`.
+- **Emails** (verification, password reset) go through Resend when `RESEND_API_KEY` is set.
+  Without it, on localhost, they are printed to the server console so you can click the links.
+- **Google** — set `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET`; redirect URI
+  `<APP_URL>/api/auth/callback/google`. The button is hidden until both are set.
+- **Sessions** are encrypted JWTs in an HTTP-only cookie. Role, block status and revocation
+  are re-checked against the database on every request (`src/lib/auth/session.ts`); a
+  password reset signs out every device.
+- **Rate limits** (login 5/15 min per IP+email, signup, reset) are in-memory — use a shared
+  store such as Upstash Redis when running more than one server instance.
+
 ### 5. Run Development Server
 
 ```bash

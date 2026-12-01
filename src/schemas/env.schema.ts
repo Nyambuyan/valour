@@ -40,6 +40,12 @@ export const serverEnvSchema = z.object({
   QPAY_PASSWORD: z.string().optional().default(""),
   QPAY_INVOICE_CODE: z.string().trim().optional().default(""),
   QPAY_WEBHOOK_SECRET: z.string().optional().default(""),
+  /** Google OAuth — the Google button is hidden unless both are set. */
+  AUTH_GOOGLE_ID: z.string().trim().optional().default(""),
+  AUTH_GOOGLE_SECRET: z.string().optional().default(""),
+  /** Transactional email via Resend. Without a key, emails are logged to the server console (dev only). */
+  RESEND_API_KEY: z.string().optional().default(""),
+  EMAIL_FROM: z.string().trim().min(3).default("Valour <no-reply@valour.mn>"),
 });
 
 export type ClientEnv = z.infer<typeof clientEnvSchema>;
