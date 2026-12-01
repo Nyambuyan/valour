@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { PATHNAME_HEADER } from "@/proxy";
 import { Suspense, type ReactNode } from "react";
 import { AdminShell } from "@/components/layout";
 import { EmptyState, LoadingSpinner } from "@/components/ui";
@@ -14,8 +16,12 @@ async function ProtectedAdminLayout({ children }: { children: ReactNode }) {
     getServerSession(),
   ]);
 
-  // Signed-out visitors go to login and come back; signed-in non-admins see a 403 screen.
-  if (!session) redirect("/login?callbackUrl=/admin");
+  // Signed-out visitors go to login and come back to the exact page they asked for.
+  if (!session) {
+    const requested = (await headers()).get(PATHNAME_HEADER) ?? "/admin";
+    const back = requested.startsWith("/admin") ? requested : "/admin";
+    redirect(`/login?callbackUrl=${encodeURIComponent(back)}`);
+  }
   const isAuthorizedAdmin = session.user.role === USER_ROLES.ADMIN;
 
   if (!isAuthorizedAdmin) {

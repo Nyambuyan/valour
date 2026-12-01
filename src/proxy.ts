@@ -6,8 +6,14 @@ import { NextResponse, type NextRequest } from "next/server";
  * Full authentication and RBAC authorization are always enforced server-side
  * inside layouts and Route Handlers, never solely inside proxy.
  */
+/** Request header carrying the path (+ query) so layouts can build return-to URLs. */
+export const PATHNAME_HEADER = "x-valour-pathname";
+
 export function proxy(request: NextRequest) {
-  const response = NextResponse.next();
+  // Overwrite any client-supplied value; only the proxy may set this header.
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set(PATHNAME_HEADER, `${request.nextUrl.pathname}${request.nextUrl.search}`);
+  const response = NextResponse.next({ request: { headers: requestHeaders } });
 
   response.headers.set("X-Frame-Options", "DENY");
   response.headers.set("X-Content-Type-Options", "nosniff");
