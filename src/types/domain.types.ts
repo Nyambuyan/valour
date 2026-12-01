@@ -11,14 +11,16 @@ export type OrderStatus =
   | "PROCESSING"
   | "SHIPPED"
   | "DELIVERED"
-  | "CANCELLED";
+  | "CANCELLED"
+  | "REFUNDED";
 
 export type PaymentStatus =
   | "PENDING"
   | "PAID"
   | "FAILED"
   | "EXPIRED"
-  | "REFUNDED";
+  | "REFUNDED"
+  | "PARTIALLY_REFUNDED";
 
 export interface MoneyMnt {
   amount: number;
@@ -41,34 +43,6 @@ export interface StoreNavigationItem {
   label: LocalizedText;
 }
 
-export interface ProductMediaItem {
-  url: string;
-  alt: LocalizedText;
-  width: number;
-  height: number;
-}
-
-export interface ProductVariantSummary {
-  id: string;
-  label: string;
-  sku: string;
-  inStock: boolean;
-}
-
-export interface ProductCardData {
-  id: string;
-  slug: string;
-  name: LocalizedText;
-  category: LocalizedText;
-  priceMnt: number;
-  compareAtPriceMnt?: number;
-  primaryImage: ProductMediaItem;
-  secondaryImage?: ProductMediaItem;
-  badge?: LocalizedText;
-  variants: readonly ProductVariantSummary[];
-  inStock: boolean;
-}
-
 export interface SelectOption {
   value: string;
   label: string;
@@ -83,6 +57,13 @@ export interface ToastItem {
   description?: string;
   tone: ToastTone;
   durationMs: number;
+  /** Optional inline action, e.g. "View bag" after adding to the bag. */
+  action?: ToastAction;
+}
+
+export interface ToastAction {
+  label: string;
+  onClick: () => void;
 }
 
 export interface LocalizedProp {

@@ -1,23 +1,42 @@
 import type { ReactNode } from "react";
-import type { Locale } from "@/types";
-import { CartDrawer } from "./CartDrawer";
-import { Footer } from "./Footer";
-import { Navbar } from "./Navbar";
+import { StorefrontProvider, type StorefrontViewer } from "@/components/storefront/StorefrontProvider";
+import { WishlistProvider } from "@/components/storefront/WishlistProvider";
+import type { Locale, StorefrontCatalog } from "@/types";
+import { AnnouncementBar } from "./AnnouncementBar";
+import { BagDrawer } from "./BagDrawer";
+import { OverlayScrim } from "./OverlayScrim";
+import { SiteFooter } from "./SiteFooter";
+import { SiteHeader } from "./SiteHeader";
+import { SearchOverlay } from "./SearchOverlay";
+import { SiteMenu } from "./SiteMenu";
 
 export interface StorefrontShellProps {
   locale: Locale;
+  catalog: StorefrontCatalog;
+  viewer: StorefrontViewer | null;
+  wishlistIds: string[];
   children: ReactNode;
 }
 
-export function StorefrontShell({ locale, children }: StorefrontShellProps) {
+/**
+ * Valour storefront chrome: announcement marquee, sticky header, full-screen menu,
+ * footer, search overlay and bag drawer shared by every storefront page.
+ */
+export function StorefrontShell({ locale, catalog, viewer, wishlistIds, children }: StorefrontShellProps) {
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      <Navbar locale={locale} />
-      <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-5 py-10 sm:px-8 sm:py-14">
-        {children}
-      </main>
-      <Footer locale={locale} />
-      <CartDrawer locale={locale} />
-    </div>
+    <StorefrontProvider locale={locale} catalog={catalog} viewer={viewer}>
+      <WishlistProvider initialIds={wishlistIds}>
+        <div className="vl" id="top">
+          <AnnouncementBar locale={locale} />
+          <SiteHeader />
+          <main>{children}</main>
+          <SiteFooter />
+          <SiteMenu />
+          <SearchOverlay />
+          <OverlayScrim />
+          <BagDrawer />
+        </div>
+      </WishlistProvider>
+    </StorefrontProvider>
   );
 }

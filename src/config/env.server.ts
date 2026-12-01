@@ -22,6 +22,10 @@ export function validateServerEnv(): ServerEnvValidationResult {
     QPAY_PASSWORD: process.env.QPAY_PASSWORD,
     QPAY_INVOICE_CODE: process.env.QPAY_INVOICE_CODE,
     QPAY_WEBHOOK_SECRET: process.env.QPAY_WEBHOOK_SECRET,
+    AUTH_GOOGLE_ID: process.env.AUTH_GOOGLE_ID,
+    AUTH_GOOGLE_SECRET: process.env.AUTH_GOOGLE_SECRET,
+    RESEND_API_KEY: process.env.RESEND_API_KEY,
+    EMAIL_FROM: process.env.EMAIL_FROM,
   });
 
   if (!parsed.success) {

@@ -14,6 +14,7 @@ All product pricing is in **Mongolian Tugrik (MNT)** and the UI supports **Mongo
 - **Database & ORM:** PostgreSQL + Prisma ORM (`@prisma/client`)
 - **Validation:** Zod v4
 - **Client State:** Zustand v5
+- **Design:** "Valour — Store Website" canvas (Archivo, DM Mono, Instrument Serif; styles in `src/app/valour.css`)
 
 ---
 
@@ -96,18 +97,35 @@ Public variables:
 - `NEXT_PUBLIC_APP_URL` — Public site URL
 - `NEXT_PUBLIC_DEFAULT_LOCALE` — Default UI locale (`mn` or `en`)
 
-### 4. Generate Prisma Client & Verify Database
+### 4. Create the Database Schema & Seed Demo Data
 
 ```bash
-npm run db:validate
-npm run db:generate
+npm run db:migrate   # applies prisma/migrations to DATABASE_URL
+npm run db:seed      # resets all tables and loads the Valour demo catalogue
 ```
 
-Once Phase 02 database models are added, apply migrations with:
+The seed (`prisma/seed.ts`, data in `prisma/data/catalog.ts`) creates the three wardrobes
+(Gorpcore, Old Money, Street), Drop 005 (live) and Drop 006 (upcoming), 12 products with
+3 colours each and 132 size/colour variants, two coupons (`WELCOME10`, `ALTITUDE20K`), demo
+users and reviews. **It deletes existing rows first — never run it against production.**
+`npm run db:reset` drops the database, re-applies migrations and re-seeds.
 
-```bash
-npm run db:migrate
-```
+### Authentication
+
+Auth.js (NextAuth v5) with email/password and optional Google sign-in.
+
+- **Demo logins** — after `npm run db:seed`: `admin@valour.mn` (ADMIN) and the three
+  `@example.com` customers. Their passwords are `SEED_ADMIN_PASSWORD` /
+  `SEED_CUSTOMER_PASSWORD` in your `.env`.
+- **Emails** (verification, password reset) go through Resend when `RESEND_API_KEY` is set.
+  Without it, on localhost, they are printed to the server console so you can click the links.
+- **Google** — set `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET`; redirect URI
+  `<APP_URL>/api/auth/callback/google`. The button is hidden until both are set.
+- **Sessions** are encrypted JWTs in an HTTP-only cookie. Role, block status and revocation
+  are re-checked against the database on every request (`src/lib/auth/session.ts`); a
+  password reset signs out every device.
+- **Rate limits** (login 5/15 min per IP+email, signup, reset) are in-memory — use a shared
+  store such as Upstash Redis when running more than one server instance.
 
 ### 5. Run Development Server
 

@@ -1,24 +1,56 @@
 import "server-only";
-import { cookies } from "next/headers";
-import { SESSION_COOKIE_NAME } from "@/constants";
+import { connection } from "next/server";
+import { cache } from "react";
+import { getPrismaClient } from "@/db";
 import type { AuthSession } from "@/types";
+import { auth } from "./next-auth";
 
 /**
- * Resolves the current authenticated user session on the server.
+ * Resolves the signed-in user for this request, or null.
  *
- * Fail-closed by design in Phase 01: until database-backed session tokens
- * and cryptographic verification are implemented in the Authentication phase,
- * this always returns `null` rather than fabricating a fake session.
+ * The session cookie only proves *who* signed in and *when*. Everything that
+ * matters for authorization is loaded fresh from PostgreSQL:
+ * - the user must still exist and not be blocked,
+ * - the sign-in must be newer than `sessionsValidAfter` (password reset revokes),
+ * - the role comes from the database, never from the token.
+ *
+ * Memoised per request with React `cache`.
  */
-export async function getServerSession(): Promise<AuthSession | null> {
-  const cookieStore = await cookies();
-  const rawToken = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+export const getServerSession = cache(async (): Promise<AuthSession | null> => {
+  // Sessions are per-request; mark the render dynamic before Auth.js touches crypto.
+  await connection();
+  const session = await auth();
+  const userId = session?.user?.id;
+  if (!session || !userId) return null;
 
-  if (!rawToken || rawToken.trim().length === 0) {
+  const user = await getPrismaClient().user.findUnique({
+    where: { id: userId },
+    select: {
+      id: true,
+      email: true,
+      name: true,
+      role: true,
+      isBlocked: true,
+      emailVerified: true,
+      sessionsValidAfter: true,
+    },
+  });
+  if (!user || user.isBlocked) return null;
+
+  const authTime = session.authTime;
+  if (user.sessionsValidAfter && (!authTime || authTime * 1000 < user.sessionsValidAfter.getTime())) {
     return null;
   }
 
-  // TODO (Auth Phase): Verify signed session token against PostgreSQL Session table
-  // and resolve authoritative user role from the database.
-  return null;
-}
+  return {
+    sessionId: `${user.id}:${authTime ?? 0}`,
+    user: {
+      id: user.id,
+      email: user.email,
+      name: user.name,
+      role: user.role,
+      emailVerified: user.emailVerified !== null,
+    },
+    expiresAt: new Date(session.expires),
+  };
+});

@@ -7,6 +7,7 @@ export {
   MAX_PAGE_SIZE,
   STORE_NAME,
   STORE_NAVIGATION_ITEMS,
+  STORE_SOCIAL,
   SUPPORTED_LOCALES,
 } from "./store.constants";
 

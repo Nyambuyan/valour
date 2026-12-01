@@ -1,35 +1,64 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Archivo, DM_Mono, Geist, Instrument_Serif } from "next/font/google";
 import { ToastViewport } from "@/components/ui";
 import { clientEnv } from "@/config";
 import "./globals.css";
+import "./valour.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin", "cyrillic", "cyrillic-ext"],
+/**
+ * Valour type system (from the "Valour — Store Website" design canvas):
+ * - Archivo (variable width + weight) for UI and display caps
+ * - DM Mono for metadata labels
+ * - Instrument Serif for editorial headlines
+ * Geist is kept as a Cyrillic fallback because none of the three ship Cyrillic glyphs,
+ * so Mongolian copy still renders in a clean grotesque.
+ */
+const archivo = Archivo({
+  variable: "--font-archivo",
+  subsets: ["latin", "latin-ext"],
+  axes: ["wdth"],
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin", "cyrillic", "cyrillic-ext"],
+const dmMono = DM_Mono({
+  variable: "--font-dm-mono",
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500"],
+  display: "swap",
+});
+
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-instrument-serif",
+  subsets: ["latin", "latin-ext"],
+  weight: "400",
+  style: ["normal", "italic"],
+  display: "swap",
+});
+
+const geistCyrillic = Geist({
+  variable: "--font-cyrillic",
+  subsets: ["cyrillic", "cyrillic-ext"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
+  // Resolves relative Open Graph / canonical URLs against the public site URL.
+  metadataBase: new URL(clientEnv.NEXT_PUBLIC_APP_URL),
   title: {
-    default: clientEnv.NEXT_PUBLIC_APP_NAME,
+    default: `${clientEnv.NEXT_PUBLIC_APP_NAME} — Courage, worn well`,
     template: `%s | ${clientEnv.NEXT_PUBLIC_APP_NAME}`,
   },
   description:
-    "Minimalist streetwear and contemporary fashion store. Prices in Mongolian Tugrik (MNT).",
+    "Valour is an Ulaanbaatar store for people who dress with intent — Gorpcore, Old Money and Street wardrobes in small drops. Prices in MNT, pay with QPay & SocialPay.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang={clientEnv.NEXT_PUBLIC_DEFAULT_LOCALE}
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${archivo.variable} ${dmMono.variable} ${instrumentSerif.variable} ${geistCyrillic.variable} h-full`}
     >
-      <body className="min-h-full bg-[var(--bg-canvas)] text-[var(--text-primary)] antialiased">
+      <body className="min-h-full antialiased">
         {children}
         <ToastViewport />
       </body>

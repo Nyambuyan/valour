@@ -10,6 +10,7 @@ export interface SessionUser {
   email: string;
   name: string | null;
   role: UserRole;
+  emailVerified: boolean;
 }
 
 export interface AuthSession {

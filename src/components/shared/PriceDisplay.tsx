@@ -1,9 +1,7 @@
 import { cn, formatMnt } from "@/lib/utils";
-import type { Locale } from "@/types";
 
 export interface PriceDisplayProps {
   amountMnt: number;
-  locale?: Locale;
   showCode?: boolean;
   className?: string;
 }
@@ -13,13 +11,12 @@ export interface PriceDisplayProps {
  */
 export function PriceDisplay({
   amountMnt,
-  locale = "mn",
   showCode = false,
   className,
 }: PriceDisplayProps) {
   return (
     <span className={cn("tabular-price", className)}>
-      {formatMnt(amountMnt, locale, { showCode })}
+      {formatMnt(amountMnt, { showCode })}
     </span>
   );
 }
