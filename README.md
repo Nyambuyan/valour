@@ -127,6 +127,21 @@ Auth.js (NextAuth v5) with email/password and optional Google sign-in.
 - **Rate limits** (login 5/15 min per IP+email, signup, reset) are in-memory — use a shared
   store such as Upstash Redis when running more than one server instance.
 
+### Admin
+
+Sign in as an admin (e.g. `admin@valour.mn`) and open `/admin`.
+
+- **Products** (`/admin/products`): search by name, style code or SKU; create, edit, archive
+  or delete products. The editor covers MN/EN copy, slug and style code, price and
+  compare-at price, pre-order deposit, category / wardrobe / drop / tags, colours with up to
+  8 images each (drag & drop), sizes with presets, a colour × size stock grid, and the detail
+  rows shown on the product page. Saves are validated with Zod on the server, stock changes
+  are written to `InventoryLog`, and the storefront cache refreshes immediately.
+- **Images** are stored on Cloudinary when `CLOUDINARY_*` is set, otherwise in `./uploads`
+  (development only). Only JPEG/PNG/WebP/AVIF up to 8 MB are accepted, checked by file content.
+- **Access**: every admin page, action and API route checks the ADMIN role itself (a layout
+  check alone does not protect a page's data in Next.js).
+
 ### 5. Run Development Server
 
 ```bash

@@ -42,6 +42,7 @@ export function ProductPurchase({
 
   const initialColor = product.colors.find((c) => c.key === initialColorKey) ?? product.colors[0];
   const [colorId, setColorId] = useState(initialColor?.id ?? "");
+  const [imageIndex, setImageIndex] = useState(0);
   const [size, setSize] = useState<string | null>(product.sizes.length === 1 ? product.sizes[0] : null);
   const [needSize, setNeedSize] = useState(0);
   const [addState, setAddState] = useState<AddState>("idle");
@@ -53,13 +54,24 @@ export function ProductPurchase({
   useEffect(() => () => timers.current.forEach((id) => window.clearTimeout(id)), []);
 
   const color = product.colors.find((c) => c.id === colorId) ?? product.colors[0];
+  /** Every image of every colour; thumbnails switch colour as well as image. */
+  const gallery = product.colors.flatMap((c) =>
+    (c.images.length ? c.images : [{ url: c.imageUrl, alt: c.imageAlt }]).map((img, index) => ({
+      colorId: c.id,
+      colorName: c.name,
+      index,
+      url: img.url,
+      alt: img.alt,
+    })),
+  );
   const variants = variantsForColor(product, colorId);
   const selected = variants.find((v) => v.size === size);
   const anyAvailable = variants.some((v) => v.available);
   const name = t(product.name);
 
-  const pickColor = (id: string) => {
+  const pickColor = (id: string, index = 0) => {
     setColorId(id);
+    setImageIndex(index);
     // Keep the URL shareable without adding history entries.
     const key = product.colors.find((c) => c.id === id)?.key;
     const qs = key && key !== product.colors[0]?.key ? `?color=${key}` : "";
@@ -124,31 +136,31 @@ export function ProductPurchase({
           style={zoom ? ({ "--zx": `${zoom.x}%`, "--zy": `${zoom.y}%` } as CSSProperties) : undefined}
           title={t(PDP_COPY.zoomHint)}
         >
-          {product.colors.map((c, i) => (
-            <div className="psi" key={c.id}>
+          {gallery.map((g, i) => (
+            <div className="psi" key={`${g.colorId}-${g.index}`}>
               <Image
-                src={c.imageUrl}
-                alt={t(c.imageAlt)}
+                src={g.url}
+                alt={t(g.alt)}
                 fill
                 sizes="(max-width: 900px) 100vw, 55vw"
                 unoptimized
-                priority={c.id === color?.id || i === 0}
-                className={c.id === color?.id ? "on" : undefined}
+                priority={i === 0 || (g.colorId === colorId && g.index === imageIndex)}
+                className={g.colorId === color?.id && g.index === imageIndex ? "on" : undefined}
               />
             </div>
           ))}
         </div>
         <div className="pthumbs" role="group" aria-label={t(PRODUCT_COPY.colour)}>
-          {product.colors.map((c) => (
+          {gallery.map((g) => (
             <button
-              key={c.id}
+              key={`${g.colorId}-${g.index}`}
               type="button"
-              className={cn("pthumb", c.id === colorId && "on")}
-              aria-pressed={c.id === colorId}
-              aria-label={t(c.name)}
-              onClick={() => pickColor(c.id)}
+              className={cn("pthumb", g.colorId === colorId && g.index === imageIndex && "on")}
+              aria-pressed={g.colorId === colorId && g.index === imageIndex}
+              aria-label={`${t(g.colorName)} ${g.index + 1}`}
+              onClick={() => pickColor(g.colorId, g.index)}
             >
-              <Image src={c.imageUrl} alt="" fill sizes="96px" unoptimized />
+              <Image src={g.url} alt="" fill sizes="96px" unoptimized />
             </button>
           ))}
         </div>

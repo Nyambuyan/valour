@@ -32,7 +32,7 @@ const productInclude = {
   category: { include: { parent: true } },
   colors: {
     orderBy: { sortOrder: "asc" },
-    include: { images: { orderBy: { sortOrder: "asc" }, take: 1 } },
+    include: { images: { orderBy: { sortOrder: "asc" } } },
   },
   variants: { where: { isActive: true }, orderBy: { sortOrder: "asc" } },
 } satisfies Prisma.ProductInclude;
@@ -78,6 +78,7 @@ function toStorefrontProduct(p: ProductRow): StorefrontProduct {
       hex: c.hex,
       imageUrl: c.images[0]?.url ?? "/images/valour/logo.svg",
       imageAlt: { mn: c.images[0]?.altMn ?? p.nameMn, en: c.images[0]?.altEn ?? p.nameEn },
+      images: c.images.map((img) => ({ url: img.url, alt: { mn: img.altMn, en: img.altEn } })),
     })),
     sizes: [...new Set(p.variants.map((v) => v.size))],
     variants: p.variants.map((v) => ({

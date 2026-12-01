@@ -46,6 +46,10 @@ export const serverEnvSchema = z.object({
   /** Transactional email via Resend. Without a key, emails are logged to the server console (dev only). */
   RESEND_API_KEY: z.string().optional().default(""),
   EMAIL_FROM: z.string().trim().min(3).default("Valour <no-reply@valour.mn>"),
+  /** Cloudinary image storage. When unset, uploads are stored on local disk (development only). */
+  CLOUDINARY_CLOUD_NAME: z.string().trim().optional().default(""),
+  CLOUDINARY_API_KEY: z.string().trim().optional().default(""),
+  CLOUDINARY_API_SECRET: z.string().optional().default(""),
 });
 
 export type ClientEnv = z.infer<typeof clientEnvSchema>;

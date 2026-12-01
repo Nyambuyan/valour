@@ -34,9 +34,10 @@ export function getPrismaClient(): PrismaClient {
  */
 export async function runInTransaction<T>(
   operation: (tx: Prisma.TransactionClient) => Promise<T>,
+  options?: { timeoutMs?: number },
 ): Promise<T> {
   const client = getPrismaClient();
-  return client.$transaction(operation);
+  return client.$transaction(operation, options?.timeoutMs ? { timeout: options.timeoutMs, maxWait: 10_000 } : undefined);
 }
 
 export interface DatabaseHealthStatus {
