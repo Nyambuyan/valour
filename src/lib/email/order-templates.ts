@@ -67,3 +67,53 @@ export function adminNewOrderEmail(order: OrderForEmail, to: string, adminUrl: s
   );
   return { to, subject: `New order ${order.number} — ${mnt(order.totalMnt)}`, html, text };
 }
+
+/** Sent when an order leaves the store, with the carrier's tracking number if there is one. */
+export function orderShippedEmail(
+  order: Pick<OrderForEmail, "number" | "email" | "locale" | "items">,
+  url: string,
+  shipment: { carrier: string | null; trackingNumber: string | null },
+): EmailMessage {
+  const mn = order.locale === "MN";
+  const rows = order.items.map((i) => [`${i.productName} · ${i.colorName} · ${i.size}`, `× ${i.quantity}`]);
+  const tracking = shipment.trackingNumber
+    ? [[mn ? "Илгээмжийн дугаар" : "Tracking number", [shipment.carrier, shipment.trackingNumber].filter(Boolean).join(" · ")]]
+    : shipment.carrier
+      ? [[mn ? "Хүргэгч" : "Carrier", shipment.carrier]]
+      : [];
+  const { html, text } = render(
+    mn ? "Захиалга замдаа гарлаа." : "Your order is on its way.",
+    mn ? `${order.number} дугаартай захиалгыг илгээлээ.` : `Order ${order.number} has left the store.`,
+    rows,
+    tracking,
+    { label: mn ? "Хүргэлтийг хянах" : "Track your order", url },
+    mn ? "Асуулт байвал энэ и-мэйлд хариулна уу." : "Questions? Just reply to this email.",
+  );
+  return { to: order.email, subject: mn ? `Захиалга ${order.number} илгээгдлээ` : `Order ${order.number} has shipped`, html, text };
+}
+
+/** Sent when the store cancels an order; states the refund if money was taken. */
+export function orderCancelledEmail(
+  order: Pick<OrderForEmail, "number" | "email" | "locale" | "items">,
+  url: string,
+  refundMnt: number,
+): EmailMessage {
+  const mn = order.locale === "MN";
+  const rows = order.items.map((i) => [`${i.productName} · ${i.colorName} · ${i.size}`, `× ${i.quantity}`]);
+  const totals = refundMnt > 0 ? [[mn ? "Буцаан олгох дүн" : "Refund", mnt(refundMnt)]] : [];
+  const { html, text } = render(
+    mn ? "Захиалга цуцлагдлаа." : "Your order was cancelled.",
+    refundMnt > 0
+      ? mn
+        ? `${order.number} дугаартай захиалгыг цуцалж, төлбөрийг тань буцаан шилжүүлж байна. Банкнаас хамаарч 1–5 ажлын өдөр болно.`
+        : `We've cancelled order ${order.number} and are refunding your payment. It can take 1–5 working days to reach your account.`
+      : mn
+        ? `${order.number} дугаартай захиалга цуцлагдлаа.`
+        : `Order ${order.number} has been cancelled.`,
+    rows,
+    totals,
+    { label: mn ? "Захиалга харах" : "View order", url },
+    mn ? "Асуулт байвал энэ и-мэйлд хариулна уу." : "Questions? Just reply to this email.",
+  );
+  return { to: order.email, subject: mn ? `Захиалга ${order.number} цуцлагдлаа` : `Order ${order.number} cancelled`, html, text };
+}

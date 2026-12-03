@@ -732,3 +732,50 @@ select.fin { appearance: none; background: transparent url("data:image/svg+xml,%
   .acc-track li::before { top: 0; bottom: -14px; left: 5px; right: auto; width: 1px; height: auto; }
   .acc-track li:last-child::before { display: none; }
 }
+
+/* ===== Admin orders ===== */
+.adm-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; }
+.adm-tabs a { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border-radius: 99px; font-size: 12px; box-shadow: inset 0 0 0 1px var(--border-hairline); transition: background .3s; }
+.adm-tabs a:hover { background: var(--bg-muted); }
+.adm-tabs a.on { background: var(--text-primary); color: var(--bg-canvas); box-shadow: none; }
+.adm-count { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px; background: #f3ead9; color: #8a5a17; font-size: 11px; font-weight: 600; display: inline-grid; place-items: center; }
+.adm-actions, .adm-act { display: grid; gap: 14px; }
+.adm-actions h2 { margin: 0; }
+.adm-act { padding-top: 14px; border-top: 1px solid var(--border-hairline); }
+.adm-danger { color: var(--status-danger); }
+.adm-danger-solid { background: var(--status-danger) !important; border-color: var(--status-danger) !important; }
+.adm-totals { display: grid; gap: 8px; margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--border-hairline); font-size: 14px; }
+.adm-totals div { display: flex; justify-content: space-between; gap: 16px; }
+.adm-totals dt { color: var(--text-secondary); }
+.adm-totals dd { margin: 0; font-variant-numeric: tabular-nums; }
+.adm-totals .grand { font-weight: 600; font-size: 16px; }
+.adm-totals .grand dt { color: var(--text-primary); }
+.adm-timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: 14px; }
+.adm-timeline li { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 14px; }
+.adm-notes { margin: 18px 0 0; padding: 12px 14px; background: var(--bg-muted); border-radius: 8px; font: 12px/1.6 var(--font-mono, monospace); white-space: pre-wrap; }
+
+/* ===== Invoice ===== */
+.invoice { max-width: 820px; background: #fff; padding: 48px; border-radius: 12px; font-size: 14px; }
+.invoice-bar { display: flex; justify-content: flex-end; margin: -24px -24px 12px 0; }
+.invoice-head { display: flex; justify-content: space-between; gap: 24px; padding-bottom: 28px; border-bottom: 1px solid var(--border-hairline); }
+.invoice-head p, .invoice-parties p { margin: 4px 0 0; }
+.invoice-head h1 { margin: 0; font-size: 40px; line-height: 1; }
+.invoice-logo { font-weight: 600; letter-spacing: .32em; font-size: 15px; margin: 0 !important; }
+.invoice-parties { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 24px 0; line-height: 1.6; }
+.invoice-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.invoice-table th { text-align: left; font: 500 10px/1 var(--font-mono, monospace); letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); padding: 10px 0; border-bottom: 1px solid var(--text-primary); }
+.invoice-table td { padding: 10px 0; border-bottom: 1px solid var(--border-hairline); vertical-align: top; }
+.invoice-table th:not(:first-child), .invoice-table td:not(:first-child) { text-align: right; padding-left: 16px; }
+.invoice-table tfoot td { border-bottom: 0; padding: 6px 0; }
+.invoice-table tfoot td[colspan] { text-align: right; }
+.invoice-table .grand td { font-weight: 600; font-size: 16px; padding-top: 12px; }
+.invoice-table .muted { color: var(--text-muted); }
+@media print {
+  .adm-side, .no-print, .vtoast, nextjs-portal { display: none !important; }
+  .adm-main { padding: 0 !important; margin: 0 !important; }
+  body, .invoice { background: #fff !important; }
+  .invoice { padding: 0; max-width: none; border-radius: 0; }
+}
+@media (max-width: 760px) { .adm-timeline li { grid-template-columns: minmax(0, 1fr); gap: 2px; } .invoice { padding: 24px; } .invoice-parties { grid-template-columns: 1fr; } }
+.adm-callout { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; transition: box-shadow .3s; }
+.adm-callout:hover { box-shadow: inset 0 0 0 1px var(--text-primary); }

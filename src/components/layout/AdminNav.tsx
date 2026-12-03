@@ -6,11 +6,12 @@ import { cn } from "@/lib/utils";
 
 const ITEMS = [
   { href: "/admin", label: "Dashboard", exact: true },
+  { href: "/admin/orders", label: "Orders" },
   { href: "/admin/products", label: "Products" },
 ] as const;
 
 /** Sections arriving with later build steps; shown so the roadmap is visible. */
-const UPCOMING = ["Orders", "Customers", "Categories", "Coupons", "Reviews"];
+const UPCOMING = ["Returns", "Reviews", "Customers"];
 
 export function AdminNav() {
   const pathname = usePathname();
