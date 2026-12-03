@@ -4,7 +4,7 @@ import NextAuth, { CredentialsSignin, type NextAuthConfig } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
 import { getServerEnv } from "@/config/env.server";
-import { DEFAULT_SESSION_TTL_SECONDS, SESSION_COOKIE_NAME } from "@/constants";
+import { SESSION_COOKIE_NAME, SESSION_IDLE_TIMEOUT_SECONDS } from "@/constants";
 import { getPrismaClient } from "@/db";
 import { RATE_LIMITS, checkRateLimit, resetRateLimit } from "@/lib/rate-limit";
 import { loginSchema } from "@/schemas/auth.schema";
@@ -56,7 +56,9 @@ function buildConfig(): NextAuthConfig {
     adapter: PrismaAdapter(prisma),
     secret: env.AUTH_SECRET,
     trustHost: true,
-    session: { strategy: "jwt", maxAge: env.AUTH_SESSION_TTL_SECONDS ?? DEFAULT_SESSION_TTL_SECONDS },
+    // Expires after 10 idle minutes; proxy.ts pushes the expiry forward on every
+    // page request, so only real inactivity signs anyone out.
+    session: { strategy: "jwt", maxAge: SESSION_IDLE_TIMEOUT_SECONDS },
     cookies: {
       sessionToken: {
         name: secureCookies ? `__Secure-${SESSION_COOKIE_NAME}` : SESSION_COOKIE_NAME,

@@ -30,11 +30,6 @@ export const serverEnvSchema = z.object({
   AUTH_SECRET: z
     .string()
     .min(32, "AUTH_SECRET must be at least 32 characters long"),
-  AUTH_SESSION_TTL_SECONDS: z.coerce
-    .number()
-    .int()
-    .positive()
-    .default(60 * 60 * 24 * 7),
   QPAY_BASE_URL: z.url().default("https://merchant.qpay.mn/v2"),
   QPAY_USERNAME: z.string().trim().optional().default(""),
   QPAY_PASSWORD: z.string().optional().default(""),

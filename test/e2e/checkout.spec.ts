@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { useEnglish } from "./helpers";
+import { registerAndVerify, useEnglish } from "./helpers";
 
 test.beforeEach(async ({ context, baseURL }) => {
   await useEnglish(context, baseURL!);
@@ -23,14 +23,8 @@ async function payWithTestGateway(page: Page) {
 test("sign up → add to cart → checkout → pay → order appears in the account", async ({ page }) => {
   const email = `journey-${Date.now()}@example.com`;
 
-  // Sign up
-  await page.goto("/register");
-  await page.getByLabel("Full name").fill("Journey Shopper");
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password", { exact: true }).fill("Valour2026");
-  await page.getByLabel("Confirm password").fill("Valour2026");
-  await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page).toHaveURL(/\/account/);
+  // Sign up (with the email code)
+  await registerAndVerify(page, { email, name: "Journey Shopper" });
 
   // Add to cart, with a promo code
   await addToBag(page, "cable-knit-crewneck", "M");

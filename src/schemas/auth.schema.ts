@@ -46,9 +46,12 @@ export const resetPasswordSchema = z
     message: "password_mismatch",
   });
 
-export const verifyEmailSchema = z.object({
-  token: z.string().min(20).max(200),
-  email,
+/** "123 456", "123-456" and "123456" all count; anything else isn't a code. */
+export const verifyCodeSchema = z.object({
+  code: z
+    .string()
+    .transform((v) => v.replace(/[\s-]/g, ""))
+    .pipe(z.string().regex(/^\d{6}$/, "invalid_code")),
 });
 
 export type LoginInput = z.infer<typeof loginSchema>;

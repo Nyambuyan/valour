@@ -4,7 +4,7 @@ import { AuthFrame } from "@/components/auth/AuthFrame";
 import { LoginForm } from "@/components/auth/AuthForms";
 import { AUTH_COPY, authErrorText } from "@/config";
 import { getRequestLocale } from "@/config/locale.server";
-import { getServerSession, isGoogleSignInEnabled } from "@/lib/auth";
+import { getPendingVerification, getServerSession, isGoogleSignInEnabled } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Sign in", robots: { index: false } };
 
@@ -17,6 +17,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const [locale, session, params] = await Promise.all([getRequestLocale(), getServerSession(), searchParams]);
   const callbackUrl = safePath(params.callbackUrl);
   if (session) redirect(callbackUrl);
+  if (await getPendingVerification()) redirect(`/verify-email?callbackUrl=${encodeURIComponent(callbackUrl)}`);
 
   // Auth.js redirects here with ?error=… for OAuth failures.
   const oauthError = typeof params.error === "string" ? params.error : undefined;

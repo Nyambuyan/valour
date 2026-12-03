@@ -39,10 +39,11 @@ function build(to: string, subject: string, heading: string, body: string, footn
   };
 }
 
-export function verificationEmail(to: string, url: string, locale: Locale): EmailMessage {
+/** The 6-digit sign-up code. No link: the code is typed on the site. */
+export function verificationCodeEmail(to: string, code: string, locale: Locale): EmailMessage {
   return locale === "mn"
-    ? build(to, "И-мэйл хаягаа баталгаажуулна уу", "И-мэйлээ баталгаажуулна уу.", "Valour-д тавтай морил. Бүртгэлээ идэвхжүүлэхийн тулд доорх товчийг дарна уу.", "Холбоос 24 цагийн дараа хүчингүй болно.", { label: "Баталгаажуулах", url })
-    : build(to, "Confirm your email", "Confirm your email.", "Welcome to Valour. Tap the button below to confirm your email address and finish setting up your account.", "This link expires in 24 hours.", { label: "Confirm email", url });
+    ? build(to, `Таны баталгаажуулах код: ${code}`, code, "Valour-д тавтай морил. Бүртгэлээ идэвхжүүлэхийн тулд энэ 6 оронтой кодыг сайтад оруулна уу. Хэрэв та бүртгүүлээгүй бол энэ и-мэйлийг үл тоомсорлоно уу.", "Код 15 минутын дараа хүчингүй болно.")
+    : build(to, `Your Valour code: ${code}`, code, "Welcome to Valour. Enter this 6-digit code on the site to confirm your email and open your account. If you didn’t sign up, you can ignore this email.", "This code expires in 15 minutes.");
 }
 
 export function passwordResetEmail(to: string, url: string, locale: Locale): EmailMessage {

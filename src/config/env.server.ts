@@ -16,7 +16,6 @@ export function validateServerEnv(): ServerEnvValidationResult {
     NODE_ENV: process.env.NODE_ENV,
     DATABASE_URL: process.env.DATABASE_URL,
     AUTH_SECRET: process.env.AUTH_SECRET,
-    AUTH_SESSION_TTL_SECONDS: process.env.AUTH_SESSION_TTL_SECONDS,
     QPAY_BASE_URL: process.env.QPAY_BASE_URL,
     QPAY_USERNAME: process.env.QPAY_USERNAME,
     QPAY_PASSWORD: process.env.QPAY_PASSWORD,

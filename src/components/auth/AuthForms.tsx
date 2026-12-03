@@ -1,18 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, type ReactNode } from "react";
+import { useActionState, useState, type ReactNode } from "react";
 import {
   forgotPasswordAction,
   googleSignInAction,
   loginAction,
   registerAction,
-  resendVerificationAction,
+  resendCodeAction,
   resetPasswordAction,
+  switchAccountAction,
+  verifyCodeAction,
   type AuthFormState,
 } from "@/app/(shop)/(auth)/actions";
 import { AUTH_COPY, authErrorText } from "@/config";
 import { useStorefront } from "@/components/storefront/StorefrontProvider";
+import { PasswordInput } from "./PasswordInput";
 
 const IDLE: AuthFormState = { status: "idle" };
 
@@ -44,17 +47,28 @@ function Field({
         </label>
         {aside}
       </div>
-      <input
-        id={id}
-        className="fin"
-        name={name}
-        type={type}
-        autoComplete={autoComplete}
-        defaultValue={defaultValue}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? `${id}-err` : hint ? `${id}-hint` : undefined}
-        required
-      />
+      {type === "password" ? (
+        <PasswordInput
+          id={id}
+          name={name}
+          autoComplete={autoComplete}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? `${id}-err` : hint ? `${id}-hint` : undefined}
+          required
+        />
+      ) : (
+        <input
+          id={id}
+          className="fin"
+          name={name}
+          type={type}
+          autoComplete={autoComplete}
+          defaultValue={defaultValue}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? `${id}-err` : hint ? `${id}-hint` : undefined}
+          required
+        />
+      )}
       {error ? (
         <span id={`${id}-err`} className="mono err">
           {error}
@@ -247,15 +261,63 @@ export function ResetPasswordForm({ token }: { token: string }) {
   );
 }
 
-export function ResendVerificationButton() {
-  const { t } = useStorefront();
-  const [state, action, pending] = useActionState(resendVerificationAction, IDLE);
-  if (state.status === "success") return <span className="mono">{t(AUTH_COPY.resent)}</span>;
+/** The 6-digit code screen shown after sign-up (and to unconfirmed accounts signing in). */
+export function VerifyCodeForm({ callbackUrl }: { callbackUrl: string }) {
+  const { t, locale } = useStorefront();
+  const [state, action, pending] = useActionState(verifyCodeAction, IDLE);
+  const [resend, resendAction, resending] = useActionState(resendCodeAction, IDLE);
+  const [code, setCode] = useState("");
+  const codeError = authErrorText(state.fieldErrors?.code, locale);
+
   return (
-    <form action={action}>
-      <button type="submit" className="mono lnk" disabled={pending} style={{ color: "var(--text-primary)" }}>
-        {t(AUTH_COPY.resend)}
-      </button>
-    </form>
+    <div className="auth-form">
+      <form action={action} className="auth-form" noValidate>
+        <input type="hidden" name="callbackUrl" value={callbackUrl} />
+        <FormError code={state.error} />
+        <div className="fld">
+          <label className="mono" htmlFor="f-code">
+            {t(AUTH_COPY.codeLabel)}
+          </label>
+          <input
+            id="f-code"
+            className="fin code-input"
+            name="code"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            pattern="[0-9]*"
+            maxLength={7}
+            value={code}
+            onChange={(e) => setCode(e.target.value.replace(/[^0-9 ]/g, ""))}
+            aria-invalid={codeError ? true : undefined}
+            aria-describedby={codeError ? "f-code-err" : undefined}
+            autoFocus
+            required
+          />
+          {codeError ? (
+            <span id="f-code-err" className="mono err">
+              {codeError}
+            </span>
+          ) : null}
+        </div>
+        <Submit pending={pending} idle={t(AUTH_COPY.verifySubmit)} busy={t(AUTH_COPY.verifying)} />
+      </form>
+      <form action={resendAction}>
+        <button type="submit" className="btn ghost block" disabled={resending}>
+          <span>{resending ? t(AUTH_COPY.sending) : t(AUTH_COPY.resendCode)}</span>
+        </button>
+      </form>
+      {resend.status === "success" ? (
+        <p className="notice ok" role="status" style={{ margin: 0 }}>
+          {t(AUTH_COPY.codeSent)}
+        </p>
+      ) : (
+        <FormError code={resend.error} />
+      )}
+      <form action={switchAccountAction}>
+        <button type="submit" className="mono lnk" style={{ color: "var(--text-primary)" }}>
+          {t(AUTH_COPY.differentAccount)}
+        </button>
+      </form>
+    </div>
   );
 }

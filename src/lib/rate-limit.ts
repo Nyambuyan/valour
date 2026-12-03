@@ -25,9 +25,11 @@ export interface RateLimitRule {
 
 export const RATE_LIMITS = {
   login: { limit: 5, windowMs: 15 * 60 * 1000 },
-  register: { limit: 5, windowMs: 60 * 60 * 1000 },
+  // Generous: many phones on one mobile network share an IP address.
+  register: { limit: 20, windowMs: 60 * 60 * 1000 },
   passwordReset: { limit: 3, windowMs: 60 * 60 * 1000 },
-  verificationEmail: { limit: 3, windowMs: 60 * 60 * 1000 },
+  verificationEmail: { limit: 5, windowMs: 60 * 60 * 1000 },
+  verifyCode: { limit: 20, windowMs: 15 * 60 * 1000 },
   checkout: { limit: 10, windowMs: 10 * 60 * 1000 },
   paymentCheck: { limit: 120, windowMs: 10 * 60 * 1000 },
 } satisfies Record<string, RateLimitRule>;

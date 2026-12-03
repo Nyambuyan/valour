@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { useEnglish } from "./helpers";
+import { registerAndVerify, useEnglish } from "./helpers";
 
 test.beforeEach(async ({ context, baseURL }) => {
   await useEnglish(context, baseURL!);
@@ -7,13 +7,7 @@ test.beforeEach(async ({ context, baseURL }) => {
 
 async function register(page: Page) {
   const email = `account-${Date.now()}-${Math.floor(Math.random() * 1e4)}@example.com`;
-  await page.goto("/register");
-  await page.getByLabel("Full name").fill("Account Shopper");
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password", { exact: true }).fill("Valour2026");
-  await page.getByLabel("Confirm password").fill("Valour2026");
-  await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page).toHaveURL(/\/account(\?welcome=1)?$/);
+  await registerAndVerify(page, { email, name: "Account Shopper" });
   return email;
 }
 

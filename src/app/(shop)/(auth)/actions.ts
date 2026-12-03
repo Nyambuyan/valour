@@ -1,23 +1,26 @@
 "use server";
 
 import { AuthError, CredentialsSignin } from "next-auth";
+import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { getRequestLocale } from "@/config/locale.server";
-import { signIn, signOut } from "@/lib/auth";
-import { getServerSession } from "@/lib/auth";
+import { getPendingVerification, getServerSession, signIn, signOut } from "@/lib/auth";
+import { getPrismaClient } from "@/db";
 import { RATE_LIMITS, checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import {
   forgotPasswordSchema,
   loginSchema,
   registerSchema,
   resetPasswordSchema,
+  verifyCodeSchema,
 } from "@/schemas/auth.schema";
 import { AppError } from "@/services/base.service";
 import {
   registerUser,
   requestPasswordReset,
   resetPassword,
-  sendVerificationEmail,
+  sendVerificationCode,
+  verifyEmailCode,
 } from "@/services/auth.service";
 
 /**
@@ -70,7 +73,15 @@ export async function loginAction(_prev: AuthFormState, form: FormData): Promise
     throw error;
   }
 
-  redirect(safeRedirect(form.get("callbackUrl")));
+  // Password was right but the email was never confirmed: off to the code screen
+  // (with a fresh code if the last one is more than a minute old).
+  const callbackUrl = safeRedirect(form.get("callbackUrl"));
+  const user = await getPrismaClient().user.findUnique({ where: { email: parsed.data.email }, select: { id: true, emailVerified: true } });
+  if (user && !user.emailVerified) {
+    await sendVerificationCode(user.id).catch((error) => console.error("[auth] verification code email failed", error));
+    redirect(`/verify-email?callbackUrl=${encodeURIComponent(callbackUrl)}`);
+  }
+  redirect(callbackUrl);
 }
 
 export async function registerAction(_prev: AuthFormState, form: FormData): Promise<AuthFormState> {
@@ -99,13 +110,28 @@ export async function registerAction(_prev: AuthFormState, form: FormData): Prom
     return { status: "error", error: "server_error", email: input.email };
   }
 
-  // Sign the new customer straight in; verification can happen from the inbox later.
+  // Signed in, but the account only opens once the emailed code is entered.
   await signIn("credentials", { email: parsed.data.email, password: parsed.data.password, redirect: false });
-  redirect("/account?welcome=1");
+  redirect("/verify-email");
+}
+
+/**
+ * Signs out and makes this browser's sign-in unusable on the server too, so a
+ * copy of the cookie (e.g. refreshed by a request still in flight) can't bring
+ * it back. Side effect: other devices of the same account are signed out too.
+ */
+async function signOutEverywhere() {
+  const user = (await getServerSession())?.user.id ?? (await getPendingVerification())?.userId;
+  if (user) {
+    // Whole seconds, so a sign-in later in this same second (seconds-precision) still works.
+    const cutoff = new Date(Math.floor(Date.now() / 1000) * 1000);
+    await getPrismaClient().user.update({ where: { id: user }, data: { sessionsValidAfter: cutoff } });
+  }
+  await signOut({ redirect: false });
 }
 
 export async function logoutAction(): Promise<void> {
-  await signOut({ redirect: false });
+  await signOutEverywhere();
   redirect("/");
 }
 
@@ -152,21 +178,45 @@ export async function resetPasswordAction(_prev: AuthFormState, form: FormData):
   redirect("/login?reset=1");
 }
 
-export async function resendVerificationAction(): Promise<AuthFormState> {
-  const session = await getServerSession();
-  if (!session) return { status: "error", error: "unauthenticated" };
-  if (session.user.emailVerified) return { status: "success" };
+export async function verifyCodeAction(_prev: AuthFormState, form: FormData): Promise<AuthFormState> {
+  const pending = await getPendingVerification();
+  if (!pending) redirect("/login?callbackUrl=/account");
 
-  if (!checkRateLimit(`verify:${session.user.id}`, RATE_LIMITS.verificationEmail).ok) {
+  const parsed = verifyCodeSchema.safeParse({ code: str(form, "code") });
+  if (!parsed.success) return { status: "error", fieldErrors: { code: "invalid_code" } };
+  // Backstop on top of the 5-guesses-per-code limit.
+  if (!checkRateLimit(`verify-code:${pending.userId}`, RATE_LIMITS.verifyCode).ok) return { status: "error", error: "rate_limited" };
+
+  const result = await verifyEmailCode(pending.userId, parsed.data.code);
+  if (result === "verified" || result === "already_verified") {
+    // The cookie didn't change, so tell the browser to re-render the header too.
+    refresh();
+    const next = safeRedirect(form.get("callbackUrl"));
+    redirect(next === "/account" ? "/account?welcome=1" : next);
+  }
+  return { status: "error", fieldErrors: { code: result } };
+}
+
+export async function resendCodeAction(): Promise<AuthFormState> {
+  const pending = await getPendingVerification();
+  if (!pending) return { status: "error", error: "unauthenticated" };
+  if (!checkRateLimit(`verify:${pending.userId}`, RATE_LIMITS.verificationEmail).ok) {
     return { status: "error", error: "rate_limited" };
   }
   try {
-    await sendVerificationEmail(session.user.email, await getRequestLocale());
+    const result = await sendVerificationCode(pending.userId);
+    if (result === "too_soon") return { status: "error", error: "too_soon" };
     return { status: "success" };
   } catch (error) {
-    console.error("[auth] resend verification failed", error);
-    return { status: "error", error: "server_error" };
+    console.error("[auth] resend code failed", error);
+    return { status: "error", error: "email_failed" };
   }
+}
+
+/** From the code screen: drop this session and sign in as someone else. */
+export async function switchAccountAction(): Promise<void> {
+  await signOutEverywhere();
+  redirect("/login");
 }
 
 export async function googleSignInAction(form: FormData): Promise<void> {

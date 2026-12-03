@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { headers } from "next/headers";
-import { redirect } from "next/navigation";
 import { PATHNAME_HEADER } from "@/proxy";
 import { Suspense, type ReactNode } from "react";
 import { AdminShell } from "@/components/layout";
@@ -8,7 +7,7 @@ import { EmptyState, LoadingSpinner } from "@/components/ui";
 import { PHASE_ONE_DICTIONARY, pickLocalizedText } from "@/config";
 import { getRequestLocale } from "@/config/locale.server";
 import { STORE_ROUTES, USER_ROLES } from "@/constants";
-import { getServerSession } from "@/lib/auth";
+import { getServerSession, redirectSignedOut } from "@/lib/auth";
 
 async function ProtectedAdminLayout({ children }: { children: ReactNode }) {
   const [locale, session] = await Promise.all([
@@ -20,7 +19,7 @@ async function ProtectedAdminLayout({ children }: { children: ReactNode }) {
   if (!session) {
     const requested = (await headers()).get(PATHNAME_HEADER) ?? "/admin";
     const back = requested.startsWith("/admin") ? requested : "/admin";
-    redirect(`/login?callbackUrl=${encodeURIComponent(back)}`);
+    return redirectSignedOut(back);
   }
   const isAuthorizedAdmin = session.user.role === USER_ROLES.ADMIN;
 

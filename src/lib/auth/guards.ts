@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { USER_ROLES } from "@/constants";
 import { ForbiddenError, UnauthorizedError } from "@/services/base.service";
 import type { AuthSession } from "@/types";
-import { getServerSession } from "./session";
+import { getPendingVerification, getServerSession } from "./session";
 
 /**
  * Ensures the request has an authenticated server session.
@@ -36,7 +36,7 @@ export async function requireAdmin(): Promise<AuthSession> {
  */
 export async function requireAdminPage(callbackUrl = "/admin"): Promise<AuthSession> {
   const session = await getServerSession();
-  if (!session) redirect(`/login?callbackUrl=${encodeURIComponent(callbackUrl)}`);
+  if (!session) return redirectSignedOut(callbackUrl);
   if (session.user.role !== USER_ROLES.ADMIN) notFound();
   return session;
 }
@@ -47,6 +47,13 @@ export async function requireAdminPage(callbackUrl = "/admin"): Promise<AuthSess
  */
 export async function requireUserPage(callbackUrl: string): Promise<AuthSession> {
   const session = await getServerSession();
-  if (!session) redirect(`/login?callbackUrl=${encodeURIComponent(callbackUrl)}`);
+  if (!session) return redirectSignedOut(callbackUrl);
   return session;
+}
+
+/** To the code screen if the email isn't confirmed yet, otherwise to sign-in. */
+export async function redirectSignedOut(callbackUrl: string): Promise<never> {
+  const next = encodeURIComponent(callbackUrl);
+  if (await getPendingVerification()) redirect(`/verify-email?callbackUrl=${next}`);
+  redirect(`/login?callbackUrl=${next}`);
 }

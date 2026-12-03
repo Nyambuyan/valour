@@ -42,7 +42,8 @@ describe("registration & password login", () => {
     expect(row.passwordHash).toMatch(/^\$2[aby]\$12\$/);
     expect(row.passwordHash).not.toContain(password);
     expect(row.emailVerified).toBeNull();
-    expect(outbox.map((m) => m.subject)).toEqual(["Confirm your email", "Welcome to Valour"]);
+    // Only the code at sign-up; the welcome email waits until the code is entered.
+    expect(outbox.map((m) => m.subject)).toEqual([expect.stringMatching(/^Your Valour code: \d{6}$/)]);
   });
 
   it("refuses a second account with the same email", async () => {
@@ -64,28 +65,84 @@ describe("registration & password login", () => {
   });
 });
 
-describe("email verification", () => {
-  it("verifies once; the link can't be reused", async () => {
-    await auth.sendVerificationEmail(email, "en");
-    const token = lastToken();
+describe("email verification code", () => {
+  const userIdOf = async () => (await prisma.user.findUniqueOrThrow({ where: { email } })).id;
+  const lastCode = () => {
+    const m = outbox.at(-1)?.subject.match(/(\d{6})$/);
+    if (!m) throw new Error(`No code in: ${outbox.at(-1)?.subject}`);
+    return m[1];
+  };
+  const resetCode = async () => {
+    const id = await userIdOf();
+    await prisma.user.update({ where: { id }, data: { emailVerified: null } });
+    await prisma.emailVerificationCode.deleteMany({ where: { userId: id } });
+    return id;
+  };
 
-    expect(await auth.verifyEmail(email, token)).toBe("verified");
-    expect((await prisma.user.findUniqueOrThrow({ where: { email } })).emailVerified).not.toBeNull();
-    expect(await auth.verifyEmail(email, token)).toBe("already_verified");
+  it("stores only a hash and verifies once, then sends the welcome email", async () => {
+    const id = await resetCode();
+    expect(await auth.sendVerificationCode(id)).toBe("sent");
+    const code = lastCode();
+    const row = await prisma.emailVerificationCode.findUniqueOrThrow({ where: { userId: id } });
+    expect(row.codeHash).not.toContain(code);
+
+    outbox.length = 0;
+    expect(await auth.verifyEmailCode(id, code)).toBe("verified");
+    expect((await prisma.user.findUniqueOrThrow({ where: { id } })).emailVerified).not.toBeNull();
+    expect(await prisma.emailVerificationCode.count({ where: { userId: id } })).toBe(0);
+    expect(outbox.map((m) => m.subject)).toEqual(["Welcome to Valour"]);
+    expect(await auth.verifyEmailCode(id, code)).toBe("already_verified");
+    expect(await auth.sendVerificationCode(id)).toBe("already_verified");
   });
 
-  it("stores only a hash of the token", async () => {
-    await prisma.user.update({ where: { email }, data: { emailVerified: null } });
-    await auth.sendVerificationEmail(email, "en");
-    const token = lastToken();
-    const rows = await prisma.verificationToken.findMany({ where: { identifier: email } });
-    expect(rows).toHaveLength(1);
-    expect(rows[0].token).not.toBe(token);
-    await auth.verifyEmail(email, token);
+  it("allows one new code per minute; a new code replaces the old one", async () => {
+    const id = await resetCode();
+    const t0 = new Date();
+    await auth.sendVerificationCode(id, t0);
+    const first = lastCode();
+    expect(await auth.sendVerificationCode(id, new Date(t0.getTime() + 30_000))).toBe("too_soon");
+    expect(await auth.sendVerificationCode(id, new Date(t0.getTime() + 61_000))).toBe("sent");
+    const second = lastCode();
+    if (first !== second) expect(await auth.verifyEmailCode(id, first, new Date(t0.getTime() + 62_000))).toBe("wrong_code");
+    expect(await auth.verifyEmailCode(id, second, new Date(t0.getTime() + 62_000))).toBe("verified");
   });
 
-  it("rejects a token issued for a different email", async () => {
-    expect(await auth.verifyEmail("other@example.com", "x".repeat(43))).toBe("invalid");
+  it("stops a code after 5 wrong guesses, even if the right one comes next", async () => {
+    const id = await resetCode();
+    await auth.sendVerificationCode(id);
+    const code = lastCode();
+    const wrong = code === "000000" ? "111111" : "000000";
+    for (let i = 0; i < 4; i++) expect(await auth.verifyEmailCode(id, wrong)).toBe("wrong_code");
+    expect(await auth.verifyEmailCode(id, wrong)).toBe("too_many_attempts");
+    expect(await auth.verifyEmailCode(id, code)).toBe("too_many_attempts");
+    expect((await prisma.user.findUniqueOrThrow({ where: { id } })).emailVerified).toBeNull();
+  });
+
+  it("counts parallel guesses one by one", async () => {
+    const id = await resetCode();
+    await auth.sendVerificationCode(id);
+    const wrong = lastCode() === "000000" ? "111111" : "000000";
+    await Promise.all(Array.from({ length: 8 }, () => auth.verifyEmailCode(id, wrong)));
+    expect((await prisma.emailVerificationCode.findUniqueOrThrow({ where: { userId: id } })).attempts).toBe(5);
+  });
+
+  it("expires after 15 minutes", async () => {
+    const id = await resetCode();
+    const t0 = new Date();
+    await auth.sendVerificationCode(id, t0);
+    expect(await auth.verifyEmailCode(id, lastCode(), new Date(t0.getTime() + 15 * 60_000 + 1))).toBe("expired_code");
+  });
+
+  it("accepts spaced codes but nothing that isn't 6 digits", async () => {
+    const { verifyCodeSchema } = await import("@/schemas/auth.schema");
+    expect(verifyCodeSchema.parse({ code: " 123 456 " }).code).toBe("123456");
+    expect(verifyCodeSchema.safeParse({ code: "12345" }).success).toBe(false);
+    expect(verifyCodeSchema.safeParse({ code: "12345a" }).success).toBe(false);
+  });
+
+  it("leaves the account verified for the tests that follow", async () => {
+    const id = await userIdOf();
+    await prisma.user.update({ where: { id }, data: { emailVerified: new Date() } });
   });
 });
 

@@ -779,3 +779,11 @@ select.fin { appearance: none; background: transparent url("data:image/svg+xml,%
 @media (max-width: 760px) { .adm-timeline li { grid-template-columns: minmax(0, 1fr); gap: 2px; } .invoice { padding: 24px; } .invoice-parties { grid-template-columns: 1fr; } }
 .adm-callout { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; transition: box-shadow .3s; }
 .adm-callout:hover { box-shadow: inset 0 0 0 1px var(--text-primary); }
+
+/* ===== Password eye & code input ===== */
+.pw { position: relative; display: block; }
+.pw > .fin { width: 100%; padding-right: 48px; }
+.pw-eye { position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; display: grid; place-items: center; color: var(--text-muted); transition: color .3s; }
+.pw-eye:hover, .pw-eye[aria-pressed="true"] { color: var(--text-primary); }
+.pw-eye:focus-visible { outline: 1.5px solid var(--text-primary); outline-offset: -4px; border-radius: 8px; }
+.code-input { font: 500 28px/1 var(--font-mono, monospace); letter-spacing: .4em; text-align: center; }
