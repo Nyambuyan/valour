@@ -545,6 +545,10 @@ model Order {
   /// Address snapshot at time of order.
   shippingAddress Json
   notes           String?
+  /// Pre-order balance still owed after the deposit paid at checkout.
+  balanceDueMnt   Int            @default(0)
+  /// SHA-256 of the guest tracking token sent in the confirmation link.
+  accessTokenHash String?        @unique
   placedAt        DateTime       @default(now())
   paidAt          DateTime?
   cancelledAt     DateTime?
@@ -597,6 +601,10 @@ model Payment {
   /// Gateway invoice id (QPay invoice_id, SocialPay invoice, …).
   providerInvoiceId String?         @unique
   providerPaymentId String?
+  /// QR payload / image and bank-app deep links returned by the gateway.
+  qrText            String?         @db.Text
+  qrImage           String?         @db.Text
+  paymentUrls       Json?
   /// Raw gateway payloads for audit/debugging.
   rawPayload        Json?
   expiresAt         DateTime?

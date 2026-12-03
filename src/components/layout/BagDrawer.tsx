@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { BAG_COPY, CART_COPY, HERO_COPY } from "@/config";
 import { cn, formatMnt } from "@/lib/utils";
@@ -25,6 +26,7 @@ const CloseIcon = () => (
 export function BagDrawer() {
   const { t } = useStorefront();
   const { goToSection } = useStoreActions();
+  const router = useRouter();
   const isOpen = useUiStore((s) => s.isCartOpen);
   const setCartOpen = useUiStore((s) => s.setCartOpen);
   const updateQuantity = useCartStore((s) => s.updateQuantity);
@@ -222,7 +224,10 @@ export function BagDrawer() {
               type="button"
               className="btn block"
               disabled={cart.hasUnavailable || cart.itemCount === 0 || pending}
-              onClick={() => toast.info(t(BAG_COPY.checkoutSoon))}
+              onClick={() => {
+                setCartOpen(false);
+                router.push("/checkout");
+              }}
             >
               <span>{t(BAG_COPY.checkout)}</span>
             </button>

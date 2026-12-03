@@ -138,6 +138,23 @@ Auth.js (NextAuth v5) with email/password and optional Google sign-in.
   and per-customer limits; code attempts are rate-limited per IP. Rules live in
   `src/lib/pricing/cart-math.ts` and are unit-tested.
 
+### Checkout & payments
+
+- `/checkout` (guests welcome): contact → address (Ulaanbaatar districts or aimag) → delivery
+  method → review. Delivery rates and VAT live in `src/config/checkout.ts`; prices include 10%
+  VAT. Pre-order pieces charge only their deposit; the balance is stored on the order.
+- Placing an order re-prices the bag, **reserves stock atomically** (the last unit can't sell
+  twice), claims the coupon, snapshots items and logs the sale, then opens a 20-minute QPay
+  invoice. Unpaid orders expire and return stock + coupon (on checkout activity and via the
+  daily cron `/api/cron/expire-orders`, protected by `CRON_SECRET`).
+- Payment is only ever confirmed by asking QPay (`/payment/check`) — from page polling or the
+  signed callback `/api/payments/qpay/callback`. Customers and admins get emails when paid.
+- **QPay**: set `QPAY_USERNAME`, `QPAY_PASSWORD`, `QPAY_INVOICE_CODE` (and `QPAY_WEBHOOK_SECRET`).
+  Without them, a **test gateway** with a "Simulate payment" button is used locally and in tests;
+  a deployed site shows "online payment is being set up" unless `PAYMENTS_TEST_MODE=true`
+  (staging only — never on the live store).
+- Orders: `/orders/VLR-…` (owner, admin, or the emailed tracking link) and the account page.
+
 ### Admin
 
 Sign in as an admin (e.g. `admin@valour.mn`) and open `/admin`.
