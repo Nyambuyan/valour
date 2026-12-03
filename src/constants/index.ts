@@ -18,7 +18,8 @@ export {
 } from "./routes.constants";
 
 export {
-  DEFAULT_SESSION_TTL_SECONDS,
+  SESSION_IDLE_TIMEOUT_SECONDS,
+  SESSION_KEEPALIVE_INTERVAL_MS,
   SESSION_COOKIE_NAME,
   USER_ROLES,
 } from "./auth.constants";

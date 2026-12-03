@@ -6,4 +6,7 @@ export const USER_ROLES: Record<UserRole, UserRole> = {
 } as const;
 
 export const SESSION_COOKIE_NAME = "valour_session" as const;
-export const DEFAULT_SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
+/** Signed out after this long without any activity (every request or page interaction extends it). */
+export const SESSION_IDLE_TIMEOUT_SECONDS = 10 * 60;
+/** How often page activity tells the server "still here". */
+export const SESSION_KEEPALIVE_INTERVAL_MS = 60 * 1000;

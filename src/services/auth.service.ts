@@ -1,18 +1,14 @@
 import "server-only";
+import { randomInt, timingSafeEqual } from "node:crypto";
 import { clientEnv } from "@/config";
 import { getPrismaClient, runInTransaction } from "@/db";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
-import {
-  EMAIL_VERIFICATION_TTL_MS,
-  PASSWORD_RESET_TTL_MS,
-  generateToken,
-  hashToken,
-} from "@/lib/auth/tokens";
+import { PASSWORD_RESET_TTL_MS, generateToken, hashToken } from "@/lib/auth/tokens";
 import { sendEmail } from "@/lib/email/send";
 import {
   passwordChangedEmail,
   passwordResetEmail,
-  verificationEmail,
+  verificationCodeEmail,
   welcomeEmail,
 } from "@/lib/email/templates";
 import type { LoginInput, RegisterInput, ResetPasswordInput } from "@/schemas/auth.schema";
@@ -45,7 +41,10 @@ export async function authenticateWithPassword(input: LoginInput): Promise<Authe
   return { id: user.id, email: user.email, name: user.name };
 }
 
-/** Creates a customer account and emails a verification link. */
+/**
+ * Creates a customer account and emails a 6-digit code. The account can't be
+ * used signed-in until the code is entered (see getServerSession).
+ */
 export async function registerUser(input: RegisterInput, locale: Locale): Promise<AuthenticatedUser> {
   const prisma = getPrismaClient();
   const existing = await prisma.user.findUnique({
@@ -65,59 +64,74 @@ export async function registerUser(input: RegisterInput, locale: Locale): Promis
     },
   });
 
-  // Email problems must never fail signup — the account exists either way and the
-  // customer can resend verification from their account page.
-  await sendVerificationEmail(user.email, locale).catch((error) =>
-    console.error("[auth] verification email failed", error),
-  );
-  await sendEmail(welcomeEmail(user.email, user.name, locale)).catch((error) =>
-    console.error("[auth] welcome email failed", error),
-  );
+  // An email problem must not fail signup: the customer can ask for a new code
+  // on the code screen.
+  await sendVerificationCode(user.id).catch((error) => console.error("[auth] verification code email failed", error));
 
   return { id: user.id, email: user.email, name: user.name };
 }
 
-/** Issues a fresh 24h verification link, replacing any previous one. */
-export async function sendVerificationEmail(email: string, locale: Locale): Promise<void> {
+export const VERIFICATION_CODE_TTL_MS = 15 * 60 * 1000;
+export const VERIFICATION_MAX_ATTEMPTS = 5;
+export const VERIFICATION_RESEND_COOLDOWN_MS = 60 * 1000;
+
+const codeHash = (userId: string, code: string) => hashToken(`${userId}:${code}`);
+
+/**
+ * Emails a fresh 6-digit code (replacing any earlier one). At most one per
+ * minute per account. Returns "sent", "already_verified" or "too_soon".
+ */
+export async function sendVerificationCode(userId: string, now = new Date()): Promise<"sent" | "already_verified" | "too_soon"> {
   const prisma = getPrismaClient();
-  const user = await prisma.user.findUnique({ where: { email }, select: { emailVerified: true } });
-  if (!user || user.emailVerified) return;
+  const user = await prisma.user.findUnique({ where: { id: userId }, include: { emailCode: true } });
+  if (!user) throw new ValidationError("unknown_user");
+  if (user.emailVerified) return "already_verified";
+  if (user.emailCode && now.getTime() - user.emailCode.sentAt.getTime() < VERIFICATION_RESEND_COOLDOWN_MS) return "too_soon";
 
-  const token = generateToken();
-  await runInTransaction(async (tx) => {
-    await tx.verificationToken.deleteMany({ where: { identifier: email } });
-    await tx.verificationToken.create({
-      data: {
-        identifier: email,
-        token: hashToken(token),
-        expires: new Date(Date.now() + EMAIL_VERIFICATION_TTL_MS),
-      },
-    });
-  });
-
-  const url = absoluteUrl(`/verify-email?email=${encodeURIComponent(email)}&token=${token}`);
-  await sendEmail(verificationEmail(email, url, locale));
+  const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
+  const data = { codeHash: codeHash(user.id, code), expiresAt: new Date(now.getTime() + VERIFICATION_CODE_TTL_MS), attempts: 0, sentAt: now };
+  await prisma.emailVerificationCode.upsert({ where: { userId: user.id }, create: { userId: user.id, ...data }, update: data });
+  await sendEmail(verificationCodeEmail(user.email, code, fromDbLocale(user.locale)));
+  return "sent";
 }
 
-export type VerifyEmailResult = "verified" | "already_verified" | "invalid";
+export type VerifyCodeResult = "verified" | "already_verified" | "wrong_code" | "expired_code" | "too_many_attempts" | "no_code";
 
-/** Consumes a verification link (single use). */
-export async function verifyEmail(email: string, token: string): Promise<VerifyEmailResult> {
+/**
+ * Checks a typed code. Each code allows 5 wrong guesses, then a new one must be
+ * requested. On success the email is marked verified and the welcome email sent.
+ */
+export async function verifyEmailCode(userId: string, code: string, now = new Date()): Promise<VerifyCodeResult> {
   const prisma = getPrismaClient();
-  const record = await prisma.verificationToken.findUnique({ where: { token: hashToken(token) } });
+  const result = await runInTransaction(async (tx): Promise<VerifyCodeResult> => {
+    // Lock the code row so parallel guesses are counted one by one.
+    const rows = await tx.$queryRaw<{ userId: string }[]>`SELECT "userId" FROM "EmailVerificationCode" WHERE "userId" = ${userId} FOR UPDATE`;
+    const user = await tx.user.findUnique({ where: { id: userId }, select: { emailVerified: true } });
+    if (!user) return "no_code";
+    if (user.emailVerified) return "already_verified";
+    if (!rows[0]) return "no_code";
+    const record = await tx.emailVerificationCode.findUniqueOrThrow({ where: { userId } });
+    if (record.attempts >= VERIFICATION_MAX_ATTEMPTS) return "too_many_attempts";
+    if (record.expiresAt <= now) return "expired_code";
 
-  if (!record || record.identifier !== email) {
-    const user = await prisma.user.findUnique({ where: { email }, select: { emailVerified: true } });
-    return user?.emailVerified ? "already_verified" : "invalid";
-  }
-
-  await runInTransaction(async (tx) => {
-    await tx.verificationToken.delete({ where: { token: record.token } });
-    if (record.expires > new Date()) {
-      await tx.user.update({ where: { email }, data: { emailVerified: new Date() } });
+    const expected = Buffer.from(record.codeHash);
+    const given = Buffer.from(codeHash(userId, code));
+    if (expected.length !== given.length || !timingSafeEqual(expected, given)) {
+      const updated = await tx.emailVerificationCode.update({ where: { userId }, data: { attempts: { increment: 1 } } });
+      return updated.attempts >= VERIFICATION_MAX_ATTEMPTS ? "too_many_attempts" : "wrong_code";
     }
+    await tx.user.update({ where: { id: userId }, data: { emailVerified: now } });
+    await tx.emailVerificationCode.delete({ where: { userId } });
+    return "verified";
   });
-  return record.expires > new Date() ? "verified" : "invalid";
+
+  if (result === "verified") {
+    const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
+    await sendEmail(welcomeEmail(user.email, user.name, fromDbLocale(user.locale))).catch((error) =>
+      console.error("[auth] welcome email failed", error),
+    );
+  }
+  return result;
 }
 
 /**

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { StorefrontProvider, type StorefrontViewer } from "@/components/storefront/StorefrontProvider";
 import { CartSync } from "@/components/storefront/CartSync";
+import { StorefrontSessionActivity } from "@/components/storefront/StorefrontSessionActivity";
 import { WishlistProvider } from "@/components/storefront/WishlistProvider";
 import type { Locale, StorefrontCatalog } from "@/types";
 import { AnnouncementBar } from "./AnnouncementBar";
@@ -37,6 +38,7 @@ export function StorefrontShell({ locale, catalog, viewer, wishlistIds, children
           <OverlayScrim />
           <BagDrawer />
           <CartSync />
+          <StorefrontSessionActivity />
         </div>
       </WishlistProvider>
     </StorefrontProvider>

@@ -151,6 +151,7 @@ model User {
   accounts            Account[]
   sessions            Session[]
   passwordResetTokens PasswordResetToken[]
+  emailCode           EmailVerificationCode?
   addresses           Address[]
   cart                Cart?
   orders              Order[]
@@ -201,6 +202,19 @@ model VerificationToken {
   expires    DateTime
 
   @@unique([identifier, token])
+}
+
+/// The 6-digit sign-up code (one per user, replaced on resend). Only its hash is stored.
+model EmailVerificationCode {
+  userId    String   @id
+  /// SHA-256 of "<userId>:<code>".
+  codeHash  String
+  expiresAt DateTime
+  /// Wrong guesses for this code; it stops working after 5.
+  attempts  Int      @default(0)
+  sentAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model PasswordResetToken {

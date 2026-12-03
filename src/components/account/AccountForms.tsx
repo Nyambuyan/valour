@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils";
 import { toast } from "@/stores";
 import type { ReviewableProduct } from "@/services/account.service";
 import type { SavedAddress } from "@/services/address.service";
+import { PasswordInput } from "@/components/auth/PasswordInput";
 import { useStorefront } from "@/components/storefront/StorefrontProvider";
 
 function Field({ label, error, hint, children }: { label: string; error?: string; hint?: string; children: ReactNode }) {
@@ -126,14 +127,14 @@ export function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
       {!hasPassword ? <p className="mono muted" style={{ margin: 0 }}>{t(ACCOUNT_COPY.setPasswordNote)}</p> : null}
       {hasPassword ? (
         <Field label={t(ACCOUNT_COPY.currentPassword)} error={err("currentPassword")}>
-          <input className="fin" type="password" value={current} onChange={(e) => setCurrent(e.target.value)} autoComplete="current-password" />
+          <PasswordInput value={current} onChange={(e) => setCurrent(e.target.value)} autoComplete="current-password" />
         </Field>
       ) : null}
       <Field label={t(ACCOUNT_COPY.newPassword)} error={err("password")} hint={t(AUTH_COPY.passwordHint)}>
-        <input className="fin" type="password" value={next} onChange={(e) => setNext(e.target.value)} autoComplete="new-password" />
+        <PasswordInput value={next} onChange={(e) => setNext(e.target.value)} autoComplete="new-password" />
       </Field>
       <Field label={t(ACCOUNT_COPY.confirmPassword)} error={err("confirmPassword")}>
-        <input className="fin" type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" />
+        <PasswordInput value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" />
       </Field>
       <button type="submit" className="btn ghost block" disabled={pending}>
         <span>{pending ? t(ACCOUNT_COPY.saving) : t(ACCOUNT_COPY.changePassword)}</span>

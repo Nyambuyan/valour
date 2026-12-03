@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { logoutAction } from "@/app/(shop)/(auth)/actions";
-import { ResendVerificationButton } from "@/components/auth/AuthForms";
 import { AccountShell } from "@/components/account/AccountShell";
 import { OrderList } from "@/components/account/OrderList";
 import { ACCOUNT_COPY, AUTH_COPY } from "@/config";
@@ -28,12 +27,6 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
       <div className="acc-grid">
         <div style={{ display: "grid", gap: 16, alignContent: "start" }}>
           {params.welcome ? <p className="notice ok" style={{ margin: 0 }}>{AUTH_COPY.welcome[locale]}</p> : null}
-          {!user.emailVerified ? (
-            <div className="notice" style={{ display: "flex", justifyContent: "space-between", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
-              <span>{AUTH_COPY.verifyBanner[locale]}</span>
-              <ResendVerificationButton />
-            </div>
-          ) : null}
           {toReview > 0 ? (
             <div className="notice" style={{ display: "flex", justifyContent: "space-between", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
               <span>

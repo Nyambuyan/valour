@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ADMIN_ROUTES, STORE_ROUTES } from "@/constants";
 import type { Locale } from "@/types";
+import { SessionActivity } from "@/components/auth/SessionActivity";
 import { AdminNav } from "./AdminNav";
 
 export interface AdminShellProps {
@@ -25,6 +26,7 @@ export function AdminShell({ children }: AdminShellProps) {
         </Link>
       </aside>
       <main className="adm-main">{children}</main>
+      <SessionActivity signedIn />
     </div>
   );
 }

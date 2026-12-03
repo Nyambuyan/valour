@@ -6,17 +6,13 @@ import type { AuthSession } from "@/types";
 import { auth } from "./next-auth";
 
 /**
- * Resolves the signed-in user for this request, or null.
- *
- * The session cookie only proves *who* signed in and *when*. Everything that
- * matters for authorization is loaded fresh from PostgreSQL:
+ * Reads the session cookie and loads its user fresh from PostgreSQL. The cookie
+ * only proves *who* signed in and *when*; everything that matters is re-checked:
  * - the user must still exist and not be blocked,
  * - the sign-in must be newer than `sessionsValidAfter` (password reset revokes),
  * - the role comes from the database, never from the token.
- *
- * Memoised per request with React `cache`.
  */
-export const getServerSession = cache(async (): Promise<AuthSession | null> => {
+const loadSessionUser = cache(async () => {
   // Sessions are per-request; mark the render dynamic before Auth.js touches crypto.
   await connection();
   const session = await auth();
@@ -41,7 +37,18 @@ export const getServerSession = cache(async (): Promise<AuthSession | null> => {
   if (user.sessionsValidAfter && (!authTime || authTime * 1000 < user.sessionsValidAfter.getTime())) {
     return null;
   }
+  return { user, authTime, expires: session.expires };
+});
 
+/**
+ * The signed-in user for this request, or null. An account that hasn't entered
+ * its email code yet counts as signed out everywhere (see getPendingVerification).
+ * Memoised per request with React `cache`.
+ */
+export const getServerSession = cache(async (): Promise<AuthSession | null> => {
+  const loaded = await loadSessionUser();
+  if (!loaded || !loaded.user.emailVerified) return null;
+  const { user, authTime, expires } = loaded;
   return {
     sessionId: `${user.id}:${authTime ?? 0}`,
     user: {
@@ -49,8 +56,15 @@ export const getServerSession = cache(async (): Promise<AuthSession | null> => {
       email: user.email,
       name: user.name,
       role: user.role,
-      emailVerified: user.emailVerified !== null,
+      emailVerified: true,
     },
-    expiresAt: new Date(session.expires),
+    expiresAt: new Date(expires),
   };
+});
+
+/** Signed in with a password but the email code hasn't been entered yet. */
+export const getPendingVerification = cache(async (): Promise<{ userId: string; email: string } | null> => {
+  const loaded = await loadSessionUser();
+  if (!loaded || loaded.user.emailVerified) return null;
+  return { userId: loaded.user.id, email: loaded.user.email };
 });
