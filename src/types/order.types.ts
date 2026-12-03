@@ -24,7 +24,11 @@ export interface OrderView {
   phone: string;
   deliveryMethod: DeliveryMethod;
   address: OrderAddress;
+  /** True when the signed-in customer owns the order (returns are owner-only). */
+  isOwner: boolean;
+  shipment: { carrier: string | null; trackingNumber: string | null; shippedAt: string | null; deliveredAt: string | null } | null;
   items: {
+    id: string;
     name: string;
     styleCode: string;
     sku: string;

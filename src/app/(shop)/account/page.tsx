@@ -1,85 +1,92 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { logoutAction } from "@/app/(shop)/(auth)/actions";
-import { AuthFrame } from "@/components/auth/AuthFrame";
 import { ResendVerificationButton } from "@/components/auth/AuthForms";
-import { AUTH_COPY } from "@/config";
+import { AccountShell } from "@/components/account/AccountShell";
+import { OrderList } from "@/components/account/OrderList";
+import { ACCOUNT_COPY, AUTH_COPY } from "@/config";
 import { getRequestLocale } from "@/config/locale.server";
-import { CHECKOUT_COPY } from "@/config";
-import { getServerSession } from "@/lib/auth";
-import { formatMnt } from "@/lib/utils";
+import { requireUserPage } from "@/lib/auth";
+import { listReviewableProducts } from "@/services/account.service";
 import { listUserOrders } from "@/services/order.service";
 
 export const metadata: Metadata = { title: "Account", robots: { index: false } };
 
-/**
- * Signed-in landing page. Orders, addresses and returns are added in the
- * accounts section; this page already enforces the session server-side.
- */
 export default async function AccountPage({ searchParams }: PageProps<"/account">) {
-  const [locale, session, params] = await Promise.all([getRequestLocale(), getServerSession(), searchParams]);
-  if (!session) redirect("/login?callbackUrl=/account");
+  const session = await requireUserPage("/account");
+  const [locale, params, orders, reviewable] = await Promise.all([
+    getRequestLocale(),
+    searchParams,
+    listUserOrders(session.user.id),
+    listReviewableProducts(session.user.id),
+  ]);
   const { user } = session;
-  const orders = await listUserOrders(user.id);
+  const toReview = reviewable.filter((r) => !r.review).length;
 
   return (
-    <AuthFrame eyebrow={AUTH_COPY.loginEyebrow[locale]} title={AUTH_COPY.accountTitle[locale]} lede={undefined}>
-      <div className="auth-form">
-        {params.welcome ? <p className="notice ok" style={{ margin: 0 }}>{AUTH_COPY.welcome[locale]}</p> : null}
-        {!user.emailVerified ? (
-          <div className="notice" style={{ display: "flex", justifyContent: "space-between", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
-            <span>{AUTH_COPY.verifyBanner[locale]}</span>
-            <ResendVerificationButton />
+    <AccountShell locale={locale} title={`${ACCOUNT_COPY.hello[locale]}${user.name ? `, ${user.name.split(" ")[0]}` : ""}.`}>
+      <div className="acc-grid">
+        <div style={{ display: "grid", gap: 16, alignContent: "start" }}>
+          {params.welcome ? <p className="notice ok" style={{ margin: 0 }}>{AUTH_COPY.welcome[locale]}</p> : null}
+          {!user.emailVerified ? (
+            <div className="notice" style={{ display: "flex", justifyContent: "space-between", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
+              <span>{AUTH_COPY.verifyBanner[locale]}</span>
+              <ResendVerificationButton />
+            </div>
+          ) : null}
+          {toReview > 0 ? (
+            <div className="notice" style={{ display: "flex", justifyContent: "space-between", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
+              <span>
+                {ACCOUNT_COPY.toReview[locale]} {toReview}
+              </span>
+              <Link className="mono lnk" style={{ color: "var(--text-primary)" }} href="/account/reviews">
+                {ACCOUNT_COPY.writeReviews[locale]}
+              </Link>
+            </div>
+          ) : null}
+          <div className="co-card">
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+              <h2 className="cap" style={{ margin: 0 }}>
+                {ACCOUNT_COPY.recentOrders[locale]}
+              </h2>
+              {orders.length > 3 ? (
+                <Link className="mono lnk" href="/account/orders">
+                  {ACCOUNT_COPY.allOrders[locale]}
+                </Link>
+              ) : null}
+            </div>
+            {orders.length ? (
+              <OrderList orders={orders.slice(0, 3)} locale={locale} />
+            ) : (
+              <div style={{ marginTop: 16 }}>
+                <p className="mono muted" style={{ margin: "0 0 16px" }}>
+                  {ACCOUNT_COPY.noOrders[locale]}
+                </p>
+                <Link className="btn" href="/products">
+                  <span>{ACCOUNT_COPY.startShopping[locale]}</span>
+                </Link>
+              </div>
+            )}
           </div>
-        ) : null}
-        <dl style={{ margin: 0, display: "grid", gap: 18 }}>
-          <div className="fld">
-            <dt className="mono muted">{AUTH_COPY.signedInAs[locale]}</dt>
-            <dd style={{ margin: 0, fontSize: 17 }}>
-              {user.name ? `${user.name} — ` : ""}
-              {user.email}
-            </dd>
-          </div>
-          <div className="fld">
-            <dt className="mono muted">{AUTH_COPY.role[locale]}</dt>
-            <dd className="cap" style={{ margin: 0 }}>{user.role}</dd>
-          </div>
-        </dl>
-        <div className="fld">
-          <span className="mono muted">{CHECKOUT_COPY.yourOrders[locale]}</span>
-          {orders.length ? (
-            <ul className="co-lines" style={{ marginTop: 0 }}>
-              {orders.map((o) => (
-                <li key={o.number}>
-                  <span style={{ flex: 1, minWidth: 0 }}>
-                    <Link className="cn" href={`/orders/${o.number}`} style={{ display: "block" }}>
-                      {o.number}
-                    </Link>
-                    <span className="mono muted">
-                      {o.firstItem}
-                      {o.itemCount > 1 ? ` +${o.itemCount - 1}` : ""} · {CHECKOUT_COPY.status[o.status][locale]}
-                    </span>
-                  </span>
-                  <span className="price">{formatMnt(o.totalMnt)}</span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <span className="mono muted">{CHECKOUT_COPY.noOrders[locale]}</span>
-          )}
         </div>
-        {user.role === "ADMIN" ? (
-          <Link className="btn ghost block" href="/admin">
-            <span>{AUTH_COPY.adminLink[locale]}</span>
-          </Link>
-        ) : null}
-        <form action={logoutAction}>
-          <button type="submit" className="btn block">
-            <span>{AUTH_COPY.signOut[locale]}</span>
-          </button>
-        </form>
+        <aside className="co-card" style={{ display: "grid", gap: 14, alignContent: "start" }}>
+          <div className="fld">
+            <span className="mono muted">{AUTH_COPY.signedInAs[locale]}</span>
+            <span style={{ fontSize: 16 }}>{user.name ?? user.email}</span>
+            <span className="mono muted">{user.email}</span>
+          </div>
+          {user.role === "ADMIN" ? (
+            <Link className="btn ghost block" href="/admin">
+              <span>{ACCOUNT_COPY.adminLink[locale]}</span>
+            </Link>
+          ) : null}
+          <form action={logoutAction}>
+            <button type="submit" className="btn block">
+              <span>{ACCOUNT_COPY.signOut[locale]}</span>
+            </button>
+          </form>
+        </aside>
       </div>
-    </AuthFrame>
+    </AccountShell>
   );
 }

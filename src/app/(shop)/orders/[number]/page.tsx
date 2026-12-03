@@ -2,11 +2,14 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { OrderTracking } from "@/components/account/OrderTracking";
+import { ReturnPanel } from "@/components/account/ReturnPanel";
 import { ClearCartOnPaid } from "@/components/checkout/ClearCartOnPaid";
 import { CHECKOUT_COPY, DELIVERY_OPTIONS } from "@/config";
 import { getRequestLocale } from "@/config/locale.server";
 import { getServerSession } from "@/lib/auth";
 import { formatMnt } from "@/lib/utils";
+import { listOrderReturns, returnEligibility } from "@/services/account.service";
 import { getOrderForViewer } from "@/services/order.service";
 
 export const metadata: Metadata = { title: "Order", robots: { index: false } };
@@ -18,8 +21,16 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/or
   const order = await getOrderForViewer(number, { token, userId: session?.user.id, isAdmin: session?.user.role === "ADMIN" });
   if (!order) notFound();
 
+  // Returns are for the signed-in owner only, never for tracking-link viewers.
+  const returns =
+    order.isOwner && session && order.status !== "PENDING_PAYMENT"
+      ? await Promise.all([returnEligibility(session.user.id, order.number), listOrderReturns(session.user.id, order.number)])
+      : null;
+
   const t = (x: { mn: string; en: string }) => x[locale];
   const paid = order.status !== "PENDING_PAYMENT" && order.status !== "CANCELLED";
+  // "Thank you" only right after paying (or before shipping); later visits lead with the status.
+  const justConfirmed = paid && (sp.paid === "1" || order.status === "PAID");
   const method = DELIVERY_OPTIONS.find((o) => o.method === order.deliveryMethod);
   const a = order.address;
   const dateFmt = new Intl.DateTimeFormat(locale === "mn" ? "mn-MN" : "en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Ulaanbaatar" });
@@ -30,8 +41,8 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/or
       <div className="mono eyebrow">
         {t(CHECKOUT_COPY.orderEyebrow)} {order.number}
       </div>
-      <h1 className="serif h2 md">{paid ? t(CHECKOUT_COPY.thanks) : t(CHECKOUT_COPY.status[order.status])}</h1>
-      {paid ? (
+      <h1 className="serif h2 md">{justConfirmed ? t(CHECKOUT_COPY.thanks) : t(CHECKOUT_COPY.status[order.status])}</h1>
+      {justConfirmed ? (
         <p className="body" style={{ marginTop: 18 }}>
           {t(CHECKOUT_COPY.confirmationSent)} <strong>{order.email}</strong>.
         </p>
@@ -83,6 +94,15 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/or
               </Link>
             )}
           </div>
+          {order.status !== "PENDING_PAYMENT" ? <OrderTracking order={order} locale={locale} /> : null}
+          {returns ? (
+            <ReturnPanel
+              orderNumber={order.number}
+              items={order.items.map((i) => ({ id: i.id, name: i.name, size: i.size, quantity: i.quantity, unitPriceMnt: i.unitPriceMnt }))}
+              eligibility={returns[0]}
+              requests={returns[1]}
+            />
+          ) : null}
         </div>
         <aside className="co-side">
           <div className="co-card">

@@ -401,7 +401,11 @@ export async function getOrderForViewer(
 ): Promise<OrderView | null> {
   const order = await getPrismaClient().order.findUnique({
     where: { number },
-    include: { items: true, payments: { orderBy: { createdAt: "desc" }, take: 1 } },
+    include: {
+      items: true,
+      payments: { orderBy: { createdAt: "desc" }, take: 1 },
+      shipments: { orderBy: { createdAt: "desc" }, take: 1 },
+    },
   });
   if (!order) return null;
   const allowed =
@@ -411,8 +415,18 @@ export async function getOrderForViewer(
   if (!allowed) return null;
 
   const payment = order.payments[0];
+  const shipment = order.shipments[0];
   return {
     number: order.number,
+    isOwner: Boolean(viewer.userId && order.userId === viewer.userId),
+    shipment: shipment
+      ? {
+          carrier: shipment.carrier,
+          trackingNumber: shipment.trackingNumber,
+          shippedAt: shipment.shippedAt?.toISOString() ?? null,
+          deliveredAt: shipment.deliveredAt?.toISOString() ?? null,
+        }
+      : null,
     status: order.status,
     placedAt: order.placedAt.toISOString(),
     paidAt: order.paidAt?.toISOString() ?? null,
@@ -421,6 +435,7 @@ export async function getOrderForViewer(
     deliveryMethod: order.deliveryMethod,
     address: order.shippingAddress as unknown as OrderAddress,
     items: order.items.map((i) => ({
+      id: i.id,
       name: i.productName,
       styleCode: i.styleCode,
       sku: i.sku,

@@ -64,8 +64,9 @@ test("sign up → add to cart → checkout → pay → order appears in the acco
   // Bag emptied; order appears in the account with its status
   await expect(page.getByRole("button", { name: "Bag (0)" }).first()).toBeVisible();
   await page.goto("/account");
-  await expect(page.getByRole("link", { name: orderNumber })).toBeVisible();
-  await expect(page.getByText(/Cable Knit Crewneck · Paid/)).toBeVisible();
+  const row = page.locator(".acc-orders li").filter({ hasText: orderNumber });
+  await expect(row).toContainText("Cable Knit Crewneck");
+  await expect(row.locator(".pill-s")).toHaveText("Paid");
 });
 
 test("a guest can order for store pickup and track it from the link", async ({ page }) => {
