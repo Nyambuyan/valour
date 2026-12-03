@@ -40,3 +40,13 @@ export async function requireAdminPage(callbackUrl = "/admin"): Promise<AuthSess
   if (session.user.role !== USER_ROLES.ADMIN) notFound();
   return session;
 }
+
+/**
+ * Page-level sign-in gate for customer pages (same reasoning as
+ * requireAdminPage: check in every page, not only a layout).
+ */
+export async function requireUserPage(callbackUrl: string): Promise<AuthSession> {
+  const session = await getServerSession();
+  if (!session) redirect(`/login?callbackUrl=${encodeURIComponent(callbackUrl)}`);
+  return session;
+}
