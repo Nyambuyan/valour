@@ -646,3 +646,50 @@
   .adm-color { grid-template-columns: 44px minmax(0, 1fr); }
 }
 .adm-input.mono { text-transform: none; font-size: 13px; }
+
+/* ---------- Bag: pricing, promo code, totals ---------- */
+.blist.is-pricing .price { opacity: .45; transition: opacity .3s; }
+.bi.out .bth, .bi.out .cn { opacity: .45; }
+.qty button:disabled { opacity: .3; cursor: not-allowed; }
+.bcoupon { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 44px; padding: 0 6px 0 14px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--border-soft); }
+.bcoupon.on { background: #e3ece5; box-shadow: none; color: #2a5a3a; }
+.bcode { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-family: var(--font-mono-stack); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; outline: none; color: var(--text-primary); }
+.bcode::placeholder { color: #a9a9a5; }
+.bcoupon button { padding: 0 10px; }
+.bcoupon button:disabled { opacity: .35; }
+.btotals { margin: 16px 0 0; display: grid; gap: 8px; }
+.btotals > div { display: flex; justify-content: space-between; align-items: baseline; }
+.btotals dd { margin: 0; font-size: 14px; font-weight: 500; }
+.btotals .grand { padding-top: 10px; border-top: 1px solid var(--border-hairline); }
+.btotals .grand dd { font-size: 18px; }
+.btotals[aria-busy="true"] dd { opacity: .5; }
+
+/* ---------- Checkout ---------- */
+.co { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 48px; align-items: start; margin-top: 40px; }
+.co-main { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.co-step { margin: 0; padding: 26px 0 30px; border: 0; border-top: 1px solid var(--border-hairline); min-width: 0; }
+.co-step legend, .co-card h2 { padding: 0; font-size: 12px; display: flex; gap: 10px; align-items: baseline; }
+.co-step legend { margin-bottom: 18px; float: left; width: 100%; }
+.co-step legend + * { clear: both; }
+.co-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 24px; }
+.co-grid .fld .fin { height: 48px; font-size: 15px; }
+select.fin { appearance: none; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%230E0E0E' stroke-width='1.2'/%3E%3C/svg%3E") no-repeat right 4px center; cursor: pointer; }
+.co-methods { display: grid; gap: 8px; }
+.co-method { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--border-soft); cursor: pointer; transition: box-shadow .3s, background-color .3s; }
+.co-method.on { box-shadow: inset 0 0 0 1.5px var(--text-primary); background: #fff; }
+.co-method input { accent-color: #0e0e0e; width: 16px; height: 16px; }
+.co-side { position: sticky; top: 24px; }
+.co-card { padding: 26px; border-radius: 14px; background: var(--bg-elevated); box-shadow: inset 0 0 0 1px var(--border-hairline); }
+.co-lines { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 12px; }
+.co-lines li { display: flex; gap: 14px; align-items: center; }
+.co-lines li.out { opacity: .45; }
+.co-lines .bth { position: relative; }
+.co-qty { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px; background: var(--accent-solid); color: var(--accent-contrast); font-size: 10px; font-weight: 600; display: grid; place-items: center; }
+.pay { max-width: 560px; }
+.pay-qr { margin-top: 26px; display: flex; flex-direction: column; align-items: center; }
+.pay-qr img { width: 240px; height: 240px; border-radius: 12px; background: #fff; padding: 10px; box-shadow: inset 0 0 0 1px var(--border-hairline); }
+.pay-qr-test { width: 240px; height: 240px; border-radius: 12px; display: grid; place-content: center; text-align: center; gap: 10px; background: repeating-linear-gradient(45deg, #fff 0 10px, #f0f0ee 10px 20px); box-shadow: inset 0 0 0 1px var(--border-soft); font-size: 18px; }
+.pay-qr-test small { font-size: 9px; max-width: 200px; word-break: break-all; color: var(--text-muted); }
+.pay-banks { display: flex; flex-wrap: wrap; gap: 6px; }
+@media (max-width: 960px) { .co { grid-template-columns: minmax(0, 1fr); } .co-side { position: static; } }
+@media (max-width: 760px) { .co-grid { grid-template-columns: minmax(0, 1fr); } }

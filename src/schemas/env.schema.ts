@@ -50,6 +50,13 @@ export const serverEnvSchema = z.object({
   CLOUDINARY_CLOUD_NAME: z.string().trim().optional().default(""),
   CLOUDINARY_API_KEY: z.string().trim().optional().default(""),
   CLOUDINARY_API_SECRET: z.string().optional().default(""),
+  /**
+   * "true" enables the test payment gateway on a deployed site (e.g. a staging
+   * demo). It is always available locally; never enable it on the live store.
+   */
+  PAYMENTS_TEST_MODE: z.enum(["true", "false", ""]).optional().default(""),
+  /** Bearer secret for /api/cron/* (Vercel Cron sends it automatically when set). */
+  CRON_SECRET: z.string().optional().default(""),
 });
 
 export type ClientEnv = z.infer<typeof clientEnvSchema>;

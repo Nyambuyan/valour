@@ -315,3 +315,29 @@ export const PDP_COPY = {
   zoomHint: t("Hover to zoom", "Томруулж харах"),
   styleCode: t("Style", "Загварын код"),
 } satisfies Copy;
+
+export const CART_COPY = {
+  discount: t("Discount", "Хөнгөлөлт"),
+  total: t("Total", "Нийт"),
+  couponLabel: t("Promo code", "Промо код"),
+  couponPlaceholder: t("Promo code", "Промо код"),
+  apply: t("Apply", "Ашиглах"),
+  removeCoupon: t("Remove code", "Кодыг хасах"),
+  applied: t("applied", "хэрэглэгдлээ"),
+  checking: t("Updating…", "Шинэчилж байна…"),
+  onlyLeft: t("Only {n} left — quantity updated", "Зөвхөн {n} үлдсэн — тоог шинэчиллээ"),
+  unavailable: t("Sold out — remove to continue", "Дууссан — үргэлжлүүлэхийн тулд хасна уу"),
+  preorder: t("Pre-order", "Урьдчилсан захиалга"),
+  maxReached: t("No more in stock", "Үлдэгдэл хүрэлцэхгүй"),
+  priceError: t("Couldn’t update prices — check your connection", "Үнийг шинэчилж чадсангүй — холболтоо шалгана уу"),
+  rateLimited: t("Too many code attempts — try again in a few minutes", "Хэт олон оролдлого — хэдэн минутын дараа дахин оролдоно уу"),
+  couponReasons: {
+    not_found: t("That code doesn’t exist", "Ийм код байхгүй байна"),
+    inactive: t("That code is no longer active", "Энэ код идэвхгүй болсон"),
+    not_started: t("That code isn’t active yet", "Энэ код хараахан идэвхжээгүй"),
+    expired: t("That code has expired", "Энэ кодын хугацаа дууссан"),
+    usage_limit: t("That code has been fully used", "Энэ кодыг ашиглах эрх дууссан"),
+    already_used: t("You’ve already used this code", "Та энэ кодыг аль хэдийн ашигласан"),
+    min_subtotal: t("Spend {amount} to use this code", "Энэ кодыг ашиглахын тулд {amount}-с дээш худалдан авна уу"),
+  } satisfies Record<string, LocalizedText>,
+} as const;

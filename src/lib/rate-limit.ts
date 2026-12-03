@@ -28,6 +28,8 @@ export const RATE_LIMITS = {
   register: { limit: 5, windowMs: 60 * 60 * 1000 },
   passwordReset: { limit: 3, windowMs: 60 * 60 * 1000 },
   verificationEmail: { limit: 3, windowMs: 60 * 60 * 1000 },
+  checkout: { limit: 10, windowMs: 10 * 60 * 1000 },
+  paymentCheck: { limit: 120, windowMs: 10 * 60 * 1000 },
 } satisfies Record<string, RateLimitRule>;
 
 export interface RateLimitResult {

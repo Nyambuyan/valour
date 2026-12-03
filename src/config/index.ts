@@ -8,3 +8,5 @@ export {
 } from "./i18n";
 export * from "./storefront-copy";
 export * from "./auth-copy";
+export * from "./checkout";
+export * from "./checkout-copy";
