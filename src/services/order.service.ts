@@ -4,7 +4,7 @@ import { Prisma } from "@prisma/client";
 import { clientEnv } from "@/config";
 import { PAYMENT_WINDOW_MINUTES } from "@/config/checkout";
 import { getPrismaClient, runInTransaction } from "@/db";
-import { generateToken, hashToken } from "@/lib/auth/tokens";
+import { hashToken, orderAccessToken } from "@/lib/auth/tokens";
 import { sendEmail } from "@/lib/email/send";
 import { adminNewOrderEmail, orderConfirmationEmail } from "@/lib/email/order-templates";
 import { normalizeCouponCode } from "@/lib/pricing/cart-math";
@@ -78,7 +78,6 @@ export async function placeOrder(input: CheckoutInput, userId: string | null, no
       ? { name: input.name, phone: input.phone }
       : { name: input.name, phone: input.phone, ...input.address };
 
-  const accessToken = generateToken();
   const expiresAt = new Date(now.getTime() + PAYMENT_WINDOW_MINUTES * 60_000);
 
   const created = await runInTransaction(async (tx) => {
@@ -111,9 +110,10 @@ export async function placeOrder(input: CheckoutInput, userId: string | null, no
     let order;
     for (let attempt = 0; ; attempt++) {
       try {
+        const number = generateOrderNumber(now);
         order = await tx.order.create({
           data: {
-            number: generateOrderNumber(now),
+            number,
             userId,
             email: input.email,
             phone: input.phone,
@@ -127,7 +127,7 @@ export async function placeOrder(input: CheckoutInput, userId: string | null, no
             couponCode: coupon && totals.discountMnt > 0 ? coupon.code : null,
             deliveryMethod: input.deliveryMethod,
             shippingAddress: address as unknown as Prisma.InputJsonValue,
-            accessTokenHash: hashToken(accessToken),
+            accessTokenHash: hashToken(orderAccessToken(number)),
             items: {
               create: priced.lines.map((l) => ({
                 variantId: l.variantId,
@@ -204,7 +204,7 @@ export async function placeOrder(input: CheckoutInput, userId: string | null, no
   // Nothing to collect now (e.g. fully discounted): paid straight away.
   if (totals.dueNowMnt === 0) {
     await markPaid(created.payment.id, { paymentId: "zero-amount", raw: { zeroAmount: true } }, now);
-    return { orderNumber: created.order.number, accessToken, status: "PAID" };
+    return { orderNumber: created.order.number, accessToken: orderAccessToken(created.order.number), status: "PAID" };
   }
 
   try {
@@ -233,7 +233,7 @@ export async function placeOrder(input: CheckoutInput, userId: string | null, no
     throw new AppError("PAYMENT_GATEWAY_ERROR", "gateway_error", 502);
   }
 
-  return { orderNumber: created.order.number, accessToken, status: "PENDING_PAYMENT" };
+  return { orderNumber: created.order.number, accessToken: orderAccessToken(created.order.number), status: "PENDING_PAYMENT" };
 }
 
 /**
@@ -323,15 +323,20 @@ async function markPaid(paymentId: string, gatewayResult: { paymentId: string | 
   // Notifications never block or undo a payment.
   const admins = await prisma.user.findMany({ where: { role: "ADMIN", isBlocked: false }, select: { email: true } });
   await Promise.allSettled([
-    sendEmail(orderConfirmationEmail(outcome, absoluteUrl(`/orders/${outcome.number}`))),
-    ...admins.map((a) => sendEmail(adminNewOrderEmail(outcome, a.email, absoluteUrl("/admin")))),
+    sendEmail(orderConfirmationEmail(outcome, orderTrackingUrl(outcome.number))),
+    ...admins.map((a) => sendEmail(adminNewOrderEmail(outcome, a.email, absoluteUrl(`/admin/orders/${outcome.number}`)))),
   ]).then((results) =>
     results.forEach((r) => r.status === "rejected" && console.error("[checkout] notification failed", r.reason)),
   );
 }
 
+/** Link to an order that works without signing in (carries the private tracking key). */
+export function orderTrackingUrl(orderNumber: string): string {
+  return absoluteUrl(`/orders/${orderNumber}?t=${encodeURIComponent(orderAccessToken(orderNumber))}`);
+}
+
 /** Returns reserved stock and the coupon use, and cancels the order. */
-async function cancelUnpaidOrder(orderId: string, reason: string, now: Date) {
+export async function cancelUnpaidOrder(orderId: string, reason: string, now: Date, actorId: string | null = null) {
   await runInTransaction(async (tx) => {
     const order = await tx.order.findUniqueOrThrow({ where: { id: orderId }, include: { items: true, couponRedemptions: true } });
     if (order.status !== "PENDING_PAYMENT") return;
@@ -339,7 +344,7 @@ async function cancelUnpaidOrder(orderId: string, reason: string, now: Date) {
       if (!item.variantId) continue;
       const v = await tx.productVariant.update({ where: { id: item.variantId }, data: { stock: { increment: item.quantity } } });
       await tx.inventoryLog.create({
-        data: { variantId: item.variantId, change: item.quantity, stockAfter: v.stock, reason: "CANCELLATION", note: `${order.number}: ${reason}`, orderId },
+        data: { variantId: item.variantId, change: item.quantity, stockAfter: v.stock, reason: "CANCELLATION", note: `${order.number}: ${reason}`, orderId, actorId },
       });
     }
     for (const r of order.couponRedemptions) {
