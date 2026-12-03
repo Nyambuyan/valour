@@ -13,7 +13,7 @@ async function DynamicStorefrontLayout({ children }: { children: ReactNode }) {
     getStorefrontCatalog(),
     getServerSession(),
   ]);
-  const viewer = session ? { name: session.user.name, isAdmin: session.user.role === "ADMIN" } : null;
+  const viewer = session ? { id: session.user.id, name: session.user.name, isAdmin: session.user.role === "ADMIN" } : null;
   const wishlistIds = session ? await getWishlistProductIds(session.user.id) : [];
   return (
     <StorefrontShell locale={locale} catalog={catalog} viewer={viewer} wishlistIds={wishlistIds}>

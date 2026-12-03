@@ -5,6 +5,7 @@ import type { Locale, LocalizedText, StorefrontCatalog, StorefrontProduct } from
 
 /** Minimal signed-in user info for UI only — never used for authorization. */
 export interface StorefrontViewer {
+  id: string;
   name: string | null;
   isAdmin: boolean;
 }

@@ -127,6 +127,17 @@ Auth.js (NextAuth v5) with email/password and optional Google sign-in.
 - **Rate limits** (login 5/15 min per IP+email, signup, reset) are in-memory — use a shared
   store such as Upstash Redis when running more than one server instance.
 
+### Cart
+
+- The browser keeps only `{ productId, variantId, quantity }` and a promo code. Every name,
+  price, stock limit and discount comes from `priceCartAction` → `services/cart.service.ts`.
+- Guests' bags live in localStorage; signed-in bags are saved to the `Cart` table and follow
+  the customer across devices. A guest bag is merged in on sign-in and cleared on sign-out.
+- Quantities are clamped to stock; sold-out or withdrawn lines block checkout until removed.
+- Coupons (`WELCOME10`, `ALTITUDE20K` in the seed) check active dates, minimum spend, total
+  and per-customer limits; code attempts are rate-limited per IP. Rules live in
+  `src/lib/pricing/cart-math.ts` and are unit-tested.
+
 ### Admin
 
 Sign in as an admin (e.g. `admin@valour.mn`) and open `/admin`.

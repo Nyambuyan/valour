@@ -646,3 +646,20 @@
   .adm-color { grid-template-columns: 44px minmax(0, 1fr); }
 }
 .adm-input.mono { text-transform: none; font-size: 13px; }
+
+/* ---------- Bag: pricing, promo code, totals ---------- */
+.blist.is-pricing .price { opacity: .45; transition: opacity .3s; }
+.bi.out .bth, .bi.out .cn { opacity: .45; }
+.qty button:disabled { opacity: .3; cursor: not-allowed; }
+.bcoupon { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 44px; padding: 0 6px 0 14px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--border-soft); }
+.bcoupon.on { background: #e3ece5; box-shadow: none; color: #2a5a3a; }
+.bcode { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-family: var(--font-mono-stack); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; outline: none; color: var(--text-primary); }
+.bcode::placeholder { color: #a9a9a5; }
+.bcoupon button { padding: 0 10px; }
+.bcoupon button:disabled { opacity: .35; }
+.btotals { margin: 16px 0 0; display: grid; gap: 8px; }
+.btotals > div { display: flex; justify-content: space-between; align-items: baseline; }
+.btotals dd { margin: 0; font-size: 14px; font-weight: 500; }
+.btotals .grand { padding-top: 10px; border-top: 1px solid var(--border-hairline); }
+.btotals .grand dd { font-size: 18px; }
+.btotals[aria-busy="true"] dd { opacity: .5; }

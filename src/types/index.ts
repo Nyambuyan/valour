@@ -45,3 +45,5 @@ export type {
   StorefrontWardrobe,
   WardrobeSlug,
 } from "./catalog.types";
+
+export type { CartCouponState, PricedCart, PricedCartLine } from "./cart.types";
