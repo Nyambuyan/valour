@@ -62,7 +62,11 @@ export function getServerEnv(): ServerEnv {
 
   const result = validateServerEnv();
   if (!result.success) {
-    throw new Error(`Invalid server environment configuration: ${result.summary}`);
+    throw new Error(
+      `Invalid server environment configuration: ${result.summary}. ` +
+        "Locally, copy .env.example to .env. On a host (e.g. Vercel), add these as environment " +
+        "variables for both Build and Runtime — the build reads the database to prerender cached pages.",
+    );
   }
 
   return result.data;

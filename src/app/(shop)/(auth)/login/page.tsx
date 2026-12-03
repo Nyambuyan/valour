@@ -33,7 +33,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           {authErrorText(oauthError === "AccessDenied" || oauthError === "OAuthAccountNotLinked" ? oauthError : "server_error", locale)}
         </p>
       ) : null}
-      <LoginForm callbackUrl={callbackUrl} googleEnabled={isGoogleSignInEnabled} />
+      <LoginForm callbackUrl={callbackUrl} googleEnabled={isGoogleSignInEnabled()} />
     </AuthFrame>
   );
 }
