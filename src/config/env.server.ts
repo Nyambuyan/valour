@@ -26,6 +26,9 @@ export function validateServerEnv(): ServerEnvValidationResult {
     AUTH_GOOGLE_SECRET: process.env.AUTH_GOOGLE_SECRET,
     RESEND_API_KEY: process.env.RESEND_API_KEY,
     EMAIL_FROM: process.env.EMAIL_FROM,
+    CLOUDINARY_CLOUD_NAME: process.env.CLOUDINARY_CLOUD_NAME,
+    CLOUDINARY_API_KEY: process.env.CLOUDINARY_API_KEY,
+    CLOUDINARY_API_SECRET: process.env.CLOUDINARY_API_SECRET,
   });
 
   if (!parsed.success) {
@@ -59,7 +62,11 @@ export function getServerEnv(): ServerEnv {
 
   const result = validateServerEnv();
   if (!result.success) {
-    throw new Error(`Invalid server environment configuration: ${result.summary}`);
+    throw new Error(
+      `Invalid server environment configuration: ${result.summary}. ` +
+        "Locally, copy .env.example to .env. On a host (e.g. Vercel), add these as environment " +
+        "variables for both Build and Runtime — the build reads the database to prerender cached pages.",
+    );
   }
 
   return result.data;

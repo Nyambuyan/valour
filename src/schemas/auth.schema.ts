@@ -5,7 +5,8 @@ import { z } from "zod";
  * localized copy (see AUTH_COPY.errors).
  */
 
-const email = z.email("invalid_email").trim().toLowerCase().max(254, "invalid_email");
+// Trim/lowercase BEFORE validating: pasted or autofilled emails often carry spaces.
+const email = z.string().trim().toLowerCase().pipe(z.email("invalid_email").max(254, "invalid_email"));
 
 /** At least 8 characters with a letter and a digit; bcrypt only reads 72 bytes. */
 export const passwordSchema = z

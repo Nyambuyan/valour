@@ -40,3 +40,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Local product image uploads (development storage)
+/uploads
+
+# Test output
+/test-results
+/playwright-report
+/blob-report
+/playwright/.cache

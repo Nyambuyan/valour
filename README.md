@@ -127,6 +127,21 @@ Auth.js (NextAuth v5) with email/password and optional Google sign-in.
 - **Rate limits** (login 5/15 min per IP+email, signup, reset) are in-memory — use a shared
   store such as Upstash Redis when running more than one server instance.
 
+### Admin
+
+Sign in as an admin (e.g. `admin@valour.mn`) and open `/admin`.
+
+- **Products** (`/admin/products`): search by name, style code or SKU; create, edit, archive
+  or delete products. The editor covers MN/EN copy, slug and style code, price and
+  compare-at price, pre-order deposit, category / wardrobe / drop / tags, colours with up to
+  8 images each (drag & drop), sizes with presets, a colour × size stock grid, and the detail
+  rows shown on the product page. Saves are validated with Zod on the server, stock changes
+  are written to `InventoryLog`, and the storefront cache refreshes immediately.
+- **Images** are stored on Cloudinary when `CLOUDINARY_*` is set, otherwise in `./uploads`
+  (development only). Only JPEG/PNG/WebP/AVIF up to 8 MB are accepted, checked by file content.
+- **Access**: every admin page, action and API route checks the ADMIN role itself (a layout
+  check alone does not protect a page's data in Next.js).
+
 ### 5. Run Development Server
 
 ```bash
@@ -141,6 +156,31 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---
 
+## Testing
+
+```bash
+createdb fashion_store_test   # once — tests never touch your dev database
+npx playwright install chromium   # once — browser for end-to-end tests
+npm test             # unit + integration (Vitest), ~5 s
+npm run test:e2e     # end-to-end (Playwright): builds the app, serves it on :3200
+npm run test:all     # both
+```
+
+- **Unit** (`test/unit`): listing-URL parsing, filters, MNT formatting, Zod schemas (auth,
+  admin product, image URL allowlist), upload sniffing, rate limiting.
+- **Integration** (`test/integration`): real services against the test database — catalogue
+  filters/sorting/facets, typo-tolerant search, the full auth lifecycle (register, verify,
+  reset, session revocation), admin product saves (SKUs, inventory ledger, order-history
+  protection), wishlist.
+- **End-to-end** (`test/e2e`, desktop + mobile): browse → filter → product → add to bag,
+  search, registration and sign-in, admin access control (including that no admin data
+  reaches non-admins) and creating → publishing → deleting a product with an image upload.
+
+The test database is migrated with `prisma migrate deploy` and re-seeded before each run
+(`npm run db:test:reset`). It uses `TEST_DATABASE_URL`, or `DATABASE_URL` with `_test`
+appended, and refuses any database whose name doesn't end in `_test`. E2E sign-ins use
+`SEED_ADMIN_PASSWORD` / `SEED_CUSTOMER_PASSWORD` from `.env`.
+
 ## Verification Commands
 
 ```bash
@@ -148,4 +188,6 @@ npm run typecheck   # Generates Next.js route types and runs tsc --noEmit
 npm run lint        # Runs ESLint (Next.js core-web-vitals + TypeScript rules)
 npm run build       # Production build verification
 npm run db:validate # Validates prisma/schema.prisma
+npm test            # Vitest unit + integration tests
+npm run test:e2e    # Playwright end-to-end tests
 ```

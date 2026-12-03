@@ -20,8 +20,11 @@ export interface StorefrontColor {
   key: string;
   name: LocalizedText;
   hex: string;
+  /** Lead image (first of `images`). */
   imageUrl: string;
   imageAlt: LocalizedText;
+  /** Every image for this colour, lead first. */
+  images: { url: string; alt: LocalizedText }[];
 }
 
 export interface StorefrontVariant {

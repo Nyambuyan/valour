@@ -1,7 +1,8 @@
 import { z } from "zod";
 
 export const newsletterSignupSchema = z.object({
-  email: z.email().trim().toLowerCase().max(254),
+  // Trim/lowercase before validating so pasted addresses with spaces are accepted.
+  email: z.string().trim().toLowerCase().pipe(z.email().max(254)),
   consent: z.literal(true),
   locale: z.enum(["mn", "en"]),
 });

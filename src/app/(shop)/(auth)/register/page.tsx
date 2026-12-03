@@ -14,7 +14,7 @@ export default async function RegisterPage() {
 
   return (
     <AuthFrame eyebrow={AUTH_COPY.loginEyebrow[locale]} title={AUTH_COPY.registerTitle[locale]} lede={AUTH_COPY.registerLede[locale]}>
-      <RegisterForm googleEnabled={isGoogleSignInEnabled} />
+      <RegisterForm googleEnabled={isGoogleSignInEnabled()} />
     </AuthFrame>
   );
 }
