@@ -19,7 +19,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:all": "vitest run && playwright test",
-    "db:test:reset": "tsx test/support/reset-test-db.ts"
+    "db:test:reset": "tsx test/support/reset-test-db.ts",
+    "admin:promote": "tsx --env-file=.env prisma/scripts/set-admin.ts"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.3",
