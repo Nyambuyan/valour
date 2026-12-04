@@ -7,7 +7,6 @@ import type { StorefrontDrop } from "@/types";
 import { ProductCard } from "../ProductCard";
 import { formatDropMoment } from "../product-labels";
 import { useStorefront } from "../StorefrontProvider";
-import { useStoreActions } from "../useStoreActions";
 
 const pad2 = (n: number) => String(n).padStart(2, "0");
 const pad3 = (n: number) => String(n).padStart(3, "0");
@@ -63,7 +62,6 @@ function Countdown({ drop }: { drop: StorefrontDrop }) {
 /** (01) New drop: lede, the featured row, and the countdown to the next drop. */
 export function DropSection() {
   const { t, catalog } = useStorefront();
-  const { goToSection } = useStoreActions();
   const { liveDrop, nextDrop, products } = catalog;
   const featured = products.filter((p) => p.isFeatured).slice(0, 4);
 
@@ -102,9 +100,6 @@ export function DropSection() {
               </div>
             </div>
             <Countdown drop={nextDrop} />
-            <button type="button" className="btn ghost" onClick={() => goToSection("list")}>
-              <span>{t(DROP_COPY.notifyMe)}</span>
-            </button>
           </div>
         ) : null}
       </div>

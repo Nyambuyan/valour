@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { adminProductSchema, imageUrlSchema, type AdminProductInput } from "@/schemas/admin-product.schema";
 import { loginSchema, passwordSchema, registerSchema } from "@/schemas/auth.schema";
-import { newsletterSignupSchema } from "@/schemas/newsletter.schema";
 
 const firstError = (r: { success: boolean; error?: { issues: { path: PropertyKey[]; message: string }[] } }) =>
   r.success ? null : { path: r.error!.issues[0].path.join("."), message: r.error!.issues[0].message };
@@ -32,13 +31,6 @@ describe("auth schemas", () => {
   it("requires matching passwords on register", () => {
     const r = registerSchema.safeParse({ name: "Anu", email: "a@b.mn", password: "Valour2026", confirmPassword: "Valour2027" });
     expect(firstError(r)).toEqual({ path: "confirmPassword", message: "password_mismatch" });
-  });
-});
-
-describe("newsletterSignupSchema", () => {
-  it("requires explicit consent", () => {
-    expect(newsletterSignupSchema.safeParse({ email: "a@b.mn", consent: false, locale: "mn" }).success).toBe(false);
-    expect(newsletterSignupSchema.safeParse({ email: "a@b.mn", consent: true, locale: "mn" }).success).toBe(true);
   });
 });
 
@@ -126,11 +118,5 @@ describe("adminProductSchema", () => {
     expect(firstError(adminProductSchema.safeParse({ ...valid, colors: [{ ...valid.colors[0], images: [] }] }))?.message).toBe(
       "image_required",
     );
-  });
-});
-
-describe("email normalisation (regression)", () => {
-  it("accepts pasted emails with surrounding spaces in the drop-list form", () => {
-    expect(newsletterSignupSchema.parse({ email: " Anu@Example.com ", consent: true, locale: "en" }).email).toBe("anu@example.com");
   });
 });

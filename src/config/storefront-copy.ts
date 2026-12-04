@@ -49,7 +49,6 @@ export const DROP_COPY = {
   minutes: t("Min", "Мин"),
   seconds: t("Sec", "Сек"),
   isLive: t("is live", "худалдаанд гарлаа"),
-  notifyMe: t("Notify me", "Мэдэгдэл авах"),
 } satisfies Copy;
 
 export const WARDROBE_COPY = {
@@ -132,26 +131,6 @@ export const FAQ_COPY = {
     "Буцаалт байхгүй. Захиалахаасаа өмнө хэмжээгээ сайн шалгаарай, эсвэл Instagram-аар бичвэл хэмжээ сонгоход тусална.",
   ),
   free: t("free", "үнэгүй"),
-} satisfies Copy;
-
-export const DROPLIST_COPY = {
-  eyebrow: t("(06) — The drop list", "(06) — Drop жагсаалт"),
-  emailLabel: t("Email address", "И-мэйл хаяг"),
-  placeholder: t("Enter your email address…", "И-мэйл хаягаа оруулна уу…"),
-  submit: t("Join the list", "Жагсаалтад нэгдэх"),
-  submitting: t("Joining…", "Нэгдэж байна…"),
-  consent: t(
-    "I agree to receive drop alerts from Valour.",
-    "Valour-оос drop-ийн мэдэгдэл авахыг зөвшөөрч байна.",
-  ),
-  invalidEmail: t("Enter a valid email address", "Зөв и-мэйл хаяг оруулна уу"),
-  needConsent: t("Tick the box to join the list", "Нэгдэхийн тулд зөвшөөрлөө тэмдэглэнэ үү"),
-  serverError: t(
-    "Something went wrong — please try again",
-    "Алдаа гарлаа — дахин оролдоно уу",
-  ),
-  doneTitle: t("You’re on the list.", "Та жагсаалтад нэгдлээ."),
-  doneBody: t("We’ll message you before", "Бид танд мэдэгдэх болно —"),
 } satisfies Copy;
 
 export const FOOTER_COPY = {

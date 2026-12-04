@@ -87,6 +87,8 @@ test("footer: shop categories, help and contact; help opens the terms & FAQ", as
   await expect(faq).toContainText("Countryside — 15,000₮ · Sent on a bus or car to your aimag");
   await faq.getByRole("button", { name: "Can I return an item?" }).click();
   await expect(faq).toContainText(/all sales are final/i);
+  // The drop-list signup was removed.
+  await expect(page.locator("#list")).toHaveCount(0);
 });
 
 test("pre-order pieces say they arrive in 7–10 days and are paid in full", async ({ page }) => {
