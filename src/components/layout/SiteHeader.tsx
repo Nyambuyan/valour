@@ -3,16 +3,17 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { AUTH_COPY, HEADER_COPY, SEARCH_COPY } from "@/config";
+import { AUTH_COPY, HEADER_COPY, SEARCH_COPY, WISHLIST_COPY } from "@/config";
 import { LocaleSwitcher } from "@/components/shared";
 import { useMounted } from "@/hooks";
 import { cn } from "@/lib/utils";
 import { useCartStore, useUiStore } from "@/stores";
 import { useStorefront } from "@/components/storefront/StorefrontProvider";
 import { useStoreActions } from "@/components/storefront/useStoreActions";
+import { useWishlist } from "@/components/storefront/WishlistProvider";
 
 /**
- * Sticky header: burger · centred logo · language + bag. Turns frosted after 24px
+ * Sticky header: burger · centred logo · search, language, account, wishlist + bag. Turns frosted after 24px
  * of scroll and slides away while scrolling down (back on scroll up), per the design.
  */
 export function SiteHeader() {
@@ -24,6 +25,7 @@ export function SiteHeader() {
   const setCartOpen = useUiStore((s) => s.setCartOpen);
   const setSearchOpen = useUiStore((s) => s.setSearchOpen);
   const bagCount = useCartStore((s) => s.items.reduce((sum, item) => sum + item.quantity, 0));
+  const { count: savedCount } = useWishlist();
 
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -90,6 +92,22 @@ export function SiteHeader() {
           <LocaleSwitcher className="hide-m" label={t(HEADER_COPY.language)} />
           <Link className="cap lnk hide-m" href={viewer ? "/account" : "/login"}>
             {t(viewer ? AUTH_COPY.account : AUTH_COPY.signIn)}
+          </Link>
+          {/* Guests land on sign-in and come back to their wishlist. */}
+          <Link
+            className="xbtn hd-heart"
+            href="/wishlist"
+            aria-label={`${t(WISHLIST_COPY.title)}${savedCount ? ` (${savedCount})` : ""}`}
+          >
+            <svg width="18" height="17" viewBox="0 0 18 17" fill={savedCount ? "currentColor" : "none"} aria-hidden="true">
+              <path
+                d="M9 15.5s-6.5-3.9-6.5-8.6A3.6 3.6 0 0 1 9 4.6a3.6 3.6 0 0 1 6.5 2.3C15.5 11.6 9 15.5 9 15.5z"
+                stroke="currentColor"
+                strokeWidth="1.3"
+                strokeLinejoin="round"
+              />
+            </svg>
+            {savedCount ? <span className="hd-count mono">{savedCount}</span> : null}
           </Link>
           <button type="button" className="cap lnk" style={{ whiteSpace: "nowrap" }} onClick={() => setCartOpen(true)}>
             {t(HEADER_COPY.bag)} ({mounted ? bagCount : 0})

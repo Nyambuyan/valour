@@ -1,18 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { ProductCard } from "@/components/storefront/ProductCard";
 import { LISTING_COPY, WISHLIST_COPY } from "@/config";
 import { getRequestLocale } from "@/config/locale.server";
-import { getServerSession } from "@/lib/auth";
+import { requireUserPage } from "@/lib/auth";
 import { getStorefrontCatalog } from "@/services";
 import { getWishlistProductIds } from "@/services/wishlist.service";
 
 export const metadata: Metadata = { title: "Wishlist", robots: { index: false } };
 
 export default async function WishlistPage() {
-  const [locale, session] = await Promise.all([getRequestLocale(), getServerSession()]);
-  if (!session) redirect("/login?callbackUrl=/wishlist");
+  const [locale, session] = await Promise.all([getRequestLocale(), requireUserPage("/wishlist")]);
 
   const [ids, catalog] = await Promise.all([getWishlistProductIds(session.user.id), getStorefrontCatalog()]);
   const byId = new Map(catalog.products.map((p) => [p.id, p]));

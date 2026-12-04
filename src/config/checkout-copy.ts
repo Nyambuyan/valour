@@ -96,6 +96,7 @@ export const CHECKOUT_COPY = {
     payments_unavailable: t("Online payment is temporarily unavailable", "Онлайн төлбөр түр ажиллахгүй байна"),
     gateway_error: t("We couldn't reach QPay — nothing was charged. Please try again.", "QPay-тэй холбогдож чадсангүй — мөнгө хасагдаагүй. Дахин оролдоно уу."),
     rate_limited: t("Too many attempts — wait a few minutes", "Хэт олон оролдлого — хэдэн минут хүлээнэ үү"),
+    account_blocked: t("This account can't place orders — please contact us", "Энэ бүртгэлээр захиалга хийх боломжгүй — бидэнтэй холбогдоно уу"),
     validation: t("Please check the highlighted fields", "Тэмдэглэсэн талбаруудыг шалгана уу"),
     server_error: t("Something went wrong — please try again", "Алдаа гарлаа — дахин оролдоно уу"),
   } satisfies Record<string, LocalizedText>,

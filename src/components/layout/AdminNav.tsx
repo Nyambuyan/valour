@@ -9,10 +9,8 @@ const ITEMS = [
   { href: "/admin/orders", label: "Orders" },
   { href: "/admin/products", label: "Products" },
   { href: "/admin/reviews", label: "Reviews" },
+  { href: "/admin/customers", label: "Customers" },
 ] as const;
-
-/** Sections arriving with later build steps; shown so the roadmap is visible. */
-const UPCOMING = ["Customers"];
 
 export function AdminNav() {
   const pathname = usePathname();
@@ -26,11 +24,6 @@ export function AdminNav() {
           </Link>
         );
       })}
-      {UPCOMING.map((label) => (
-        <span key={label} className="cap soon" aria-disabled="true">
-          {label} <i className="mono">soon</i>
-        </span>
-      ))}
     </nav>
   );
 }

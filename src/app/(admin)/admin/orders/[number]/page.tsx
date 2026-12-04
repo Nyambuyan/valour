@@ -168,7 +168,13 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/order
               </a>
             </p>
             <p className="mono muted" style={{ margin: "12px 0 0" }}>
-              {order.user ? `Account · ${order.user._count.orders} ${order.user._count.orders === 1 ? "order" : "orders"}` : "Guest checkout"}
+              {order.user ? (
+                <Link className="lnk" href={`/admin/customers/${order.user.id}`}>
+                  Account · {order.user._count.orders} {order.user._count.orders === 1 ? "order" : "orders"} →
+                </Link>
+              ) : (
+                "Guest checkout"
+              )}
             </p>
           </div>
 

@@ -12,7 +12,7 @@ import { includedVat, orderTotals } from "@/lib/pricing/checkout-math";
 import { callbackSignature, getPaymentGateway, simulateTestPayment, testPaymentsAllowed } from "@/lib/payments";
 import type { CheckoutInput } from "@/schemas/checkout.schema";
 import type { OrderAddress, OrderSummary, OrderView } from "@/types/order.types";
-import { AppError, ConflictError, NotFoundError, ValidationError } from "./base.service";
+import { AppError, ConflictError, ForbiddenError, NotFoundError, ValidationError } from "./base.service";
 import { priceCart } from "./cart.service";
 
 export class PaymentsUnavailableError extends AppError {
@@ -52,6 +52,13 @@ export async function placeOrder(input: CheckoutInput, userId: string | null, no
   if (!gateway) throw new PaymentsUnavailableError();
 
   const prisma = getPrismaClient();
+  // A blocked customer can't order — signed in, or as a guest with their email.
+  const blocked = await prisma.user.findFirst({
+    where: { isBlocked: true, OR: [{ email: input.email }, ...(userId ? [{ id: userId }] : [])] },
+    select: { id: true },
+  });
+  if (blocked) throw new ForbiddenError("account_blocked");
+
   const priced = await priceCart(input.lines, input.couponCode, userId, now);
   if (priced.lines.length === 0) throw new ValidationError("empty_cart");
   if (priced.lines.some((l) => l.status !== "ok")) throw new ConflictError("cart_changed");

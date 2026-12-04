@@ -808,3 +808,7 @@ select.fin { appearance: none; background: transparent url("data:image/svg+xml,%
 .adm-review-body { margin: 0; font-size: 14.5px; line-height: 1.6; white-space: pre-line; }
 .adm-stars { letter-spacing: 2px; color: var(--text-primary); }
 .adm-stars span { color: var(--border-hairline); }
+
+/* Header wishlist heart */
+.hd-heart { position: relative; display: inline-grid; place-items: center; }
+.hd-count { position: absolute; top: -6px; right: -9px; min-width: 15px; height: 15px; padding: 0 4px; border-radius: 99px; background: var(--text-primary); color: var(--bg-canvas); font-size: 9px; line-height: 15px; text-align: center; }
