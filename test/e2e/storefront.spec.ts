@@ -65,3 +65,32 @@ test("wishlist asks guests to sign in and brings them back", async ({ page }) =>
   await page.getByRole("button", { name: "Save to wishlist: Ribbed Beanie" }).click();
   await expect(page).toHaveURL(/\/login\?callbackUrl=%2Fcategory%2Fstreet/);
 });
+
+test("footer: shop categories, help and contact; help opens the terms & FAQ", async ({ page }) => {
+  await page.goto("/products");
+  const footer = page.locator("footer.ft");
+  const columns = footer.locator(".fcols > div");
+  await expect(columns).toHaveCount(3);
+  await expect(columns.nth(0)).toContainText("Gorpcore");
+  await expect(columns.nth(0)).toContainText("Accessories");
+  await expect(columns.nth(0)).not.toContainText("New drop");
+  await expect(columns.nth(1)).not.toContainText("Size guide");
+  await expect(columns.nth(2).getByRole("link", { name: "Facebook" })).toBeVisible();
+  await expect(columns.nth(2).getByRole("link", { name: "Instagram" })).toBeVisible();
+
+  await columns.nth(1).getByRole("button", { name: "Delivery" }).click();
+  await expect(page).toHaveURL(/\/#faq$/);
+  const faq = page.locator("#faq");
+  await faq.getByRole("button", { name: "When is my order confirmed?" }).click();
+  await expect(faq).toContainText("paid in full (100%)");
+  await faq.getByRole("button", { name: "How much is delivery and how long does it take?" }).click();
+  await expect(faq).toContainText("Countryside — 15,000₮ · Sent on a bus or car to your aimag");
+  await faq.getByRole("button", { name: "Can I return an item?" }).click();
+  await expect(faq).toContainText(/all sales are final/i);
+});
+
+test("pre-order pieces say they arrive in 7–10 days and are paid in full", async ({ page }) => {
+  await page.goto("/products/cropped-down-puffer");
+  await expect(page.getByText("Pre-order — arrives in 7–10 days. Your order is confirmed once it's paid in full.")).toBeVisible();
+  await expect(page.getByText(/deposit/i)).toHaveCount(0);
+});

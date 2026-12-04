@@ -3,7 +3,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { OrderActions, OrderNoteForm } from "@/components/admin/OrderActions";
-import { ACCOUNT_COPY } from "@/config";
 import { adminDate, deliveryLabel, orderPillClass, orderStatusLabel } from "@/lib/admin/order-display";
 import { requireAdminPage } from "@/lib/auth";
 import { formatMnt } from "@/lib/utils";
@@ -32,7 +31,6 @@ function timeline(order: AdminOrder) {
     const by = restocked.find((l) => l.actor)?.actor?.email;
     events.push({ at: order.cancelledAt, text: `Cancelled${by ? ` by ${by}` : " (payment window expired)"}${restocked.length ? " — stock returned" : ""}` });
   }
-  for (const r of order.returnRequests) events.push({ at: r.createdAt, text: `Return requested (${formatMnt(r.refundMnt ?? 0)})` });
   return events.sort((a, b) => a.at.getTime() - b.at.getTime());
 }
 
@@ -71,7 +69,6 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/order
           <OrderActions
             number={order.number}
             deliveryMethod={order.deliveryMethod}
-            balanceDueMnt={order.balanceDueMnt}
             paidMnt={paidMnt}
             shipment={latestShipment ? { carrier: latestShipment.carrier, trackingNumber: latestShipment.trackingNumber } : null}
             actions={allowedActions(order)}
@@ -138,12 +135,6 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/order
                 <dt>Paid</dt>
                 <dd>{formatMnt(paidMnt)}</dd>
               </div>
-              {order.balanceDueMnt ? (
-                <div>
-                  <dt>Pre-order balance due</dt>
-                  <dd className="adm-err">{formatMnt(order.balanceDueMnt)}</dd>
-                </div>
-              ) : null}
             </dl>
           </div>
 
@@ -211,23 +202,6 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/order
             ) : null}
           </div>
 
-          {order.returnRequests.length ? (
-            <div className="adm-card">
-              <h2 className="cap">Return requests</h2>
-              {order.returnRequests.map((r) => (
-                <div key={r.id} style={{ display: "grid", gap: 4, marginTop: 8 }}>
-                  <span>
-                    <span className="pill-s DRAFT">{ACCOUNT_COPY.returnStatus[r.status].en.split(" —")[0]}</span>{" "}
-                    <span className="tabular-price">{formatMnt(r.refundMnt ?? 0)}</span>
-                  </span>
-                  <span className="mono muted">{r.reason}</span>
-                </div>
-              ))}
-              <p className="mono muted" style={{ margin: "12px 0 0" }}>
-                Handling returns arrives with the next admin step.
-              </p>
-            </div>
-          ) : null}
         </div>
       </div>
     </>

@@ -27,7 +27,6 @@ function draft(overrides: Partial<AdminProductInput> = {}): AdminProductInput {
     compareAtPriceMnt: null,
     status: "ACTIVE",
     availability: "READY_STOCK",
-    preorderDepositPct: null,
     gender: "UNISEX",
     isNew: true,
     isFeatured: false,

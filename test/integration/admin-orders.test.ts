@@ -141,19 +141,14 @@ describe("fulfilment", () => {
   });
 });
 
-describe("pre-order balance", () => {
-  it("blocks shipping until the balance is recorded", async () => {
+describe("pre-orders", () => {
+  it("are paid in full, so they can ship straight away", async () => {
     const { orderNumber } = await paidOrder({ lines: [{ productId: puffer.productId, variantId: puffer.id, quantity: 1 }] });
-    const before = await load(orderNumber);
-    expect(before.balanceDueMnt).toBeGreaterThan(0);
-    await expect(admin.markShipped(orderNumber, { carrier: "", trackingNumber: "" })).rejects.toThrow("balance_due");
-
-    await admin.recordBalancePayment(orderNumber, "CASH_ON_DELIVERY");
-    const after = await load(orderNumber);
-    expect(after.balanceDueMnt).toBe(0);
-    const paid = after.payments.filter((p) => p.status === "PAID");
-    expect(paid.reduce((n, p) => n + p.amountMnt, 0)).toBe(after.totalMnt);
-    await admin.markShipped(orderNumber, { carrier: "", trackingNumber: "" });
+    const o = await load(orderNumber);
+    expect(o.balanceDueMnt).toBe(0);
+    expect(o.payments.filter((p) => p.status === "PAID").reduce((n, p) => n + p.amountMnt, 0)).toBe(o.totalMnt);
+    await admin.markShipped(orderNumber, { carrier: "Bus to Darkhan", trackingNumber: "УБА 1234" });
+    expect((await load(orderNumber)).status).toBe("SHIPPED");
   });
 });
 

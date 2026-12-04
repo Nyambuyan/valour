@@ -11,7 +11,7 @@ const ITEMS = [
 ] as const;
 
 /** Sections arriving with later build steps; shown so the roadmap is visible. */
-const UPCOMING = ["Returns", "Reviews", "Customers"];
+const UPCOMING = ["Reviews", "Customers"];
 
 export function AdminNav() {
   const pathname = usePathname();

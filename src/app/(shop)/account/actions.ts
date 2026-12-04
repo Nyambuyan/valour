@@ -6,14 +6,12 @@ import { RATE_LIMITS, checkRateLimit } from "@/lib/rate-limit";
 import {
   changePasswordSchema,
   profileSchema,
-  returnRequestSchema,
   reviewSchema,
   savedAddressSchema,
 } from "@/schemas/account.schema";
 import {
   changePassword,
   deleteAddress,
-  requestReturn,
   saveAddress,
   setDefaultAddress,
   submitReview,
@@ -88,12 +86,6 @@ export async function deleteAddressAction(id: string): Promise<AccountResult> {
 export async function setDefaultAddressAction(id: string): Promise<AccountResult> {
   if (!idSchema.safeParse(id).success) return { ok: false, error: "validation" };
   return run((userId) => setDefaultAddress(userId, id));
-}
-
-export async function requestReturnAction(raw: unknown): Promise<AccountResult> {
-  const parsed = returnRequestSchema.safeParse(raw);
-  if (!parsed.success) return { ok: false, error: "validation", fieldErrors: fieldErrors(parsed.error.issues) };
-  return run((userId) => requestReturn(userId, parsed.data));
 }
 
 export async function submitReviewAction(raw: unknown): Promise<AccountResult> {

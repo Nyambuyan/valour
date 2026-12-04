@@ -68,7 +68,7 @@ export async function placeOrder(input: CheckoutInput, userId: string | null, no
   }
 
   const totals = orderTotals({
-    lines: priced.lines.map((l) => ({ lineTotalMnt: l.lineTotalMnt, isPreorder: l.isPreorder, depositPct: l.depositPct })),
+    lines: priced.lines.map((l) => ({ lineTotalMnt: l.lineTotalMnt })),
     discountMnt: priced.discountMnt,
     method: input.deliveryMethod,
   });
@@ -123,7 +123,6 @@ export async function placeOrder(input: CheckoutInput, userId: string | null, no
             shippingMnt: totals.shippingMnt,
             taxMnt: totals.vatMnt,
             totalMnt: totals.totalMnt,
-            balanceDueMnt: totals.balanceDueMnt,
             couponCode: coupon && totals.discountMnt > 0 ? coupon.code : null,
             deliveryMethod: input.deliveryMethod,
             shippingAddress: address as unknown as Prisma.InputJsonValue,
@@ -178,7 +177,7 @@ export async function placeOrder(input: CheckoutInput, userId: string | null, no
       data: {
         orderId: order.id,
         provider: "QPAY",
-        amountMnt: totals.dueNowMnt,
+        amountMnt: totals.totalMnt,
         expiresAt,
         rawPayload: gateway.mode === "test" ? { test: true } : undefined,
       },
@@ -202,7 +201,7 @@ export async function placeOrder(input: CheckoutInput, userId: string | null, no
   });
 
   // Nothing to collect now (e.g. fully discounted): paid straight away.
-  if (totals.dueNowMnt === 0) {
+  if (totals.totalMnt === 0) {
     await markPaid(created.payment.id, { paymentId: "zero-amount", raw: { zeroAmount: true } }, now);
     return { orderNumber: created.order.number, accessToken: orderAccessToken(created.order.number), status: "PAID" };
   }
@@ -210,7 +209,7 @@ export async function placeOrder(input: CheckoutInput, userId: string | null, no
   try {
     const invoice = await gateway.createInvoice({
       orderNumber: created.order.number,
-      amountMnt: totals.dueNowMnt,
+      amountMnt: totals.totalMnt,
       description: `Valour ${created.order.number}`,
       callbackUrl: absoluteUrl(
         `/api/payments/qpay/callback?payment=${created.payment.id}&sig=${callbackSignature(created.payment.id)}`,
@@ -457,7 +456,6 @@ export async function getOrderForViewer(
     shippingMnt: order.shippingMnt,
     totalMnt: order.totalMnt,
     vatMnt: order.taxMnt || includedVat(order.totalMnt),
-    balanceDueMnt: order.balanceDueMnt,
     couponCode: order.couponCode,
     payment: payment
       ? {

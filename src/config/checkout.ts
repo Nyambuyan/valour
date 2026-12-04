@@ -42,7 +42,7 @@ export const DELIVERY_OPTIONS: readonly DeliveryOption[] = [
     freeOverMnt: null,
     area: "countryside",
     label: { en: "Countryside", mn: "Орон нутаг" },
-    eta: { en: "3–7 days by courier", mn: "Шуудангаар 3–7 хоног" },
+    eta: { en: "Sent on a bus or car to your aimag", mn: "Унаанд тавьж илгээнэ" },
   },
   {
     method: "STORE_PICKUP",

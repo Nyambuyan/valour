@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { deliveryFee, includedVat, methodServesArea, orderTotals } from "@/lib/pricing/checkout-math";
 
-const ready = (lineTotalMnt: number) => ({ lineTotalMnt, isPreorder: false, depositPct: null });
-const preorder = (lineTotalMnt: number, depositPct = 30) => ({ lineTotalMnt, isPreorder: true, depositPct });
+const line = (lineTotalMnt: number) => ({ lineTotalMnt });
 
 describe("deliveryFee (Valour rates)", () => {
   it("charges 6,000₮ for UB standard below 200,000₮ and nothing from 200,000₮", () => {
@@ -37,30 +36,20 @@ describe("includedVat", () => {
 describe("orderTotals", () => {
   it("adds delivery after the discount decides free shipping", () => {
     // 210,000 − 20,000 = 190,000 → below the free threshold, so 6,000 delivery.
-    const t = orderTotals({ lines: [ready(210_000)], discountMnt: 20_000, method: "UB_STANDARD" });
-    expect(t).toMatchObject({ subtotalMnt: 210_000, discountMnt: 20_000, shippingMnt: 6_000, totalMnt: 196_000, dueNowMnt: 196_000, balanceDueMnt: 0 });
-    expect(t.vatMnt).toBe(includedVat(196_000));
+    const t = orderTotals({ lines: [line(210_000)], discountMnt: 20_000, method: "UB_STANDARD" });
+    expect(t).toEqual({ subtotalMnt: 210_000, discountMnt: 20_000, shippingMnt: 6_000, totalMnt: 196_000, vatMnt: includedVat(196_000) });
   });
 
-  it("charges only the deposit for pre-order lines (rounded up)", () => {
-    const t = orderTotals({ lines: [ready(169_000), preorder(459_000, 30)], discountMnt: 0, method: "UB_STANDARD" });
-    // deposit = ceil(459,000 × 0.3) = 137,700 → balance 321,300
+  it("charges pre-order pieces in full, like everything else", () => {
+    // 169,000 ready stock + 459,000 pre-order, free UB delivery → 628,000 paid now.
+    const t = orderTotals({ lines: [line(169_000), line(459_000)], discountMnt: 0, method: "UB_STANDARD" });
     expect(t.totalMnt).toBe(628_000);
-    expect(t.balanceDueMnt).toBe(321_300);
-    expect(t.dueNowMnt).toBe(306_700);
-    expect(t.dueNowMnt + t.balanceDueMnt).toBe(t.totalMnt);
+    expect(t).not.toHaveProperty("balanceDueMnt");
   });
 
-  it("treats a 100% or missing deposit as paid in full", () => {
-    expect(orderTotals({ lines: [preorder(100_000, 100)], discountMnt: 0, method: "STORE_PICKUP" }).balanceDueMnt).toBe(0);
-    expect(orderTotals({ lines: [{ lineTotalMnt: 100_000, isPreorder: true, depositPct: null }], discountMnt: 0, method: "STORE_PICKUP" }).balanceDueMnt).toBe(0);
-  });
-
-  it("never lets the discount exceed the subtotal or the amount due go negative", () => {
-    const t = orderTotals({ lines: [preorder(50_000, 0)], discountMnt: 80_000, method: "COUNTRYSIDE" });
+  it("never lets the discount exceed the subtotal", () => {
+    const t = orderTotals({ lines: [line(50_000)], discountMnt: 80_000, method: "COUNTRYSIDE" });
     expect(t.discountMnt).toBe(50_000);
     expect(t.totalMnt).toBe(15_000);
-    expect(t.dueNowMnt).toBeGreaterThanOrEqual(0);
-    expect(t.dueNowMnt + t.balanceDueMnt).toBe(t.totalMnt);
   });
 });

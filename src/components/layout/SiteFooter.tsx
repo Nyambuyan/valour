@@ -2,12 +2,12 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { FOOTER_COPY, LISTING_COPY, WISHLIST_COPY } from "@/config";
+import { FOOTER_COPY } from "@/config";
 import { STORE_SOCIAL } from "@/constants";
 import { useStorefront } from "@/components/storefront/StorefrontProvider";
 import { useStoreActions } from "@/components/storefront/useStoreActions";
 
-/** Four link columns, the full-width wordmark, and the coordinates strip. */
+/** Shop, Help and Contact columns, the full-width wordmark, and the coordinates strip. */
 export function SiteFooter() {
   const { t, catalog } = useStorefront();
   const { goToSection } = useStoreActions();
@@ -18,9 +18,6 @@ export function SiteFooter() {
         <div className="fcols">
           <div>
             <div className="mono fhead">{t(FOOTER_COPY.shop)}</div>
-            <button type="button" className="lnk" onClick={() => goToSection("drop")}>
-              {t(FOOTER_COPY.newDrop)}
-            </button>
             {catalog.wardrobes.map((w) => (
               <Link key={w.slug} className="lnk" href={`/category/${w.slug}`}>
                 {t(w.name)}
@@ -29,37 +26,30 @@ export function SiteFooter() {
             <Link className="lnk" href="/category/accessories">
               {t(FOOTER_COPY.accessories)}
             </Link>
-            <Link className="lnk" href="/products">
-              {t(LISTING_COPY.allTitle)}
-            </Link>
           </div>
           <div>
             <div className="mono fhead">{t(FOOTER_COPY.help)}</div>
-            {/* Help pages are built in the polish section. */}
-            <p>{t(FOOTER_COPY.sizeGuide)}</p>
-            <p>{t(FOOTER_COPY.delivery)}</p>
-            <p>{t(FOOTER_COPY.preorderTerms)}</p>
-            <button type="button" className="lnk" onClick={() => goToSection("about")}>
-              {t(FOOTER_COPY.contact)}
+            {/* Both answered in the home page's Shipping & FAQ section. */}
+            <button type="button" className="lnk" onClick={() => goToSection("faq")}>
+              {t(FOOTER_COPY.delivery)}
+            </button>
+            <button type="button" className="lnk" onClick={() => goToSection("faq")}>
+              {t(FOOTER_COPY.preorderTerms)}
             </button>
           </div>
           <div>
-            <div className="mono fhead">{t(FOOTER_COPY.follow)}</div>
+            <div className="mono fhead">{t(FOOTER_COPY.contact)}</div>
+            <a className="lnk" href={STORE_SOCIAL.facebook} target="_blank" rel="noreferrer">
+              Facebook
+            </a>
             <a className="lnk" href={STORE_SOCIAL.instagram} target="_blank" rel="noreferrer">
               Instagram
             </a>
-            <Link className="lnk" href="/wishlist">
-              {t(WISHLIST_COPY.title)}
-            </Link>
-            <button type="button" className="lnk" onClick={() => goToSection("list")}>
-              {t(FOOTER_COPY.dropList)}
-            </button>
-          </div>
-          <div>
-            <div className="mono fhead">{t(FOOTER_COPY.store)}</div>
-            <p>{t(FOOTER_COPY.city)}</p>
-            <p>{t(FOOTER_COPY.shipping)}</p>
-            <p>{t(FOOTER_COPY.payments)}</p>
+            {STORE_SOCIAL.email ? (
+              <a className="lnk" href={`mailto:${STORE_SOCIAL.email}`}>
+                {STORE_SOCIAL.email}
+              </a>
+            ) : null}
           </div>
         </div>
         <Image className="flogo" src="/images/valour/logo.svg" alt="Valour" width={4604} height={472} unoptimized />

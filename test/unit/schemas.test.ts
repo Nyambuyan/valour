@@ -75,7 +75,6 @@ describe("adminProductSchema", () => {
     compareAtPriceMnt: null,
     status: "DRAFT",
     availability: "READY_STOCK",
-    preorderDepositPct: null,
     gender: "UNISEX",
     isNew: false,
     isFeatured: false,
@@ -100,8 +99,8 @@ describe("adminProductSchema", () => {
     });
   });
 
-  it("requires a deposit for pre-order pieces", () => {
-    expect(firstError(adminProductSchema.safeParse({ ...valid, availability: "PRE_ORDER" }))?.path).toBe("preorderDepositPct");
+  it("accepts pre-order pieces without any deposit setting", () => {
+    expect(adminProductSchema.safeParse({ ...valid, availability: "PRE_ORDER" }).success).toBe(true);
   });
 
   it("rejects duplicate sizes (case-insensitive) and duplicate colour keys", () => {

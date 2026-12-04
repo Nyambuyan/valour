@@ -11,7 +11,7 @@ vi.mock("@/lib/email/send", () => ({
 const { getPrismaClient } = await import("@/db");
 const account = await import("@/services/account.service");
 const { verifyPassword, hashPassword } = await import("@/lib/auth/password");
-const { savedAddressSchema, changePasswordSchema, returnRequestSchema, reviewSchema } = await import("@/schemas/account.schema");
+const { savedAddressSchema, changePasswordSchema, reviewSchema } = await import("@/schemas/account.schema");
 
 const prisma = getPrismaClient();
 const DAY = 86_400_000;
@@ -153,66 +153,6 @@ describe("address book", () => {
   });
 });
 
-describe("returns", () => {
-  const reason = "Too small in the shoulders";
-
-  it("is closed for unpaid, cancelled and other people's orders", async () => {
-    const unpaid = await makeOrder(userId, "PENDING_PAYMENT");
-    const cancelled = await makeOrder(userId, "CANCELLED");
-    const theirs = await makeOrder(otherId, "DELIVERED", new Date());
-    for (const o of [unpaid, cancelled]) expect(await account.returnEligibility(userId, o.number)).toMatchObject({ allowed: false, reason: "not_purchased" });
-    expect((await account.returnEligibility(userId, theirs.number)).allowed).toBe(false);
-    await expect(
-      account.requestReturn(userId, { orderNumber: theirs.number, items: [{ orderItemId: theirs.items[0].id, quantity: 1 }], reason }),
-    ).rejects.toThrow("not_purchased");
-  });
-
-  it("closes 14 days after delivery", async () => {
-    const delivered = new Date(Date.now() - 20 * DAY);
-    const old = await makeOrder(userId, "DELIVERED", delivered);
-    const e = await account.returnEligibility(userId, old.number);
-    expect(e).toMatchObject({ allowed: false, reason: "window_closed" });
-    expect(new Date(e.deadline!).getTime()).toBe(delivered.getTime() + 14 * DAY);
-  });
-
-  it("records a request with the refund amount, then blocks a second open one", async () => {
-    const order = await makeOrder(userId, "DELIVERED", new Date(Date.now() - 2 * DAY));
-    const line = { orderItemId: order.items[0].id, quantity: 2 };
-    const req = await account.requestReturn(userId, { orderNumber: order.number, items: [line], reason });
-    expect(req).toMatchObject({ status: "REQUESTED", refundMnt: 200_000, userId });
-    expect(await account.returnEligibility(userId, order.number)).toMatchObject({ allowed: false, reason: "already_requested" });
-    expect(await account.listOrderReturns(userId, order.number)).toHaveLength(1);
-    expect(await account.listOrderReturns(otherId, order.number)).toHaveLength(0);
-
-    // Once refunded, only the remaining item can be returned.
-    await prisma.returnRequest.update({ where: { id: req.id }, data: { status: "REFUNDED" } });
-    await expect(account.requestReturn(userId, { orderNumber: order.number, items: [line], reason })).rejects.toThrow("quantity_too_high");
-    await expect(
-      account.requestReturn(userId, { orderNumber: order.number, items: [{ ...line, quantity: 1 }], reason }),
-    ).resolves.toMatchObject({ refundMnt: 100_000 });
-  });
-
-  it("rejects more than was ordered, split lines included, and items from other orders", async () => {
-    const order = await makeOrder(userId, "PAID");
-    const other = await makeOrder(userId, "PAID");
-    const id = order.items[0].id;
-    await expect(account.requestReturn(userId, { orderNumber: order.number, items: [{ orderItemId: id, quantity: 4 }], reason })).rejects.toThrow("quantity_too_high");
-    await expect(
-      account.requestReturn(userId, { orderNumber: order.number, items: [{ orderItemId: id, quantity: 2 }, { orderItemId: id, quantity: 2 }], reason }),
-    ).rejects.toThrow("quantity_too_high");
-    await expect(
-      account.requestReturn(userId, { orderNumber: order.number, items: [{ orderItemId: other.items[0].id, quantity: 1 }], reason }),
-    ).rejects.toThrow(/not part of this order/);
-  });
-
-  it("validates the request shape", () => {
-    expect(returnRequestSchema.safeParse({ orderNumber: "VLR-123456-ABCD", items: [], reason }).error?.issues[0].message).toBe("select_items");
-    expect(
-      returnRequestSchema.safeParse({ orderNumber: "VLR-123456-ABCD", items: [{ orderItemId: "c".repeat(25), quantity: 1 }], reason: "short" }).error?.issues[0].message,
-    ).toBe("reason_too_short");
-  });
-});
-
 describe("reviews", () => {
   const body = "Warm, light and well made.";
 
@@ -229,6 +169,8 @@ describe("reviews", () => {
   });
 
   it("lists bought products once and stores a pending, verified review", async () => {
+    await makeOrder(userId, "DELIVERED", new Date());
+    await makeOrder(userId, "PAID");
     const list = await account.listReviewableProducts(userId);
     expect(list.filter((p) => p.productId === productId)).toHaveLength(1);
     expect(list[0].review).toBeNull();

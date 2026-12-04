@@ -28,11 +28,9 @@ const ACCORDIONS = [
 export function ProductPurchase({
   product,
   initialColorKey,
-  depositPct,
 }: {
   product: StorefrontProduct;
   initialColorKey: string | null;
-  depositPct: number | null;
 }) {
   const { t } = useStorefront();
   const { addToBag } = useStoreActions();
@@ -188,9 +186,9 @@ export function ProductPurchase({
             {t(availability.label)}
           </span>
         </div>
-        {product.availability === "PRE_ORDER" && depositPct ? (
+        {product.availability === "PRE_ORDER" ? (
           <p className="notice" style={{ margin: "18px 0 0" }}>
-            {t(PDP_COPY.deposit)} · {depositPct}% {t(PDP_COPY.depositPct)}
+            {t(PDP_COPY.preorderNote)}
           </p>
         ) : null}
         <p style={{ margin: "20px 0 0", fontSize: 15, lineHeight: 1.65, color: "var(--text-secondary)" }}>

@@ -88,7 +88,7 @@ export function SiteMenu() {
       label: MENU_COPY.about,
       count: "",
       caption: MENU_COPY.aboutCaption,
-      captionCount: t(FOOTER_COPY.city).split(",")[0],
+      captionCount: t(MENU_COPY.city),
       preview: products.find((p) => p.slug === "boxy-logo-tee")?.colors[0]?.imageUrl ?? "",
       go: () => goToSection("about"),
     },

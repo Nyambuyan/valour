@@ -53,7 +53,6 @@ export const adminProductSchema = z
     compareAtPriceMnt: mnt.nullable(),
     status: z.enum(["DRAFT", "ACTIVE", "ARCHIVED"]),
     availability: z.enum(["READY_STOCK", "PRE_ORDER"]),
-    preorderDepositPct: z.number().int().min(0).max(100).nullable(),
     gender: z.enum(["MEN", "WOMEN", "UNISEX"]),
     isNew: z.boolean(),
     isFeatured: z.boolean(),
@@ -74,9 +73,6 @@ export const adminProductSchema = z
     if (dup(p.colors.map((c) => c.key))) ctx.addIssue({ code: "custom", path: ["colors"], message: "duplicate_color" });
     if (p.compareAtPriceMnt !== null && p.compareAtPriceMnt <= p.priceMnt) {
       ctx.addIssue({ code: "custom", path: ["compareAtPriceMnt"], message: "compare_at_not_higher" });
-    }
-    if (p.availability === "PRE_ORDER" && p.preorderDepositPct === null) {
-      ctx.addIssue({ code: "custom", path: ["preorderDepositPct"], message: "required" });
     }
     const keys = new Set(p.colors.map((c) => c.key));
     const sizes = new Set(p.sizes);

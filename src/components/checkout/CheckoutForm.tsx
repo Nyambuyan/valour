@@ -108,7 +108,7 @@ export function CheckoutForm({
 
   const totals = cart
     ? orderTotals({
-        lines: cart.lines.map((l) => ({ lineTotalMnt: l.lineTotalMnt, isPreorder: l.isPreorder, depositPct: l.depositPct })),
+        lines: cart.lines.map((l) => ({ lineTotalMnt: l.lineTotalMnt })),
         discountMnt: cart.discountMnt,
         method,
       })
@@ -374,20 +374,7 @@ export function CheckoutForm({
                   <dt className="mono muted">{t(CHECKOUT_COPY.vatIncluded)}</dt>
                   <dd className="mono muted">{formatMnt(totals.vatMnt)}</dd>
                 </div>
-                {totals.balanceDueMnt ? (
-                  <>
-                    <div>
-                      <dt className="mono muted">{t(CHECKOUT_COPY.balanceLater)}</dt>
-                      <dd className="mono muted">{formatMnt(totals.balanceDueMnt)}</dd>
-                    </div>
-                    <div className="grand">
-                      <dt className="cap">{t(CHECKOUT_COPY.payNow)}</dt>
-                      <dd>{formatMnt(totals.dueNowMnt)}</dd>
-                    </div>
-                  </>
-                ) : null}
               </dl>
-              {totals.balanceDueMnt ? <p className="mono muted" style={{ margin: "10px 0 0" }}>{t(CHECKOUT_COPY.depositNote)}</p> : null}
               {cart.coupon && !cart.coupon.applied ? <p className="mono err">{t(CHECKOUT_COPY.errors.coupon_invalid)}</p> : null}
             </>
           ) : (
@@ -399,7 +386,7 @@ export function CheckoutForm({
             style={{ marginTop: 22 }}
             disabled={pending || !cart || cart.hasUnavailable || Boolean(cart.coupon && !cart.coupon.applied)}
           >
-            <span>{pending ? t(CHECKOUT_COPY.placing) : `${t(CHECKOUT_COPY.placeOrder)}${totals ? ` — ${formatMnt(totals.dueNowMnt)}` : ""}`}</span>
+            <span>{pending ? t(CHECKOUT_COPY.placing) : `${t(CHECKOUT_COPY.placeOrder)}${totals ? ` — ${formatMnt(totals.totalMnt)}` : ""}`}</span>
           </button>
           <p className="mono muted" style={{ margin: "14px 0 0", textAlign: "center" }}>
             {t(CHECKOUT_COPY.payWith)}

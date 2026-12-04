@@ -57,7 +57,6 @@ export const AUTH_COPY = {
   signedInAs: t("Signed in as", "Нэвтэрсэн"),
   role: t("Role", "Эрх"),
   adminLink: t("Open admin", "Админ руу орох"),
-  accountSoon: t("Orders, addresses and returns arrive with the accounts section.", "Захиалга, хаяг, буцаалт удахгүй нэмэгдэнэ."),
   errors: {
     invalid_email: t("Enter a valid email address", "Зөв и-мэйл хаяг оруулна уу"),
     password_required: t("Enter your password", "Нууц үгээ оруулна уу"),

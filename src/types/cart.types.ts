@@ -22,8 +22,6 @@ export interface PricedCartLine {
   /** ok: as requested · reduced: clamped to stock · unavailable: sold out or withdrawn. */
   status: "ok" | "reduced" | "unavailable";
   isPreorder: boolean;
-  /** Deposit % charged now for pre-order pieces (null = pay in full). */
-  depositPct: number | null;
 }
 
 export interface CartCouponState {

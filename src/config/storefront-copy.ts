@@ -101,8 +101,8 @@ export const ABOUT_COPY = {
   ),
   p2Title: t("Ready stock & pre-order", "Бэлэн ба урьдчилсан захиалга"),
   p2Body: t(
-    "Buy what’s on the rail today, or reserve the next drop with a deposit — clear timelines, honest shipment updates.",
-    "Өнөөдөр тавиур дээр байгааг аваарай, эсвэл дараагийн drop-ийг урьдчилгаа төлбөрөөр захиалаарай — тодорхой хугацаа, шударга хүргэлтийн мэдээлэл.",
+    "Buy what’s on the rail today, or pre-order the next drop — it arrives in 7–10 days, with honest shipment updates.",
+    "Өнөөдөр тавиур дээр байгааг аваарай, эсвэл дараагийн drop-ийг урьдчилан захиалаарай — 7–10 хоногт ирнэ, хүргэлтийн мэдээллийг тогтмол хүргэнэ.",
   ),
   p3Title: t("Pay the local way", "Танил аргаар төлөөрэй"),
   p3Body: t(
@@ -111,8 +111,31 @@ export const ABOUT_COPY = {
   ),
 } satisfies Copy;
 
+export const FAQ_COPY = {
+  eyebrow: t("(05) — Terms & FAQ", "(05) — Нөхцөл ба түгээмэл асуулт"),
+  preorderQ: t("When does a pre-order arrive?", "Урьдчилсан захиалга хэзээ ирэх вэ?"),
+  preorderA: t(
+    "Pre-orders arrive in 7–10 days. Ready-stock pieces are ready the next day.",
+    "Урьдчилсан захиалга 7–10 хоногт ирнэ. Бэлэн бараа дараагийн өдөр нь бэлэн болно.",
+  ),
+  paymentQ: t("When is my order confirmed?", "Захиалга хэзээ баталгаажих вэ?"),
+  paymentA: t(
+    "Your order is confirmed once it’s paid in full (100%) — with QPay or SocialPay at checkout.",
+    "Төлбөрөө 100% төлсөн тохиолдолд захиалга баталгаажна. QPay эсвэл SocialPay-ээр төлнө.",
+  ),
+  countrysideQ: t("Do you deliver to the countryside?", "Хөдөө орон нутагт хүргэлт хийх боломжтой юу?"),
+  countrysideA: t("Yes — we put your order on a bus or car to your aimag.", "Тийм — орон нутагт унаанд тавьж өгнө."),
+  deliveryQ: t("How much is delivery and how long does it take?", "Хүргэлтийн үнэ, хугацаа?"),
+  returnsQ: t("Can I return an item?", "Буцаалт хийх боломжтой юу?"),
+  returnsA: t(
+    "No — all sales are final and items can’t be returned. Check the size before you order, or message us on Instagram and we’ll help you choose.",
+    "Буцаалт байхгүй. Захиалахаасаа өмнө хэмжээгээ сайн шалгаарай, эсвэл Instagram-аар бичвэл хэмжээ сонгоход тусална.",
+  ),
+  free: t("free", "үнэгүй"),
+} satisfies Copy;
+
 export const DROPLIST_COPY = {
-  eyebrow: t("(05) — The drop list", "(05) — Drop жагсаалт"),
+  eyebrow: t("(06) — The drop list", "(06) — Drop жагсаалт"),
   emailLabel: t("Email address", "И-мэйл хаяг"),
   placeholder: t("Enter your email address…", "И-мэйл хаягаа оруулна уу…"),
   submit: t("Join the list", "Жагсаалтад нэгдэх"),
@@ -133,19 +156,12 @@ export const DROPLIST_COPY = {
 
 export const FOOTER_COPY = {
   shop: t("Shop", "Дэлгүүр"),
-  newDrop: t("New drop", "Шинэ drop"),
   accessories: t("Accessories", "Дагалдах хэрэгсэл"),
   help: t("Help", "Тусламж"),
-  sizeGuide: t("Size guide", "Хэмжээний заавар"),
-  delivery: t("Delivery & returns", "Хүргэлт ба буцаалт"),
+  delivery: t("Delivery", "Хүргэлт"),
   preorderTerms: t("Pre-order terms", "Урьдчилсан захиалгын нөхцөл"),
   contact: t("Contact", "Холбоо барих"),
-  follow: t("Follow", "Дагах"),
-  dropList: t("Drop list", "Drop жагсаалт"),
-  store: t("Store", "Дэлгүүр"),
-  city: t("Ulaanbaatar, Mongolia", "Улаанбаатар, Монгол"),
-  shipping: t("Shipping to: Mongolia (MNT ₮)", "Хүргэлт: Монгол улс (MNT ₮)"),
-  payments: t("Payments: QPay · SocialPay", "Төлбөр: QPay · SocialPay"),
+  email: t("Email", "И-мэйл"),
   backToTop: t("Back to top", "Дээш буцах"),
 } satisfies Copy;
 
@@ -154,6 +170,7 @@ export const MENU_COPY = {
   accessories: t("Accessories", "Дагалдах"),
   about: t("About", "Бидний тухай"),
   aboutCaption: t("About Valour", "Valour-ын тухай"),
+  city: t("Ulaanbaatar", "Улаанбаатар"),
   newPieces: t("new pieces", "шинэ бараа"),
   pieces: t("pieces", "бараа"),
   timeless: t("Old Money — Timeless style", "Old Money — Мөнхийн хэв маяг"),
@@ -195,8 +212,8 @@ export const PRODUCT_COPY = {
   ),
   deliveryTitle: t("Delivery & pre-order", "Хүргэлт ба урьдчилсан захиалга"),
   deliveryBody: t(
-    "Ready-stock pieces ship from Ulaanbaatar. Pre-order pieces are secured with a deposit, with a clear arrival window and shipment updates along the way.",
-    "Бэлэн бараа Улаанбаатараас илгээгдэнэ. Урьдчилсан захиалгын барааг урьдчилгаа төлбөрөөр баталгаажуулж, ирэх хугацаа болон хүргэлтийн мэдээллийг тогтмол хүргэнэ.",
+    "Ready-stock pieces ship from Ulaanbaatar; countryside orders go on a bus or car to your aimag. Pre-order pieces arrive in 7–10 days. Every order is confirmed once it’s paid in full.",
+    "Бэлэн бараа Улаанбаатараас илгээгдэнэ; орон нутагт унаанд тавьж өгнө. Урьдчилсан захиалга 7–10 хоногт ирнэ. Төлбөрөө 100% төлсөн тохиолдолд захиалга баталгаажна.",
   ),
   paymentTitle: t("Payment", "Төлбөр"),
   paymentBody: t(
@@ -310,8 +327,10 @@ export const PDP_COPY = {
   reviewsCount: t("reviews", "сэтгэгдэл"),
   related: t("You may also like", "Танд таалагдаж магадгүй"),
   recentlyViewed: t("Recently viewed", "Сүүлд үзсэн"),
-  deposit: t("Pre-order — pay a deposit now, the rest before dispatch", "Урьдчилсан захиалга — одоо урьдчилгаа, үлдэгдлийг илгээхээс өмнө"),
-  depositPct: t("deposit", "урьдчилгаа"),
+  preorderNote: t(
+    "Pre-order — arrives in 7–10 days. Your order is confirmed once it's paid in full.",
+    "Урьдчилсан захиалга — 7–10 хоногт ирнэ. Төлбөрөө 100% төлсөн тохиолдолд захиалга баталгаажна.",
+  ),
   zoomHint: t("Hover to zoom", "Томруулж харах"),
   styleCode: t("Style", "Загварын код"),
 } satisfies Copy;
