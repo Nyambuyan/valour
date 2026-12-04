@@ -115,7 +115,7 @@ export function SearchOverlay() {
                   <li key={s.slug}>
                     <Link href={`/products/${s.slug}`} onClick={() => setSearchOpen(false)}>
                       <span className="bth" style={{ flexBasis: 56, height: 68 }}>
-                        <Image src={s.imageUrl} alt="" fill sizes="56px" unoptimized />
+                        <Image src={s.imageUrl} alt="" fill sizes="56px" />
                       </span>
                       <span style={{ flex: 1, minWidth: 0 }}>
                         <span className="cn" style={{ display: "block" }}>

@@ -85,7 +85,7 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/order
                     <tr key={i.id}>
                       <td>
                         <span style={{ display: "flex", gap: 12, alignItems: "center" }}>
-                          <span className="adm-thumb">{i.imageUrl ? <Image src={i.imageUrl} alt="" fill sizes="44px" unoptimized /> : null}</span>
+                          <span className="adm-thumb">{i.imageUrl ? <Image src={i.imageUrl} alt="" fill sizes="44px" /> : null}</span>
                           <span>
                             {i.variant?.product ? (
                               <Link className="lnk" href={`/admin/products/${i.variant.product.id}`} style={{ fontWeight: 600 }}>

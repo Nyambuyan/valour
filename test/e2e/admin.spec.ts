@@ -50,7 +50,7 @@ test("an admin can create, publish, see on the store, and delete a product", asy
   await expect(page.getByLabel("Key (SKU part)")).toHaveValue("rust");
 
   await page.locator('.adm-color input[type="file"]').setInputFiles({ name: "scarf.png", mimeType: "image/png", buffer: pngBytes() });
-  await expect(page.locator(".adm-color .adm-img img")).toHaveAttribute("src", /^\/uploads\/[0-9a-f-]{36}\.png$/);
+  await expect(page.locator(".adm-color .adm-img img")).toHaveAttribute("src", /^\/uploads\/[0-9a-f-]{36}\.png(\?w=\d+)?$/);
 
   await page.getByLabel("Rust One size stock").fill("12");
   await page.getByLabel("Status").selectOption("ACTIVE");

@@ -51,7 +51,7 @@ export function HeroSection() {
       {heroColor ? (
         <div className="hst">
           <div>
-            <Image className="gsh" src={heroColor.imageUrl} alt={t(heroColor.imageAlt)} fill priority unoptimized sizes="560px" />
+            <Image className="gsh" src={heroColor.imageUrl} alt={t(heroColor.imageAlt)} fill priority sizes="560px" />
           </div>
         </div>
       ) : null}

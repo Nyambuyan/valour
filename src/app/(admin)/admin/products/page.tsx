@@ -81,7 +81,7 @@ export default async function AdminProductsPage({ searchParams }: PageProps<"/ad
                 <tr key={p.id}>
                   <td>
                     <Link href={`/admin/products/${p.id}`} style={{ display: "flex", gap: 12, alignItems: "center" }}>
-                      <span className="adm-thumb">{p.imageUrl ? <Image src={p.imageUrl} alt="" fill sizes="44px" unoptimized /> : null}</span>
+                      <span className="adm-thumb">{p.imageUrl ? <Image src={p.imageUrl} alt="" fill sizes="44px" /> : null}</span>
                       <span>
                         <strong style={{ display: "block", fontWeight: 600 }}>{p.nameEn}</strong>
                         <span className="mono muted">{p.styleCode}</span>

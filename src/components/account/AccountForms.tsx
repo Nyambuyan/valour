@@ -358,7 +358,7 @@ export function ReviewList({ items }: { items: ReviewableProduct[] }) {
         <div key={item.productId} className="co-card acc-review">
           <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
             <span className="bth" style={{ flexBasis: 56, height: 68 }}>
-              {item.imageUrl ? <Image src={item.imageUrl} alt="" fill sizes="56px" unoptimized /> : null}
+              {item.imageUrl ? <Image src={item.imageUrl} alt="" fill sizes="56px" /> : null}
             </span>
             <span style={{ flex: 1, minWidth: 0 }}>
               <Link className="cn" href={`/products/${item.slug}`} style={{ display: "block" }}>

@@ -333,7 +333,7 @@ export function CheckoutForm({
                 {cart.lines.map((l) => (
                   <li key={l.variantId} className={cn(l.status !== "ok" && "out")}>
                     <span className="bth" style={{ flexBasis: 56, height: 68 }}>
-                      <Image src={l.imageUrl} alt="" fill sizes="56px" unoptimized />
+                      <Image src={l.imageUrl} alt="" fill sizes="56px" />
                       <span className="co-qty">{l.quantity}</span>
                     </span>
                     <span style={{ flex: 1, minWidth: 0 }}>

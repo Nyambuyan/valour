@@ -122,7 +122,7 @@ export function SiteMenu() {
             {entries.map((entry, i) =>
               entry.preview ? (
                 <div className="mpi" key={entry.label.en}>
-                  <Image src={entry.preview} alt="" fill sizes="340px" unoptimized className={i === hovered ? "on" : undefined} />
+                  <Image src={entry.preview} alt="" fill sizes="340px" className={i === hovered ? "on" : undefined} />
                 </div>
               ) : null,
             )}

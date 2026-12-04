@@ -52,7 +52,6 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
                 alt=""
                 fill
                 sizes="(max-width: 760px) 50vw, 25vw"
-                unoptimized
                 priority={priority && i === 0}
                 className={c.id === colorId ? "on" : undefined}
               />
