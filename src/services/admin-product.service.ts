@@ -371,14 +371,13 @@ export interface AdminCatalogHealth {
   activeProducts: number;
   draftProducts: number;
   soldOutVariants: number;
-  subscribers: number;
   lowStock: { id: string; productId: string; productName: string; colorName: string; size: string; sku: string; stock: number }[];
 }
 
 /** Catalogue health numbers for the admin dashboard. */
 export async function getAdminCatalogHealth(): Promise<AdminCatalogHealth> {
   const prisma = getPrismaClient();
-  const [byStatus, lowStock, soldOutVariants, subscribers] = await Promise.all([
+  const [byStatus, lowStock, soldOutVariants] = await Promise.all([
     prisma.product.groupBy({ by: ["status"], _count: { _all: true } }),
     prisma.productVariant.findMany({
       where: { isActive: true, stock: { gt: 0 }, product: { status: "ACTIVE" } },
@@ -387,14 +386,12 @@ export async function getAdminCatalogHealth(): Promise<AdminCatalogHealth> {
       include: { product: { select: { id: true, nameEn: true } }, color: { select: { nameEn: true } } },
     }),
     prisma.productVariant.count({ where: { isActive: true, stock: 0, product: { status: "ACTIVE" } } }),
-    prisma.newsletterSubscriber.count({ where: { unsubscribedAt: null } }),
   ]);
   const count = (s: string) => byStatus.find((r) => r.status === s)?._count._all ?? 0;
   return {
     activeProducts: count("ACTIVE"),
     draftProducts: count("DRAFT"),
     soldOutVariants,
-    subscribers,
     // Each variant's own threshold decides what "low" means.
     lowStock: lowStock
       .filter((v) => v.stock <= v.lowStockThreshold)
