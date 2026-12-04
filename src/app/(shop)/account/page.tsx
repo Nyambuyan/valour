@@ -26,7 +26,11 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
     <AccountShell locale={locale} title={`${ACCOUNT_COPY.hello[locale]}${user.name ? `, ${user.name.split(" ")[0]}` : ""}.`}>
       <div className="acc-grid">
         <div style={{ display: "grid", gap: 16, alignContent: "start" }}>
-          {params.welcome ? <p className="notice ok" style={{ margin: 0 }}>{AUTH_COPY.welcome[locale]}</p> : null}
+          {params.welcome ? (
+            <p className="notice ok" style={{ margin: 0 }}>
+              {(params.welcome === "new" ? AUTH_COPY.welcomeNew : AUTH_COPY.welcome)[locale]}
+            </p>
+          ) : null}
           {toReview > 0 ? (
             <div className="notice" style={{ display: "flex", justifyContent: "space-between", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
               <span>

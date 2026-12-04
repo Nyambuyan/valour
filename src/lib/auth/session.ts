@@ -2,6 +2,7 @@ import "server-only";
 import { connection } from "next/server";
 import { cache } from "react";
 import { getPrismaClient } from "@/db";
+import { emailDeliveryAvailable } from "@/lib/email/send";
 import type { AuthSession } from "@/types";
 import { auth } from "./next-auth";
 
@@ -41,13 +42,22 @@ const loadSessionUser = cache(async () => {
 });
 
 /**
- * The signed-in user for this request, or null. An account that hasn't entered
- * its email code yet counts as signed out everywhere (see getPendingVerification).
+ * Sign-up email codes are only required when emails can actually be delivered
+ * (see emailDeliveryAvailable); until then accounts work without one.
+ */
+export function emailCodeRequired(): boolean {
+  return emailDeliveryAvailable();
+}
+
+/**
+ * The signed-in user for this request, or null. While email codes are required,
+ * an account that hasn't entered its code counts as signed out everywhere (see
+ * getPendingVerification).
  * Memoised per request with React `cache`.
  */
 export const getServerSession = cache(async (): Promise<AuthSession | null> => {
   const loaded = await loadSessionUser();
-  if (!loaded || !loaded.user.emailVerified) return null;
+  if (!loaded || (!loaded.user.emailVerified && emailCodeRequired())) return null;
   const { user, authTime, expires } = loaded;
   return {
     sessionId: `${user.id}:${authTime ?? 0}`,
@@ -56,7 +66,7 @@ export const getServerSession = cache(async (): Promise<AuthSession | null> => {
       email: user.email,
       name: user.name,
       role: user.role,
-      emailVerified: true,
+      emailVerified: Boolean(user.emailVerified),
     },
     expiresAt: new Date(expires),
   };
@@ -65,6 +75,6 @@ export const getServerSession = cache(async (): Promise<AuthSession | null> => {
 /** Signed in with a password but the email code hasn't been entered yet. */
 export const getPendingVerification = cache(async (): Promise<{ userId: string; email: string } | null> => {
   const loaded = await loadSessionUser();
-  if (!loaded || loaded.user.emailVerified) return null;
+  if (!loaded || loaded.user.emailVerified || !emailCodeRequired()) return null;
   return { userId: loaded.user.id, email: loaded.user.email };
 });

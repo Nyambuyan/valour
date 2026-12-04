@@ -9,9 +9,26 @@ export interface EmailMessage {
   text: string;
 }
 
-function isLocalApp(): boolean {
-  const host = new URL(clientEnv.NEXT_PUBLIC_APP_URL).hostname;
+function isLocalApp(appUrl = clientEnv.NEXT_PUBLIC_APP_URL): boolean {
+  const host = new URL(appUrl).hostname;
   return host === "localhost" || host === "127.0.0.1" || host.endsWith(".localhost");
+}
+
+/**
+ * Whether emails actually reach people: a Resend key is set, or this is a local
+ * copy (where emails are printed to the server console instead). On a live site
+ * without a key, nothing can be delivered — features that depend on the
+ * customer receiving an email (the sign-up code) switch themselves off.
+ */
+export function emailDeliveryAvailable(
+  opts: { resendKey: string; nodeEnv: string; appUrl: string } = {
+    resendKey: getServerEnv().RESEND_API_KEY,
+    nodeEnv: getServerEnv().NODE_ENV,
+    appUrl: clientEnv.NEXT_PUBLIC_APP_URL,
+  },
+): boolean {
+  if (opts.resendKey) return true;
+  return opts.nodeEnv !== "production" || isLocalApp(opts.appUrl);
 }
 
 /**

@@ -52,6 +52,7 @@ export const AUTH_COPY = {
   google: t("Continue with Google", "Google-ээр үргэлжлүүлэх"),
   continueShopping: t("Continue shopping", "Дэлгүүр рүү"),
   welcome: t("Welcome to Valour — your email is confirmed.", "Valour-д тавтай морил — таны и-мэйл баталгаажлаа."),
+  welcomeNew: t("Welcome to Valour — your account is ready.", "Valour-д тавтай морил — таны бүртгэл үүслээ."),
   accountTitle: t("Your account.", "Таны бүртгэл."),
   signedInAs: t("Signed in as", "Нэвтэрсэн"),
   role: t("Role", "Эрх"),
