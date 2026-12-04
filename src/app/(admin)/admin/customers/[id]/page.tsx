@@ -69,7 +69,7 @@ export default async function AdminCustomerPage({ params }: PageProps<"/admin/cu
                     {c.orders.map((o) => (
                       <tr key={o.number}>
                         <td>
-                          <Link className="lnk" href={`/admin/orders/${o.number}`} style={{ fontWeight: 600 }}>
+                          <Link className="lnk" href={`/admin/orders/${o.number}`} style={{ fontWeight: 600, whiteSpace: "nowrap" }}>
                             {o.number}
                           </Link>
                           <span className="mono muted" style={{ display: "block" }}>
