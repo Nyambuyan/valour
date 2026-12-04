@@ -75,8 +75,8 @@ test("footer: shop categories, help and contact; help opens the terms & FAQ", as
   await expect(columns.nth(0)).toContainText("Accessories");
   await expect(columns.nth(0)).not.toContainText("New drop");
   await expect(columns.nth(1)).not.toContainText("Size guide");
-  await expect(columns.nth(2).getByRole("link", { name: "Facebook" })).toBeVisible();
-  await expect(columns.nth(2).getByRole("link", { name: "Instagram" })).toBeVisible();
+  await expect(columns.nth(2).getByRole("link", { name: "Instagram" })).toHaveAttribute("href", "https://www.instagram.com/valour.mn/");
+  await expect(columns.nth(2).getByRole("link", { name: "Facebook" })).toHaveCount(0); // hidden until there's a page
 
   await columns.nth(1).getByRole("button", { name: "Delivery" }).click();
   await expect(page).toHaveURL(/\/#faq$/);

@@ -39,12 +39,16 @@ export function SiteFooter() {
           </div>
           <div>
             <div className="mono fhead">{t(FOOTER_COPY.contact)}</div>
-            <a className="lnk" href={STORE_SOCIAL.facebook} target="_blank" rel="noreferrer">
-              Facebook
-            </a>
-            <a className="lnk" href={STORE_SOCIAL.instagram} target="_blank" rel="noreferrer">
-              Instagram
-            </a>
+            {STORE_SOCIAL.facebook ? (
+              <a className="lnk" href={STORE_SOCIAL.facebook} target="_blank" rel="noreferrer">
+                Facebook
+              </a>
+            ) : null}
+            {STORE_SOCIAL.instagram ? (
+              <a className="lnk" href={STORE_SOCIAL.instagram} target="_blank" rel="noreferrer">
+                Instagram
+              </a>
+            ) : null}
             {STORE_SOCIAL.email ? (
               <a className="lnk" href={`mailto:${STORE_SOCIAL.email}`}>
                 {STORE_SOCIAL.email}
