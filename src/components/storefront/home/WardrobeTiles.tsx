@@ -46,7 +46,7 @@ export function WardrobeTiles() {
             <div key={w.slug} className={cn("tile", `tile-${w.slug}`)}>
               {w.heroImage ? (
                 <div className="tg">
-                  <Image className="gsh" src={w.heroImage} alt="" fill unoptimized sizes="360px" />
+                  <Image className="gsh" src={w.heroImage} alt="" fill sizes="360px" />
                 </div>
               ) : null}
               <div className="tin">

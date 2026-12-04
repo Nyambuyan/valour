@@ -137,7 +137,7 @@ function ColorImages({ images, onChange, error }: { images: string[]; onChange: 
     <div className="adm-imgs">
       {images.map((url, i) => (
         <div className="adm-img" key={url}>
-          <Image src={url} alt="" fill sizes="72px" unoptimized />
+          <Image src={url} alt="" fill sizes="72px" />
           {i === 0 ? (
             <span className="pill-s lead">Lead</span>
           ) : (

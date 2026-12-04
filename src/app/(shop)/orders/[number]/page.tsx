@@ -97,7 +97,7 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/or
               {order.items.map((i) => (
                 <li key={i.sku + i.size}>
                   <span className="bth" style={{ flexBasis: 56, height: 68 }}>
-                    {i.imageUrl ? <Image src={i.imageUrl} alt="" fill sizes="56px" unoptimized /> : null}
+                    {i.imageUrl ? <Image src={i.imageUrl} alt="" fill sizes="56px" /> : null}
                     <span className="co-qty">{i.quantity}</span>
                   </span>
                   <span style={{ flex: 1, minWidth: 0 }}>

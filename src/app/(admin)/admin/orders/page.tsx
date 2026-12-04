@@ -90,7 +90,7 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
               {rows.map((o) => (
                 <tr key={o.number}>
                   <td>
-                    <Link href={`/admin/orders/${o.number}`} className="lnk" style={{ fontWeight: 600 }}>
+                    <Link href={`/admin/orders/${o.number}`} className="lnk" style={{ fontWeight: 600, whiteSpace: "nowrap" }}>
                       {o.number}
                     </Link>
                     <span className="mono muted" style={{ display: "block" }}>

@@ -104,7 +104,7 @@ export function BagDrawer() {
               return (
                 <div className={cn("bi", out && "out")} key={line.variantId}>
                   <Link className="bth" href={`/products/${line.slug}`} onClick={() => setCartOpen(false)} aria-label={t(line.name)}>
-                    <Image src={line.imageUrl} alt="" fill sizes="84px" unoptimized />
+                    <Image src={line.imageUrl} alt="" fill sizes="84px" />
                   </Link>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: "flex", justifyContent: "space-between", gap: 10 }}>

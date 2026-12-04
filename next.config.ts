@@ -6,6 +6,11 @@ const nextConfig: NextConfig = {
     agentFeedback: true,
   },
   cacheComponents: true,
+  // Product photos are resized and compressed by Cloudinary (src/lib/images/loader.ts).
+  images: {
+    loader: "custom",
+    loaderFile: "./src/lib/images/loader.ts",
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {

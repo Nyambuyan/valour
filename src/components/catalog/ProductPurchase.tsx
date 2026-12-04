@@ -141,7 +141,6 @@ export function ProductPurchase({
                 alt={t(g.alt)}
                 fill
                 sizes="(max-width: 900px) 100vw, 55vw"
-                unoptimized
                 priority={i === 0 || (g.colorId === colorId && g.index === imageIndex)}
                 className={g.colorId === color?.id && g.index === imageIndex ? "on" : undefined}
               />
@@ -158,7 +157,7 @@ export function ProductPurchase({
               aria-label={`${t(g.colorName)} ${g.index + 1}`}
               onClick={() => pickColor(g.colorId, g.index)}
             >
-              <Image src={g.url} alt="" fill sizes="96px" unoptimized />
+              <Image src={g.url} alt="" fill sizes="96px" />
             </button>
           ))}
         </div>

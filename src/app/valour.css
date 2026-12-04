@@ -841,3 +841,15 @@ select.fin { appearance: none; background: transparent url("data:image/svg+xml,%
 .hbars-bar { display: block; height: 14px; min-width: 2px; max-width: calc(100% - 110px); background: var(--text-primary); border-radius: 0 4px 4px 0; }
 .hbars-value { font-size: 12.5px; white-space: nowrap; }
 .dash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; margin-top: 12px; }
+
+/* ===== Polish: bigger tap areas, same look =====
+   Small text buttons get padding cancelled by a negative margin (or an
+   invisible larger hit area), so a finger can hit them without anything
+   moving on screen. */
+.hact > .lnk { display: inline-flex; align-items: center; min-height: 44px; }
+.crumbs a { padding: 12px 0; margin: -12px 0; }
+a.cn { padding: 8px 0; margin: -8px 0; }
+.sw::before, .bsw::before { content: ""; position: absolute; inset: -5px; border-radius: 50%; }
+.drw .lnk, .acc-address .lnk, .acc-review .lnk { padding-top: 12px; padding-bottom: 12px; margin-top: -12px; margin-bottom: -12px; }
+.bcoupon .bcode { align-self: stretch; }
+.bcoupon button { align-self: stretch; }
