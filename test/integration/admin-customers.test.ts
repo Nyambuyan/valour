@@ -1,8 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import type { EmailMessage } from "@/lib/email/send";
 
 vi.mock("@/lib/email/send", () => ({
-  sendEmail: async (_message: EmailMessage) => undefined,
+  sendEmail: async (): Promise<void> => undefined,
   emailDeliveryAvailable: () => true,
 }));
 
