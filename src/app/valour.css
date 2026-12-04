@@ -799,3 +799,12 @@ select.fin { appearance: none; background: transparent url("data:image/svg+xml,%
   .faq-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .faq-q { font-size: 15px; }
 }
+
+/* ===== Admin reviews ===== */
+.adm-reviews { display: grid; gap: 12px; }
+.adm-review { display: grid; gap: 12px; }
+.adm-review-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.adm-review-title { margin: 0; font-weight: 600; }
+.adm-review-body { margin: 0; font-size: 14.5px; line-height: 1.6; white-space: pre-line; }
+.adm-stars { letter-spacing: 2px; color: var(--text-primary); }
+.adm-stars span { color: var(--border-hairline); }

@@ -2,17 +2,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireAdminPage } from "@/lib/auth";
 import { countOrdersToShip } from "@/services/admin-order.service";
+import { countPendingReviews } from "@/services/admin-review.service";
 import { getAdminCatalogHealth } from "@/services/admin-product.service";
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false } };
 
 /**
- * Admin home: orders waiting to ship and catalogue health. Revenue charts come
+ * Admin home: orders waiting to ship, reviews waiting for approval, and
+ * catalogue health. Revenue charts come
  * with the dashboard step.
  */
 export default async function AdminDashboardPage() {
   await requireAdminPage("/admin");
-  const [health, toShip] = await Promise.all([getAdminCatalogHealth(), countOrdersToShip()]);
+  const [health, toShip, reviewsWaiting] = await Promise.all([getAdminCatalogHealth(), countOrdersToShip(), countPendingReviews()]);
   const { lowStock } = health;
 
   const stats = [
@@ -34,17 +36,30 @@ export default async function AdminDashboardPage() {
         </Link>
       </div>
 
-      <Link className="adm-card adm-callout" href="/admin/orders">
-        <span>
-          <span className="mono muted" style={{ display: "block" }}>
-            Orders to ship
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 12 }}>
+        <Link className="adm-card adm-callout" href="/admin/orders">
+          <span>
+            <span className="mono muted" style={{ display: "block" }}>
+              Orders to ship
+            </span>
+            <span className="serif" style={{ fontSize: 44, lineHeight: 1, display: "block", marginTop: 14 }}>
+              {toShip}
+            </span>
           </span>
-          <span className="serif" style={{ fontSize: 44, lineHeight: 1, display: "block", marginTop: 14 }}>
-            {toShip}
+          <span className="mono lnk">{toShip ? "Open the queue →" : "All caught up →"}</span>
+        </Link>
+        <Link className="adm-card adm-callout" href="/admin/reviews">
+          <span>
+            <span className="mono muted" style={{ display: "block" }}>
+              Reviews waiting
+            </span>
+            <span className="serif" style={{ fontSize: 44, lineHeight: 1, display: "block", marginTop: 14 }}>
+              {reviewsWaiting}
+            </span>
           </span>
-        </span>
-        <span className="mono lnk">{toShip ? "Open the queue →" : "All caught up →"}</span>
-      </Link>
+          <span className="mono lnk">{reviewsWaiting ? "Review them →" : "All caught up →"}</span>
+        </Link>
+      </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12, marginTop: 12 }}>
         {stats.map((s) => (
