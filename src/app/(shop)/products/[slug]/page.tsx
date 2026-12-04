@@ -121,7 +121,7 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
           <span aria-current="page">{t(product.name)}</span>
         </nav>
 
-        <ProductPurchase product={product} initialColorKey={colorKey} depositPct={detail.preorderDepositPct} />
+        <ProductPurchase product={product} initialColorKey={colorKey} />
       </section>
 
       <section className="sec" style={{ paddingBottom: 96 }}>

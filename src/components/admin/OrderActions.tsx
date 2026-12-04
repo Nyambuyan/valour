@@ -7,7 +7,6 @@ import {
   cancelOrderAction,
   markDeliveredAction,
   markShippedAction,
-  recordBalanceAction,
   startPreparingAction,
   updateTrackingAction,
   type AdminOrderResult,
@@ -17,7 +16,6 @@ import { toast } from "@/stores";
 
 const ERRORS: Record<string, string> = {
   invalid_status: "This order has changed since you opened it — the page has been refreshed.",
-  balance_due: "Record the pre-order balance before shipping.",
   reason_required: "Give a short reason (3+ characters).",
   too_long: "That's too long.",
   required: "Write something first.",
@@ -28,7 +26,6 @@ const ERRORS: Record<string, string> = {
 interface Props {
   number: string;
   deliveryMethod: string;
-  balanceDueMnt: number;
   paidMnt: number;
   shipment: { carrier: string | null; trackingNumber: string | null } | null;
   actions: {
@@ -37,19 +34,17 @@ interface Props {
     collect: boolean;
     deliver: boolean;
     editTracking: boolean;
-    recordBalance: boolean;
     cancel: boolean;
   };
 }
 
-export function OrderActions({ number, balanceDueMnt, paidMnt, shipment, actions }: Props) {
+export function OrderActions({ number, paidMnt, shipment, actions }: Props) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [panel, setPanel] = useState<"ship" | "tracking" | "cancel" | null>(null);
   const [carrier, setCarrier] = useState(shipment?.carrier ?? "");
   const [tracking, setTracking] = useState(shipment?.trackingNumber ?? "");
   const [reason, setReason] = useState("");
-  const [provider, setProvider] = useState<"QPAY" | "SOCIALPAY" | "CASH_ON_DELIVERY">("QPAY");
 
   const run = (fn: () => Promise<AdminOrderResult>, success: string) =>
     startTransition(async () => {
@@ -70,24 +65,6 @@ export function OrderActions({ number, balanceDueMnt, paidMnt, shipment, actions
     <div className="adm-card adm-actions">
       <h2 className="cap">Next step</h2>
       {nothing ? <p className="mono muted" style={{ margin: 0 }}>Nothing to do — this order is closed.</p> : null}
-
-      {actions.recordBalance ? (
-        <div className="adm-act">
-          <p style={{ margin: 0 }}>
-            Pre-order balance due: <strong>{formatMnt(balanceDueMnt)}</strong>
-          </p>
-          <div className="adm-bar" style={{ margin: 0 }}>
-            <select className="adm-select" aria-label="Paid by" value={provider} onChange={(e) => setProvider(e.target.value as typeof provider)}>
-              <option value="QPAY">QPay</option>
-              <option value="SOCIALPAY">SocialPay</option>
-              <option value="CASH_ON_DELIVERY">Cash / card in store</option>
-            </select>
-            <button type="button" className="btn ghost sm" disabled={pending} onClick={() => run(() => recordBalanceAction(number, { provider }), "Balance recorded.")}>
-              <span>Mark balance paid</span>
-            </button>
-          </div>
-        </div>
-      ) : null}
 
       <div className="adm-bar" style={{ margin: 0 }}>
         {actions.startPreparing ? (
@@ -135,15 +112,14 @@ export function OrderActions({ number, balanceDueMnt, paidMnt, shipment, actions
           <div className="adm-grid">
             <label className="adm-field">
               <span className="mono muted">Courier (optional)</span>
-              <input className="adm-input" value={carrier} onChange={(e) => setCarrier(e.target.value)} maxLength={60} placeholder="e.g. UB Cab, Mongol Post" />
+              <input className="adm-input" value={carrier} onChange={(e) => setCarrier(e.target.value)} maxLength={60} placeholder="e.g. UB Cab, or the bus/car to the aimag" />
             </label>
             <label className="adm-field">
-              <span className="mono muted">Tracking number (optional)</span>
+              <span className="mono muted">Tracking or car number (optional)</span>
               <input className="adm-input" value={tracking} onChange={(e) => setTracking(e.target.value)} maxLength={80} />
             </label>
           </div>
-          {balanceDueMnt > 0 ? <p className="adm-err" style={{ margin: 0 }}>Record the pre-order balance first.</p> : null}
-          <button type="submit" className="btn sm" disabled={pending || (panel === "ship" && balanceDueMnt > 0)} style={{ justifySelf: "start" }}>
+          <button type="submit" className="btn sm" disabled={pending} style={{ justifySelf: "start" }}>
             <span>{panel === "ship" ? "Confirm shipped" : "Save tracking"}</span>
           </button>
         </form>

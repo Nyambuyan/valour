@@ -9,7 +9,6 @@ interface OrderForEmail {
   totalMnt: number;
   shippingMnt: number;
   discountMnt: number;
-  balanceDueMnt: number;
   deliveryMethod: string;
   items: { productName: string; colorName: string; size: string; quantity: number; lineTotalMnt: number }[];
 }
@@ -40,7 +39,6 @@ export function orderConfirmationEmail(order: OrderForEmail, url: string): Email
   const totals = [
     ...(order.discountMnt ? [[mn ? "Хөнгөлөлт" : "Discount", `−${mnt(order.discountMnt)}`]] : []),
     [mn ? "Хүргэлт" : "Delivery", order.shippingMnt ? mnt(order.shippingMnt) : mn ? "Үнэгүй" : "Free"],
-    ...(order.balanceDueMnt ? [[mn ? "Үлдэгдэл (илгээхээс өмнө)" : "Balance due before dispatch", mnt(order.balanceDueMnt)]] : []),
     [mn ? "Нийт (НӨАТ орсон)" : "Total (incl. VAT)", mnt(order.totalMnt)],
   ];
   const { html, text } = render(

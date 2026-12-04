@@ -121,17 +121,11 @@ export default async function InvoicePage({ params }: PageProps<"/admin/orders/[
               <td className="muted">{p.status === "REFUNDED" ? `−${formatMnt(p.refundedMnt)}` : formatMnt(p.amountMnt)}</td>
             </tr>
           ))}
-          {order.balanceDueMnt ? (
-            <tr className="grand">
-              <td colSpan={3}>Balance due</td>
-              <td>{formatMnt(order.balanceDueMnt)}</td>
-            </tr>
-          ) : null}
         </tfoot>
       </table>
 
       <p className="mono muted" style={{ marginTop: 40 }}>
-        Thank you for shopping with Valour. Returns are accepted within 14 days of delivery.
+        Thank you for shopping with Valour. All sales are final — items can’t be returned.
       </p>
     </article>
   );

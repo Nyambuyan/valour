@@ -111,11 +111,6 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
                   </td>
                   <td className="tabular-price">
                     {formatMnt(o.totalMnt)}
-                    {o.balanceDueMnt ? (
-                      <span className="pill-s warn" style={{ marginLeft: 8 }}>
-                        {formatMnt(o.balanceDueMnt)} due
-                      </span>
-                    ) : null}
                   </td>
                   <td>
                     <span className={`pill-s ${orderPillClass(o.status)}`}>{orderStatusLabel(o.status)}</span>

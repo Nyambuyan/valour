@@ -3,13 +3,11 @@ import { getPrismaClient, runInTransaction } from "@/db";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import { sendEmail } from "@/lib/email/send";
 import { passwordChangedEmail } from "@/lib/email/templates";
-import type { ProfileInput, ReturnRequestInput, ReviewInput, SavedAddressInput } from "@/schemas/account.schema";
+import type { ProfileInput, ReviewInput, SavedAddressInput } from "@/schemas/account.schema";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "./base.service";
 
 const MAX_ADDRESSES = 10;
-/** Days after delivery a return can be requested. */
-export const RETURN_WINDOW_DAYS = 14;
-/** Orders that count as "purchased" (for returns and verified reviews). */
+/** Orders that count as "purchased" (for verified reviews). */
 const PURCHASED = ["PAID", "PROCESSING", "SHIPPED", "DELIVERED"] as const;
 
 // ---------------------------------------------------------------------------
@@ -122,68 +120,6 @@ export async function setDefaultAddress(userId: string, id: string) {
     await tx.address.updateMany({ where: { userId }, data: { isDefault: false } });
     await tx.address.update({ where: { id }, data: { isDefault: true } });
   });
-}
-
-// ---------------------------------------------------------------------------
-// Returns
-// ---------------------------------------------------------------------------
-
-export interface ReturnEligibility {
-  allowed: boolean;
-  reason?: "not_purchased" | "window_closed" | "already_requested";
-  deadline: string | null;
-}
-
-/** Whether an order can have a return requested right now. */
-export async function returnEligibility(userId: string, orderNumber: string, now = new Date()): Promise<ReturnEligibility> {
-  const order = await getPrismaClient().order.findFirst({
-    where: { number: orderNumber, userId },
-    include: { shipments: { orderBy: { createdAt: "desc" }, take: 1 }, returnRequests: { where: { status: { in: ["REQUESTED", "APPROVED", "RECEIVED"] } } } },
-  });
-  if (!order || !(PURCHASED as readonly string[]).includes(order.status)) return { allowed: false, reason: "not_purchased", deadline: null };
-  const deliveredAt = order.shipments[0]?.deliveredAt ?? null;
-  const deadline = deliveredAt ? new Date(deliveredAt.getTime() + RETURN_WINDOW_DAYS * 86_400_000) : null;
-  if (deadline && now > deadline) return { allowed: false, reason: "window_closed", deadline: deadline.toISOString() };
-  if (order.returnRequests.length > 0) return { allowed: false, reason: "already_requested", deadline: deadline?.toISOString() ?? null };
-  return { allowed: true, deadline: deadline?.toISOString() ?? null };
-}
-
-/** Records a return / refund request for items of the customer's own order. */
-export async function requestReturn(userId: string, input: ReturnRequestInput, now = new Date()) {
-  const eligibility = await returnEligibility(userId, input.orderNumber, now);
-  if (!eligibility.allowed) throw new ConflictError(eligibility.reason ?? "not_allowed");
-
-  const order = await getPrismaClient().order.findFirstOrThrow({
-    where: { number: input.orderNumber, userId },
-    include: { items: true, returnRequests: { where: { status: { not: "REJECTED" } }, select: { items: true } } },
-  });
-  const items = new Map(order.items.map((i) => [i.id, i]));
-  // Items already covered by earlier (non-declined) requests can't be returned twice.
-  const alreadyReturned = new Map<string, number>();
-  for (const r of order.returnRequests) {
-    for (const l of r.items as { orderItemId: string; quantity: number }[]) {
-      alreadyReturned.set(l.orderItemId, (alreadyReturned.get(l.orderItemId) ?? 0) + l.quantity);
-    }
-  }
-  const requested = new Map<string, number>();
-  for (const line of input.items) requested.set(line.orderItemId, (requested.get(line.orderItemId) ?? 0) + line.quantity);
-  for (const [orderItemId, quantity] of requested) {
-    const item = items.get(orderItemId);
-    if (!item) throw new ForbiddenError("Item is not part of this order");
-    if (quantity + (alreadyReturned.get(orderItemId) ?? 0) > item.quantity) throw new ValidationError("quantity_too_high");
-  }
-  const refundMnt = input.items.reduce((sum, l) => sum + items.get(l.orderItemId)!.unitPriceMnt * l.quantity, 0);
-  return getPrismaClient().returnRequest.create({
-    data: { orderId: order.id, userId, reason: input.reason, items: input.items, refundMnt },
-  });
-}
-
-export async function listOrderReturns(userId: string, orderNumber: string) {
-  const rows = await getPrismaClient().returnRequest.findMany({
-    where: { userId, order: { number: orderNumber } },
-    orderBy: { createdAt: "desc" },
-  });
-  return rows.map((r) => ({ id: r.id, status: r.status, reason: r.reason, refundMnt: r.refundMnt, createdAt: r.createdAt.toISOString() }));
 }
 
 // ---------------------------------------------------------------------------

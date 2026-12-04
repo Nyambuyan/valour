@@ -7,6 +7,7 @@ vi.mock("@/lib/email/send", () => ({
   sendEmail: async (message: EmailMessage) => {
     outbox.push(message);
   },
+  emailDeliveryAvailable: () => true,
 }));
 
 const { getPrismaClient } = await import("@/db");

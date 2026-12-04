@@ -281,7 +281,7 @@
 
 /* ---------- Footer ---------- */
 .ft { padding: 96px 0 28px; background: var(--bg-surface); }
-.fcols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px; }
+.fcols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; }
 .fcols a, .fcols button, .fcols p { display: block; width: fit-content; margin: 0; font-size: 13px; line-height: 2.1; color: #2e2e2c; text-align: left; }
 .fhead { color: var(--text-muted); margin-bottom: 16px; }
 .flogo { width: 100%; height: auto; margin-top: 96px; }
@@ -698,12 +698,11 @@ select.fin { appearance: none; background: transparent url("data:image/svg+xml,%
 .acc-nav { flex-wrap: wrap; gap: 4px 26px; margin: 28px 0 36px; border-bottom: 1px solid var(--border-hairline); }
 .acc-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 40px; align-items: start; }
 .acc-grid.even { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.acc-orders, .acc-returns, .acc-track { list-style: none; margin: 0; padding: 0; }
+.acc-orders, .acc-track { list-style: none; margin: 0; padding: 0; }
 .acc-orders li { border-top: 1px solid var(--border-hairline); }
 .acc-orders li:last-child { border-bottom: 1px solid var(--border-hairline); }
 .acc-orders a { display: flex; align-items: center; gap: 18px; padding: 16px 0; transition: opacity .4s; }
 .acc-orders a:hover { opacity: .7; }
-.acc-returns li { display: flex; align-items: center; gap: 14px; padding: 10px 0; border-top: 1px solid var(--border-hairline); font-size: 14px; }
 .acc-addresses { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
 .acc-address { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 .acc-address.on { box-shadow: inset 0 0 0 1px var(--text-primary); }
@@ -787,3 +786,16 @@ select.fin { appearance: none; background: transparent url("data:image/svg+xml,%
 .pw-eye:hover, .pw-eye[aria-pressed="true"] { color: var(--text-primary); }
 .pw-eye:focus-visible { outline: 1.5px solid var(--text-primary); outline-offset: -4px; border-radius: 8px; }
 .code-input { font: 500 28px/1 var(--font-mono, monospace); letter-spacing: .4em; text-align: center; }
+
+/* ===== (05) Shipping & FAQ ===== */
+.faq-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 40px; align-items: start; }
+.faq .accs { border-top-color: var(--text-primary); }
+.faq-q { height: auto; min-height: 64px; padding: 18px 0; gap: 24px; text-align: left; font-size: 16px; line-height: 1.4; }
+.faq-q svg { flex: none; }
+.faq-a { padding: 0 40px 22px 0; }
+.faq-a p { padding: 0; font-size: 14.5px; }
+.faq-a p + p { margin-top: 6px; }
+@media (max-width: 900px) {
+  .faq-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .faq-q { font-size: 15px; }
+}

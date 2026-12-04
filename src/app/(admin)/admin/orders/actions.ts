@@ -4,7 +4,6 @@ import { updateTag } from "next/cache";
 import type { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import {
-  balancePaymentSchema,
   cancelOrderSchema,
   orderNoteSchema,
   orderNumberSchema,
@@ -15,7 +14,6 @@ import {
   cancelOrder,
   markDelivered,
   markShipped,
-  recordBalancePayment,
   startPreparing,
   updateTracking,
 } from "@/services/admin-order.service";
@@ -64,10 +62,6 @@ export async function updateTrackingAction(number: string, raw: unknown) {
 
 export async function markDeliveredAction(number: string) {
   return run(number, (n) => markDelivered(n));
-}
-
-export async function recordBalanceAction(number: string, raw: unknown) {
-  return run(number, (n) => recordBalancePayment(n, parse(balancePaymentSchema, raw).provider));
 }
 
 export async function cancelOrderAction(number: string, raw: unknown) {

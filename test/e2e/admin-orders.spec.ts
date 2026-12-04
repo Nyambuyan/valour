@@ -58,7 +58,7 @@ test("an admin ships an order and the customer sees the tracking", async ({ brow
 
   await page.getByRole("button", { name: "Mark shipped…" }).click();
   await page.getByLabel("Courier (optional)").fill("UB Cab");
-  await page.getByLabel("Tracking number (optional)").fill("UBC-55501");
+  await page.getByLabel("Tracking or car number (optional)").fill("UBC-55501");
   await page.getByRole("button", { name: "Confirm shipped" }).click();
   await expect(page.locator(".vtoast")).toContainText("customer has been emailed");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Shipped");

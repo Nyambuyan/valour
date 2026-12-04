@@ -45,7 +45,6 @@ export interface OrderView {
   shippingMnt: number;
   totalMnt: number;
   vatMnt: number;
-  balanceDueMnt: number;
   couponCode: string | null;
   payment: {
     id: string;

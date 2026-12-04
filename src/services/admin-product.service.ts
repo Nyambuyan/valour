@@ -155,7 +155,6 @@ export async function getAdminProductInput(id: string): Promise<AdminProductInpu
     compareAtPriceMnt: p.compareAtPriceMnt,
     status: p.status,
     availability: p.availability,
-    preorderDepositPct: p.preorderDepositPct,
     gender: p.gender,
     isNew: p.isNew,
     isFeatured: p.isFeatured,
@@ -213,7 +212,8 @@ export async function saveAdminProduct(
         compareAtPriceMnt: input.compareAtPriceMnt,
         status: input.status,
         availability: input.availability,
-        preorderDepositPct: input.availability === "PRE_ORDER" ? input.preorderDepositPct : null,
+        // Deposits are gone (orders are paid in full); keep the old column empty.
+        preorderDepositPct: null,
         gender: input.gender,
         isNew: input.isNew,
         isFeatured: input.isFeatured,

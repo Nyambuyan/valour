@@ -1,5 +1,5 @@
 import "server-only";
-import type { OrderStatus, PaymentProvider, Prisma } from "@prisma/client";
+import type { OrderStatus, Prisma } from "@prisma/client";
 import { getPrismaClient, runInTransaction } from "@/db";
 import { sendEmail } from "@/lib/email/send";
 import { orderCancelledEmail, orderShippedEmail } from "@/lib/email/order-templates";
@@ -10,8 +10,7 @@ import { ConflictError, NotFoundError } from "./base.service";
 import { cancelUnpaidOrder, orderTrackingUrl } from "./order.service";
 
 /**
- * Admin order handling: find orders, move them through fulfilment, take the
- * pre-order balance, cancel. Every change checks the order's current status
+ * Admin order handling: find orders, move them through fulfilment, cancel. Every change checks the order's current status
  * inside a transaction, so two admins (or an admin and the payment callback)
  * can't apply conflicting changes.
  *
@@ -76,7 +75,6 @@ export async function listAdminOrders(opts: { q: string; filter: AdminOrderFilte
       status: o.status,
       deliveryMethod: o.deliveryMethod,
       totalMnt: o.totalMnt,
-      balanceDueMnt: o.balanceDueMnt,
       pieces: o.items.reduce((n, i) => n + i.quantity, 0),
     })),
   };
@@ -93,7 +91,6 @@ export async function getAdminOrder(number: string) {
       items: { include: { variant: { select: { sku: true, stock: true, product: { select: { id: true } } } } } },
       payments: { orderBy: { createdAt: "asc" } },
       shipments: { orderBy: { createdAt: "desc" } },
-      returnRequests: { orderBy: { createdAt: "desc" } },
       inventoryLogs: { orderBy: { createdAt: "asc" }, include: { actor: { select: { email: true } } } },
       user: { select: { id: true, name: true, email: true, createdAt: true, _count: { select: { orders: true } } } },
     },
@@ -104,7 +101,7 @@ export async function getAdminOrder(number: string) {
 export type AdminOrder = NonNullable<Awaited<ReturnType<typeof getAdminOrder>>>;
 
 /** What the admin can do next with an order in its current state. */
-export function allowedActions(order: Pick<AdminOrder, "status" | "deliveryMethod" | "balanceDueMnt">) {
+export function allowedActions(order: Pick<AdminOrder, "status" | "deliveryMethod">) {
   const pickup = order.deliveryMethod === "STORE_PICKUP";
   const open = TO_SHIP.includes(order.status);
   return {
@@ -113,7 +110,6 @@ export function allowedActions(order: Pick<AdminOrder, "status" | "deliveryMetho
     collect: open && pickup,
     deliver: order.status === "SHIPPED",
     editTracking: order.status === "SHIPPED",
-    recordBalance: open && order.balanceDueMnt > 0,
     cancel: order.status === "PENDING_PAYMENT" || open,
   };
 }
@@ -142,12 +138,11 @@ export async function startPreparing(number: string) {
   });
 }
 
-/** Hands the order to a courier. The pre-order balance must be paid first. */
+/** Hands the order to a courier (or puts it on a bus/car for the countryside). */
 export async function markShipped(number: string, input: { carrier: string; trackingNumber: string }, now = new Date()) {
   const order = await runInTransaction(async (tx) => {
     const order = await lockOrder(tx, number);
     assertAllowed(allowedActions(order).ship);
-    assertAllowed(order.balanceDueMnt === 0, "balance_due");
     await tx.shipment.create({
       data: {
         orderId: order.id,
@@ -181,7 +176,6 @@ export async function markDelivered(number: string, now = new Date()) {
     const actions = allowedActions(order);
     assertAllowed(actions.deliver || actions.collect);
     if (actions.collect) {
-      assertAllowed(order.balanceDueMnt === 0, "balance_due");
       await tx.shipment.create({ data: { orderId: order.id, status: "DELIVERED", shippedAt: now, deliveredAt: now } });
     } else {
       const shipment = order.shipments[0];
@@ -189,18 +183,6 @@ export async function markDelivered(number: string, now = new Date()) {
       else await tx.shipment.create({ data: { orderId: order.id, status: "DELIVERED", shippedAt: now, deliveredAt: now } });
     }
     await tx.order.update({ where: { id: order.id }, data: { status: "DELIVERED" } });
-  });
-}
-
-/** Records the remaining pre-order balance as paid (taken in store, by QPay, or by transfer). */
-export async function recordBalancePayment(number: string, provider: PaymentProvider, now = new Date()) {
-  await runInTransaction(async (tx) => {
-    const order = await lockOrder(tx, number);
-    assertAllowed(allowedActions(order).recordBalance);
-    await tx.payment.create({
-      data: { orderId: order.id, provider, status: "PAID", amountMnt: order.balanceDueMnt, paidAt: now, rawPayload: { recordedByAdmin: true } },
-    });
-    await tx.order.update({ where: { id: order.id }, data: { balanceDueMnt: 0 } });
   });
 }
 
@@ -251,7 +233,6 @@ export async function cancelOrder(number: string, reason: string, actorId: strin
       data: {
         status: "CANCELLED",
         cancelledAt: now,
-        balanceDueMnt: 0,
         notes: [order.notes, `[${stamp}] Cancelled: ${reason}${refundMnt ? ` — refund ${refundMnt}₮ to return via QPay` : ""}`].filter(Boolean).join("\n"),
       },
     });

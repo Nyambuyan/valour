@@ -68,7 +68,6 @@ function emptyProduct(): AdminProductInput {
     compareAtPriceMnt: null,
     status: "DRAFT",
     availability: "READY_STOCK",
-    preorderDepositPct: null,
     gender: "UNISEX",
     isNew: true,
     isFeatured: false,
@@ -610,18 +609,6 @@ export function ProductEditor({ initial, options }: { initial: AdminProductInput
                   <option value="PRE_ORDER">Pre-order</option>
                 </select>
               </Field>
-              {p.availability === "PRE_ORDER" ? (
-                <Field label="Deposit (%)" error={err("preorderDepositPct")}>
-                  <input
-                    className="adm-input"
-                    type="number"
-                    min={0}
-                    max={100}
-                    value={p.preorderDepositPct ?? ""}
-                    onChange={(e) => set("preorderDepositPct", e.target.value ? Math.min(100, Math.max(0, Math.trunc(Number(e.target.value)))) : null)}
-                  />
-                </Field>
-              ) : null}
             </div>
           </section>
 

@@ -3,13 +3,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { OrderTracking } from "@/components/account/OrderTracking";
-import { ReturnPanel } from "@/components/account/ReturnPanel";
 import { ClearCartOnPaid } from "@/components/checkout/ClearCartOnPaid";
 import { CHECKOUT_COPY, DELIVERY_OPTIONS } from "@/config";
 import { getRequestLocale } from "@/config/locale.server";
 import { getServerSession } from "@/lib/auth";
 import { formatMnt } from "@/lib/utils";
-import { listOrderReturns, returnEligibility } from "@/services/account.service";
 import { getOrderForViewer } from "@/services/order.service";
 
 export const metadata: Metadata = { title: "Order", robots: { index: false } };
@@ -20,12 +18,6 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/or
   const token = typeof sp.t === "string" ? sp.t : null;
   const order = await getOrderForViewer(number, { token, userId: session?.user.id, isAdmin: session?.user.role === "ADMIN" });
   if (!order) notFound();
-
-  // Returns are for the signed-in owner only, never for tracking-link viewers.
-  const returns =
-    order.isOwner && session && order.status !== "PENDING_PAYMENT"
-      ? await Promise.all([returnEligibility(session.user.id, order.number), listOrderReturns(session.user.id, order.number)])
-      : null;
 
   const t = (x: { mn: string; en: string }) => x[locale];
   const paid = order.status !== "PENDING_PAYMENT" && order.status !== "CANCELLED";
@@ -95,14 +87,6 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/or
             )}
           </div>
           {order.status !== "PENDING_PAYMENT" ? <OrderTracking order={order} locale={locale} /> : null}
-          {returns ? (
-            <ReturnPanel
-              orderNumber={order.number}
-              items={order.items.map((i) => ({ id: i.id, name: i.name, size: i.size, quantity: i.quantity, unitPriceMnt: i.unitPriceMnt }))}
-              eligibility={returns[0]}
-              requests={returns[1]}
-            />
-          ) : null}
         </div>
         <aside className="co-side">
           <div className="co-card">
@@ -151,12 +135,6 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/or
                 <dt className="mono muted">{t(CHECKOUT_COPY.vatIncluded)}</dt>
                 <dd className="mono muted">{formatMnt(order.vatMnt)}</dd>
               </div>
-              {order.balanceDueMnt ? (
-                <div>
-                  <dt className="mono muted">{t(CHECKOUT_COPY.balanceLater)}</dt>
-                  <dd className="mono muted">{formatMnt(order.balanceDueMnt)}</dd>
-                </div>
-              ) : null}
             </dl>
           </div>
         </aside>

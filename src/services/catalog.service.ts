@@ -383,7 +383,6 @@ export async function getProductDetail(slug: string): Promise<ProductDetail | nu
 
   return {
     product: toStorefrontProduct(row),
-    preorderDepositPct: row.preorderDepositPct,
     specs: parseSpecs(row.specs).map((s) => ({
       label: { mn: s.labelMn, en: s.labelEn },
       value: { mn: s.valueMn, en: s.valueEn },

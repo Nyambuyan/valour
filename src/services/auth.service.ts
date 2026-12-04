@@ -4,7 +4,7 @@ import { clientEnv } from "@/config";
 import { getPrismaClient, runInTransaction } from "@/db";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import { PASSWORD_RESET_TTL_MS, generateToken, hashToken } from "@/lib/auth/tokens";
-import { sendEmail } from "@/lib/email/send";
+import { emailDeliveryAvailable, sendEmail } from "@/lib/email/send";
 import {
   passwordChangedEmail,
   passwordResetEmail,
@@ -65,8 +65,10 @@ export async function registerUser(input: RegisterInput, locale: Locale): Promis
   });
 
   // An email problem must not fail signup: the customer can ask for a new code
-  // on the code screen.
-  await sendVerificationCode(user.id).catch((error) => console.error("[auth] verification code email failed", error));
+  // on the code screen. Without email delivery there's no code step at all.
+  if (emailDeliveryAvailable()) {
+    await sendVerificationCode(user.id).catch((error) => console.error("[auth] verification code email failed", error));
+  }
 
   return { id: user.id, email: user.email, name: user.name };
 }

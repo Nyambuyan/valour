@@ -22,14 +22,6 @@ export const savedAddressSchema = addressSchema.extend({
   isDefault: z.boolean().default(false),
 });
 
-export const returnRequestSchema = z.object({
-  orderNumber: z.string().regex(/^VLR-[0-9]{6}-[A-Z0-9]{4}$/),
-  items: z
-    .array(z.object({ orderItemId: z.cuid(), quantity: z.number().int().min(1).max(99) }))
-    .min(1, "select_items"),
-  reason: z.string().trim().min(10, "reason_too_short").max(1000, "too_long"),
-});
-
 export const reviewSchema = z.object({
   productId: z.cuid(),
   rating: z.number().int().min(1, "rating_required").max(5),
@@ -39,5 +31,4 @@ export const reviewSchema = z.object({
 
 export type ProfileInput = z.infer<typeof profileSchema>;
 export type SavedAddressInput = z.infer<typeof savedAddressSchema>;
-export type ReturnRequestInput = z.infer<typeof returnRequestSchema>;
 export type ReviewInput = z.infer<typeof reviewSchema>;

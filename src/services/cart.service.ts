@@ -36,7 +36,7 @@ export async function priceCart(
         where: { id: { in: lines.map((l) => l.variantId) } },
         include: {
           color: { include: { images: { orderBy: { sortOrder: "asc" }, take: 1 } } },
-          product: { select: { id: true, slug: true, styleCode: true, nameEn: true, nameMn: true, priceMnt: true, status: true, availability: true, preorderDepositPct: true } },
+          product: { select: { id: true, slug: true, styleCode: true, nameEn: true, nameMn: true, priceMnt: true, status: true, availability: true } },
         },
       })
     : [];
@@ -68,7 +68,6 @@ export async function priceCart(
       lineTotalMnt: unitPriceMnt * quantity,
       status: quantity === 0 ? "unavailable" : quantity < line.quantity ? "reduced" : "ok",
       isPreorder: v.product.availability === "PRE_ORDER",
-      depositPct: v.product.availability === "PRE_ORDER" ? v.product.preorderDepositPct : null,
     });
   }
 

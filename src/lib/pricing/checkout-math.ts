@@ -31,29 +31,21 @@ export function includedVat(amountMnt: number): number {
 
 export interface TotalsLine {
   lineTotalMnt: number;
-  isPreorder: boolean;
-  /** Deposit percentage for pre-order lines (null = pay in full). */
-  depositPct: number | null;
 }
 
 export interface OrderTotals {
   subtotalMnt: number;
   discountMnt: number;
   shippingMnt: number;
-  /** Subtotal − discount + shipping (VAT-inclusive). */
+  /** Subtotal − discount + shipping (VAT-inclusive). Paid in full at checkout. */
   totalMnt: number;
   /** VAT included in the total. */
   vatMnt: number;
-  /** Pre-order balance collected before dispatch. */
-  balanceDueMnt: number;
-  /** What the customer pays now. */
-  dueNowMnt: number;
 }
 
 /**
- * Order totals for checkout. Pre-order lines charge only their deposit now
- * (rounded up); the rest becomes the balance. The discount and delivery are
- * paid now, so the amount due never goes below zero.
+ * Order totals for checkout. Every order — pre-orders included — is paid in
+ * full: an order is only confirmed once 100% has been paid.
  */
 export function orderTotals(input: {
   lines: readonly TotalsLine[];
@@ -64,21 +56,5 @@ export function orderTotals(input: {
   const discountMnt = Math.min(Math.max(0, input.discountMnt), subtotalMnt);
   const shippingMnt = deliveryFee(input.method, subtotalMnt - discountMnt);
   const totalMnt = subtotalMnt - discountMnt + shippingMnt;
-
-  const balanceDueMnt = input.lines.reduce((sum, l) => {
-    if (!l.isPreorder || l.depositPct === null || l.depositPct >= 100) return sum;
-    const deposit = Math.ceil((l.lineTotalMnt * Math.max(0, l.depositPct)) / 100);
-    return sum + (l.lineTotalMnt - deposit);
-  }, 0);
-  const cappedBalance = Math.min(balanceDueMnt, totalMnt);
-
-  return {
-    subtotalMnt,
-    discountMnt,
-    shippingMnt,
-    totalMnt,
-    vatMnt: includedVat(totalMnt),
-    balanceDueMnt: cappedBalance,
-    dueNowMnt: totalMnt - cappedBalance,
-  };
+  return { subtotalMnt, discountMnt, shippingMnt, totalMnt, vatMnt: includedVat(totalMnt) };
 }

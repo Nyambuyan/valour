@@ -15,7 +15,7 @@ const { checkoutSchema } = await import("@/schemas/checkout.schema");
 const prisma = getPrismaClient();
 type Variant = { id: string; productId: string; stock: number };
 let hoodie: Variant; // 169,000₮ ready stock
-let puffer: Variant; // 459,000₮ pre-order, 30% deposit
+let puffer: Variant; // 459,000₮ pre-order
 const originalStock = new Map<string, number>();
 
 async function pick(slug: string): Promise<Variant> {
@@ -107,16 +107,16 @@ describe("placeOrder", () => {
     expect((await orderByNumber(placed.orderNumber)).shippingMnt).toBe(6000);
   });
 
-  it("only charges the deposit for pre-order pieces", async () => {
+  it("charges pre-order pieces in full", async () => {
     const placed = await orders.placeOrder(
       checkout({ lines: [{ productId: puffer.productId, variantId: puffer.id, quantity: 1 }] }),
       null,
     );
     const o = await orderByNumber(placed.orderNumber);
-    // 459,000 total; 30% deposit = 137,700 now, 321,300 later.
+    // 459,000 with free UB delivery — the whole amount is paid now.
     expect(o.totalMnt).toBe(459000);
-    expect(o.balanceDueMnt).toBe(321300);
-    expect(o.payments[0].amountMnt).toBe(137700);
+    expect(o.balanceDueMnt).toBe(0);
+    expect(o.payments[0].amountMnt).toBe(459000);
     expect(o.items[0].isPreorder).toBe(true);
   });
 

@@ -27,7 +27,13 @@ export const STORE_NAVIGATION_ITEMS: readonly StoreNavigationItem[] = [
   },
 ] as const;
 
-/** Public social profiles. Replace with the store's real handles before launch. */
+/**
+ * The store's contact links, shown in the footer's Contact column.
+ * TODO(owner): replace the placeholders with the real Facebook page and
+ * Instagram account, and fill in the contact email (it stays hidden while empty).
+ */
 export const STORE_SOCIAL = {
+  facebook: "https://www.facebook.com/",
   instagram: "https://www.instagram.com/",
+  email: "",
 } as const;

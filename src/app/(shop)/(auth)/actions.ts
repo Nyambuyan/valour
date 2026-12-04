@@ -4,7 +4,7 @@ import { AuthError, CredentialsSignin } from "next-auth";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { getRequestLocale } from "@/config/locale.server";
-import { getPendingVerification, getServerSession, signIn, signOut } from "@/lib/auth";
+import { emailCodeRequired, getPendingVerification, getServerSession, signIn, signOut } from "@/lib/auth";
 import { getPrismaClient } from "@/db";
 import { RATE_LIMITS, checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import {
@@ -77,7 +77,7 @@ export async function loginAction(_prev: AuthFormState, form: FormData): Promise
   // (with a fresh code if the last one is more than a minute old).
   const callbackUrl = safeRedirect(form.get("callbackUrl"));
   const user = await getPrismaClient().user.findUnique({ where: { email: parsed.data.email }, select: { id: true, emailVerified: true } });
-  if (user && !user.emailVerified) {
+  if (user && !user.emailVerified && emailCodeRequired()) {
     await sendVerificationCode(user.id).catch((error) => console.error("[auth] verification code email failed", error));
     redirect(`/verify-email?callbackUrl=${encodeURIComponent(callbackUrl)}`);
   }
@@ -112,7 +112,7 @@ export async function registerAction(_prev: AuthFormState, form: FormData): Prom
 
   // Signed in, but the account only opens once the emailed code is entered.
   await signIn("credentials", { email: parsed.data.email, password: parsed.data.password, redirect: false });
-  redirect("/verify-email");
+  redirect(emailCodeRequired() ? "/verify-email" : "/account?welcome=new");
 }
 
 /**

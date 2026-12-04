@@ -85,7 +85,7 @@ test("update profile; a wrong current password is refused", async ({ page }) => 
   await expect(page).toHaveURL(/\/account\/profile$/);
 });
 
-test("track a paid order, request a return and review the piece", async ({ page }) => {
+test("track a paid order and review the piece", async ({ page }) => {
   const email = await register(page);
   await page.goto("/products/ribbed-beanie");
   await page.getByRole("group", { name: "Size" }).getByRole("button", { name: "One size", exact: true }).click();
@@ -109,15 +109,8 @@ test("track a paid order, request a return and review the piece", async ({ page 
   await expect(track.locator("li.on")).toHaveCount(2); // placed + paid
   await expect(track.locator("li").nth(4)).not.toHaveClass(/on/);
 
-  // Return request
-  await page.getByRole("button", { name: "Request return" }).click();
-  await expect(page.getByText("Select at least one item")).toBeVisible();
-  await page.getByLabel(/Qty — Ribbed Beanie/).selectOption("1");
-  await page.getByLabel("Reason (size, fit, fault…)").fill("Wrong colour for my coat.");
-  await page.getByRole("button", { name: "Request return" }).click();
-  await expect(page.locator(".vtoast")).toContainText("Request sent");
-  await expect(page.locator(".acc-returns li").first()).toContainText("Requested");
-  await expect(page.getByText("You already have an open request for this order.")).toBeVisible();
+  // All sales are final: no return option anywhere on the order page.
+  await expect(page.getByRole("button", { name: /return/i })).toHaveCount(0);
 
   // Review from the account
   await page.goto("/account");

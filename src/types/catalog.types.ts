@@ -144,7 +144,6 @@ export interface ProductReview {
 
 export interface ProductDetail {
   product: StorefrontProduct;
-  preorderDepositPct: number | null;
   specs: { label: LocalizedText; value: LocalizedText }[];
   reviews: ProductReview[];
   related: StorefrontProduct[];
