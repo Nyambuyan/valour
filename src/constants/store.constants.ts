@@ -28,12 +28,12 @@ export const STORE_NAVIGATION_ITEMS: readonly StoreNavigationItem[] = [
 ] as const;
 
 /**
- * The store's contact links, shown in the footer's Contact column.
- * TODO(owner): replace the placeholders with the real Facebook page and
- * Instagram account, and fill in the contact email (it stays hidden while empty).
+ * The store's contact links, shown in the footer's Contact column (and the
+ * menu's Instagram link). A link stays hidden while it's empty.
+ * TODO(owner): add the Facebook page and contact email when they exist.
  */
-export const STORE_SOCIAL = {
-  facebook: "https://www.facebook.com/",
-  instagram: "https://www.instagram.com/",
+export const STORE_SOCIAL: { facebook: string; instagram: string; email: string } = {
+  facebook: "",
+  instagram: "https://www.instagram.com/valour.mn/",
   email: "",
-} as const;
+};

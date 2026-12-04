@@ -8,10 +8,11 @@ const ITEMS = [
   { href: "/admin", label: "Dashboard", exact: true },
   { href: "/admin/orders", label: "Orders" },
   { href: "/admin/products", label: "Products" },
+  { href: "/admin/reviews", label: "Reviews" },
 ] as const;
 
 /** Sections arriving with later build steps; shown so the roadmap is visible. */
-const UPCOMING = ["Reviews", "Customers"];
+const UPCOMING = ["Customers"];
 
 export function AdminNav() {
   const pathname = usePathname();
