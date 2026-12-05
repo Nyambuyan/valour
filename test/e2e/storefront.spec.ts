@@ -136,3 +136,15 @@ test("security headers are sent and the public health check reveals no setup det
   const health = await (await request.get("/api/health")).json();
   expect(Object.keys(health.data).sort()).toEqual(["status", "timestamp"]);
 });
+
+test("robots.txt and sitemap.xml point Google at the shop, not private pages", async ({ request }) => {
+  const robots = await (await request.get("/robots.txt")).text();
+  expect(robots).toContain("Disallow: /admin");
+  expect(robots).toContain("Disallow: /checkout");
+  expect(robots).toMatch(/Sitemap: https?:\/\/[^\s]+\/sitemap\.xml/);
+
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  expect(sitemap).toContain("/products/alpine-shell-jacket</loc>");
+  expect(sitemap).toContain("/products?style=old-money</loc>");
+  expect(sitemap).not.toContain("/admin");
+});
