@@ -35,7 +35,7 @@ export async function priceCartAction(input: CartContents): Promise<PriceCartRes
   const parsed = cartSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "invalid" };
 
-  if (parsed.data.couponCode && !checkRateLimit(`coupon:${await getClientIp()}`, COUPON_RULE).ok) {
+  if (parsed.data.couponCode && !(await checkRateLimit(`coupon:${await getClientIp()}`, COUPON_RULE)).ok) {
     return { ok: false, error: "rate_limited" };
   }
   const session = await getServerSession();

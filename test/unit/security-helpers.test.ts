@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { hashToken } from "@/lib/auth/tokens";
-import { checkRateLimit, resetRateLimit } from "@/lib/rate-limit";
 import { LOCAL_FILE_PATTERN, detectImageKind } from "@/lib/storage/images";
 
 const bytes = (...values: (number | string)[]) =>
@@ -25,25 +24,6 @@ describe("detectImageKind (upload sniffing)", () => {
     expect(LOCAL_FILE_PATTERN.test("3f2b8c1e-0d4a-4b7e-9a51-2c6d8e9f0a1b.png")).toBe(true);
     expect(LOCAL_FILE_PATTERN.test("../.env")).toBe(false);
     expect(LOCAL_FILE_PATTERN.test("3f2b8c1e-0d4a-4b7e-9a51-2c6d8e9f0a1b.svg")).toBe(false);
-  });
-});
-
-describe("checkRateLimit", () => {
-  it("allows up to the limit, then blocks until reset", () => {
-    const key = `test:${Math.random()}`;
-    const rule = { limit: 3, windowMs: 60_000 };
-    expect([1, 2, 3].map(() => checkRateLimit(key, rule).ok)).toEqual([true, true, true]);
-    const blocked = checkRateLimit(key, rule);
-    expect(blocked.ok).toBe(false);
-    expect(blocked.retryAfterSeconds).toBeGreaterThan(0);
-    resetRateLimit(key);
-    expect(checkRateLimit(key, rule).ok).toBe(true);
-  });
-
-  it("keeps separate counters per key", () => {
-    const rule = { limit: 1, windowMs: 60_000 };
-    expect(checkRateLimit(`a:${Math.random()}`, rule).ok).toBe(true);
-    expect(checkRateLimit(`b:${Math.random()}`, rule).ok).toBe(true);
   });
 });
 

@@ -122,3 +122,17 @@ test("pre-order pieces say they arrive in 7–10 days and are paid in full", asy
   await expect(page.getByText("Pre-order — arrives in 7–10 days. Your order is confirmed once it's paid in full.")).toBeVisible();
   await expect(page.getByText(/deposit/i)).toHaveCount(0);
 });
+
+test("security headers are sent and the public health check reveals no setup details", async ({ request }) => {
+  const res = await request.get("/");
+  const h = res.headers();
+  expect(h["strict-transport-security"]).toContain("max-age=63072000");
+  expect(h["content-security-policy"]).toContain("frame-ancestors 'none'");
+  expect(h["x-frame-options"]).toBe("DENY");
+  expect(h["x-content-type-options"]).toBe("nosniff");
+  expect(h["permissions-policy"]).toContain("camera=()");
+  expect(h["x-powered-by"]).toBeUndefined();
+
+  const health = await (await request.get("/api/health")).json();
+  expect(Object.keys(health.data).sort()).toEqual(["status", "timestamp"]);
+});
