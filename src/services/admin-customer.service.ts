@@ -103,7 +103,6 @@ export async function getCustomer(id: string) {
     email: user.email,
     phone: user.phone,
     role: user.role,
-    locale: user.locale,
     isBlocked: user.isBlocked,
     emailVerified: user.emailVerified,
     createdAt: user.createdAt,

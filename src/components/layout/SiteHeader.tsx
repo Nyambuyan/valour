@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AUTH_COPY, HEADER_COPY, SEARCH_COPY, WISHLIST_COPY } from "@/config";
-import { LocaleSwitcher } from "@/components/shared";
 import { useMounted } from "@/hooks";
 import { cn } from "@/lib/utils";
 import { useCartStore, useUiStore } from "@/stores";
@@ -13,7 +12,7 @@ import { useStoreActions } from "@/components/storefront/useStoreActions";
 import { useWishlist } from "@/components/storefront/WishlistProvider";
 
 /**
- * Sticky header: burger · centred logo · search, language, account, wishlist + bag. Turns frosted after 24px
+ * Sticky header: burger · centred logo · search, account, wishlist + bag. Turns frosted after 24px
  * of scroll and slides away while scrolling down (back on scroll up), per the design.
  */
 export function SiteHeader() {
@@ -89,7 +88,6 @@ export function SiteHeader() {
               <path d="M11.4 11.4L15.5 15.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
             </svg>
           </button>
-          <LocaleSwitcher className="hide-m" label={t(HEADER_COPY.language)} />
           <Link className="cap lnk hide-m" href={viewer ? "/account" : "/login"}>
             {t(viewer ? AUTH_COPY.account : AUTH_COPY.signIn)}
           </Link>

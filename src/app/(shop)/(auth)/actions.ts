@@ -148,7 +148,7 @@ export async function forgotPasswordAction(_prev: AuthFormState, form: FormData)
   }
 
   try {
-    await requestPasswordReset(parsed.data.email, await getRequestLocale());
+    await requestPasswordReset(parsed.data.email);
   } catch (error) {
     console.error("[auth] password reset request failed", error);
   }

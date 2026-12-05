@@ -1,6 +1,7 @@
 import "server-only";
 import { randomInt, timingSafeEqual } from "node:crypto";
 import { clientEnv } from "@/config";
+import { EMAIL_LOCALE } from "@/constants";
 import { getPrismaClient, runInTransaction } from "@/db";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import { PASSWORD_RESET_TTL_MS, generateToken, hashToken } from "@/lib/auth/tokens";
@@ -16,7 +17,6 @@ import type { Locale } from "@/types";
 import { ConflictError, ValidationError } from "./base.service";
 
 const toDbLocale = (locale: Locale): "MN" | "EN" => (locale === "en" ? "EN" : "MN");
-const fromDbLocale = (locale: "MN" | "EN"): Locale => (locale === "EN" ? "en" : "mn");
 
 function absoluteUrl(path: string): string {
   return new URL(path, clientEnv.NEXT_PUBLIC_APP_URL).toString();
@@ -93,7 +93,7 @@ export async function sendVerificationCode(userId: string, now = new Date()): Pr
   const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
   const data = { codeHash: codeHash(user.id, code), expiresAt: new Date(now.getTime() + VERIFICATION_CODE_TTL_MS), attempts: 0, sentAt: now };
   await prisma.emailVerificationCode.upsert({ where: { userId: user.id }, create: { userId: user.id, ...data }, update: data });
-  await sendEmail(verificationCodeEmail(user.email, code, fromDbLocale(user.locale)));
+  await sendEmail(verificationCodeEmail(user.email, code, EMAIL_LOCALE));
   return "sent";
 }
 
@@ -129,7 +129,7 @@ export async function verifyEmailCode(userId: string, code: string, now = new Da
 
   if (result === "verified") {
     const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
-    await sendEmail(welcomeEmail(user.email, user.name, fromDbLocale(user.locale))).catch((error) =>
+    await sendEmail(welcomeEmail(user.email, user.name, EMAIL_LOCALE)).catch((error) =>
       console.error("[auth] welcome email failed", error),
     );
   }
@@ -140,7 +140,7 @@ export async function verifyEmailCode(userId: string, code: string, now = new Da
  * Emails a 1-hour reset link if the account exists. Always resolves the same
  * way so the form cannot be used to discover registered emails.
  */
-export async function requestPasswordReset(email: string, fallbackLocale: Locale): Promise<void> {
+export async function requestPasswordReset(email: string): Promise<void> {
   const prisma = getPrismaClient();
   const user = await prisma.user.findUnique({ where: { email } });
   if (!user || user.isBlocked) return;
@@ -158,8 +158,7 @@ export async function requestPasswordReset(email: string, fallbackLocale: Locale
     });
   });
 
-  const locale = user.locale ? fromDbLocale(user.locale) : fallbackLocale;
-  await sendEmail(passwordResetEmail(user.email, absoluteUrl(`/reset-password?token=${token}`), locale));
+  await sendEmail(passwordResetEmail(user.email, absoluteUrl(`/reset-password?token=${token}`), EMAIL_LOCALE));
 }
 
 /** Returns true when a reset link is still usable (for rendering the form). */
@@ -201,7 +200,7 @@ export async function resetPassword(input: ResetPasswordInput): Promise<void> {
     });
   });
 
-  await sendEmail(passwordChangedEmail(record.user.email, fromDbLocale(record.user.locale))).catch((error) =>
+  await sendEmail(passwordChangedEmail(record.user.email, EMAIL_LOCALE)).catch((error) =>
     console.error("[auth] password-changed email failed", error),
   );
 }

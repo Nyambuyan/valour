@@ -1,15 +1,12 @@
 "use client";
 
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
-import { DEFAULT_LOCALE, LOCALE_COOKIE_NAME } from "@/constants";
-import type { DepartmentKey, Locale, WardrobeSlug } from "@/types";
+import type { DepartmentKey, WardrobeSlug } from "@/types";
 
 export type WardrobeFilter = WardrobeSlug | "all";
 export type DepartmentFilter = DepartmentKey | "all";
 
 interface UiState {
-  locale: Locale;
   isMenuOpen: boolean;
   isCartOpen: boolean;
   isSearchOpen: boolean;
@@ -19,7 +16,6 @@ interface UiState {
   /** Bumped on every filter change to replay the grid's entrance animation. */
   filterTick: number;
 
-  setLocale: (locale: Locale) => void;
   toggleMenu: () => void;
   setMenuOpen: (open: boolean) => void;
   setCartOpen: (open: boolean) => void;
@@ -31,10 +27,7 @@ interface UiState {
   }) => void;
 }
 
-export const useUiStore = create<UiState>()(
-  persist(
-    (set) => ({
-      locale: DEFAULT_LOCALE,
+export const useUiStore = create<UiState>()((set) => ({
       isMenuOpen: false,
       isCartOpen: false,
       isSearchOpen: false,
@@ -42,12 +35,6 @@ export const useUiStore = create<UiState>()(
       departmentFilter: "all",
       filterTick: 0,
 
-      setLocale: (locale) => {
-        if (typeof document !== "undefined") {
-          document.cookie = `${LOCALE_COOKIE_NAME}=${locale}; path=/; max-age=31536000; SameSite=Lax`;
-        }
-        set({ locale });
-      },
       // Only one overlay is open at a time, as in the design.
       toggleMenu: () =>
         set((s) => ({ isMenuOpen: !s.isMenuOpen, isCartOpen: false, isSearchOpen: false })),
@@ -71,10 +58,4 @@ export const useUiStore = create<UiState>()(
             filterTick: s.filterTick + 1,
           };
         }),
-    }),
-    {
-      name: "valour-ui-preferences",
-      partialize: (state) => ({ locale: state.locale }),
-    },
-  ),
-);
+}));

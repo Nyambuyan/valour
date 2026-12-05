@@ -14,7 +14,7 @@ export const ANNOUNCEMENTS: readonly LocalizedText[] = [
   t("Next drop 12.12 — 20:00 UB", "Дараагийн drop 12.12 — 20:00 УБ"),
   t("Pay with QPay & SocialPay", "QPay болон SocialPay-ээр төлөөрэй"),
   t("Ready stock & pre-order", "Бэлэн бараа ба урьдчилсан захиалга"),
-  t("Бэлэн зарагдаж байна", "Бэлэн зарагдаж байна"),
+  t("In stock now", "Бэлэн зарагдаж байна"),
 ];
 
 export const HEADER_COPY = {
@@ -22,7 +22,6 @@ export const HEADER_COPY = {
   closeMenu: t("Close menu", "Цэс хаах"),
   backToTop: t("Valour — back to top", "Valour — дээш буцах"),
   bag: t("Bag", "Сагс"),
-  language: t("Language", "Хэл"),
 } satisfies Copy;
 
 export const HERO_COPY = {

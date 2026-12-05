@@ -96,7 +96,7 @@ test("track a paid order and review the piece", async ({ page }) => {
   await page.getByLabel("Mobile number").fill("88112233");
   await page.getByRole("radio", { name: /Pick up in store/ }).check();
   await page.getByRole("button", { name: /Place order & pay/ }).click();
-  await page.getByRole("button", { name: "Simulate successful payment" }).click();
+  await page.getByRole("button", { name: "Амжилттай төлбөр дуурайх" }).click();
   await expect(page).toHaveURL(/\/orders\/VLR-.*paid=1/);
   const number = page.url().match(/VLR-\d{6}-[A-Z0-9]{4}/)![0];
 

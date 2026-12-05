@@ -1,4 +1,5 @@
 import "server-only";
+import { EMAIL_LOCALE } from "@/constants";
 import { getPrismaClient, runInTransaction } from "@/db";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import { sendEmail } from "@/lib/email/send";
@@ -17,13 +18,12 @@ const PURCHASED = ["PAID", "PROCESSING", "SHIPPED", "DELIVERED"] as const;
 export async function getProfile(userId: string) {
   const user = await getPrismaClient().user.findUniqueOrThrow({
     where: { id: userId },
-    select: { name: true, email: true, phone: true, locale: true, passwordHash: true, emailVerified: true, createdAt: true },
+    select: { name: true, email: true, phone: true, passwordHash: true, emailVerified: true, createdAt: true },
   });
   return {
     name: user.name ?? "",
     email: user.email,
     phone: user.phone ?? "",
-    locale: user.locale === "EN" ? ("en" as const) : ("mn" as const),
     hasPassword: Boolean(user.passwordHash),
     emailVerified: Boolean(user.emailVerified),
     memberSince: user.createdAt.toISOString(),
@@ -33,7 +33,7 @@ export async function getProfile(userId: string) {
 export async function updateProfile(userId: string, input: ProfileInput) {
   await getPrismaClient().user.update({
     where: { id: userId },
-    data: { name: input.name, phone: input.phone || null, locale: input.locale === "en" ? "EN" : "MN" },
+    data: { name: input.name, phone: input.phone || null },
   });
 }
 
@@ -55,7 +55,7 @@ export async function changePassword(userId: string, currentPassword: string, ne
     where: { id: userId },
     data: { passwordHash: await hashPassword(newPassword), sessionsValidAfter: cutoff },
   });
-  await sendEmail(passwordChangedEmail(user.email, user.locale === "EN" ? "en" : "mn")).catch((e) =>
+  await sendEmail(passwordChangedEmail(user.email, EMAIL_LOCALE)).catch((e) =>
     console.error("[account] password-changed email failed", e),
   );
   return user.email;

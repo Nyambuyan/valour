@@ -11,7 +11,6 @@ export type { LocaleInput, PaginationQuery } from "./common.schema";
 
 export {
   clientEnvSchema,
-  envLocaleSchema,
   nodeEnvSchema,
   serverEnvSchema,
 } from "./env.schema";

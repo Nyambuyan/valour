@@ -44,7 +44,7 @@ describe("registration & password login", () => {
     expect(row.passwordHash).not.toContain(password);
     expect(row.emailVerified).toBeNull();
     // Only the code at sign-up; the welcome email waits until the code is entered.
-    expect(outbox.map((m) => m.subject)).toEqual([expect.stringMatching(/^Your Valour code: \d{6}$/)]);
+    expect(outbox.map((m) => m.subject)).toEqual([expect.stringMatching(/^Таны баталгаажуулах код: \d{6}$/)]); // emails are in Mongolian
   });
 
   it("refuses a second account with the same email", async () => {
@@ -91,7 +91,7 @@ describe("email verification code", () => {
     expect(await auth.verifyEmailCode(id, code)).toBe("verified");
     expect((await prisma.user.findUniqueOrThrow({ where: { id } })).emailVerified).not.toBeNull();
     expect(await prisma.emailVerificationCode.count({ where: { userId: id } })).toBe(0);
-    expect(outbox.map((m) => m.subject)).toEqual(["Welcome to Valour"]);
+    expect(outbox.map((m) => m.subject)).toEqual(["Valour-д тавтай морил"]);
     expect(await auth.verifyEmailCode(id, code)).toBe("already_verified");
     expect(await auth.sendVerificationCode(id)).toBe("already_verified");
   });
@@ -149,12 +149,12 @@ describe("email verification code", () => {
 
 describe("password reset", () => {
   it("does nothing visible for unknown emails", async () => {
-    await auth.requestPasswordReset("ghost@example.com", "en");
+    await auth.requestPasswordReset("ghost@example.com");
     expect(outbox).toHaveLength(0);
   });
 
   it("resets the password, revokes sessions and burns the link", async () => {
-    await auth.requestPasswordReset(email, "en");
+    await auth.requestPasswordReset(email);
     const token = lastToken();
     expect(await auth.isPasswordResetTokenValid(token)).toBe(true);
 
@@ -165,7 +165,7 @@ describe("password reset", () => {
     expect(user.sessionsValidAfter!.getTime()).toBeGreaterThanOrEqual(before - 1000);
     expect(await auth.authenticateWithPassword({ email, password })).toBeNull();
     expect(await auth.authenticateWithPassword({ email, password: "NewValour2027" })).not.toBeNull();
-    expect(outbox.at(-1)?.subject).toBe("Your password was changed");
+    expect(outbox.at(-1)?.subject).toBe("Нууц үг солигдлоо");
 
     expect(await auth.isPasswordResetTokenValid(token)).toBe(false);
     await expect(
@@ -174,16 +174,16 @@ describe("password reset", () => {
   });
 
   it("only the newest reset link works", async () => {
-    await auth.requestPasswordReset(email, "en");
+    await auth.requestPasswordReset(email);
     const first = lastToken();
-    await auth.requestPasswordReset(email, "en");
+    await auth.requestPasswordReset(email);
     const second = lastToken();
     expect(await auth.isPasswordResetTokenValid(first)).toBe(false);
     expect(await auth.isPasswordResetTokenValid(second)).toBe(true);
   });
 
   it("rejects expired links", async () => {
-    await auth.requestPasswordReset(email, "en");
+    await auth.requestPasswordReset(email);
     const token = lastToken();
     await prisma.passwordResetToken.updateMany({ where: { user: { email } }, data: { expiresAt: new Date(Date.now() - 1000) } });
     expect(await auth.isPasswordResetTokenValid(token)).toBe(false);

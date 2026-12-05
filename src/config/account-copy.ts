@@ -26,7 +26,6 @@ export const ACCOUNT_COPY = {
   email: t("Email", "И-мэйл"),
   emailNote: t("Contact us to change your sign-in email.", "Нэвтрэх и-мэйлээ солих бол бидэнтэй холбогдоно уу."),
   phone: t("Mobile number", "Утасны дугаар"),
-  language: t("Language for emails", "И-мэйлийн хэл"),
   save: t("Save", "Хадгалах"),
   saving: t("Saving…", "Хадгалж байна…"),
   saved: t("Saved", "Хадгалагдлаа"),

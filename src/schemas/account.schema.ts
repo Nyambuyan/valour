@@ -5,7 +5,6 @@ import { addressSchema, phoneSchema } from "./checkout.schema";
 export const profileSchema = z.object({
   name: z.string().trim().min(2, "name_required").max(80, "too_long"),
   phone: z.union([z.literal(""), phoneSchema]),
-  locale: z.enum(["mn", "en"]),
 });
 
 export const changePasswordSchema = z

@@ -55,7 +55,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang={clientEnv.NEXT_PUBLIC_DEFAULT_LOCALE}
+      lang="en"
       className={`${archivo.variable} ${dmMono.variable} ${instrumentSerif.variable} ${geistCyrillic.variable} h-full`}
     >
       <body className="min-h-full antialiased">

@@ -58,11 +58,10 @@ function useAccountAction() {
 // Profile & password
 // ---------------------------------------------------------------------------
 
-export function ProfileForm({ initial }: { initial: { name: string; email: string; phone: string; locale: "mn" | "en" } }) {
+export function ProfileForm({ initial }: { initial: { name: string; email: string; phone: string } }) {
   const { run, pending, err, t } = useAccountAction();
   const [name, setName] = useState(initial.name);
   const [phone, setPhone] = useState(initial.phone);
-  const [locale, setLocale] = useState(initial.locale);
 
   return (
     <form
@@ -70,7 +69,7 @@ export function ProfileForm({ initial }: { initial: { name: string; email: strin
       noValidate
       onSubmit={(e) => {
         e.preventDefault();
-        run(() => updateProfileAction({ name, phone, locale }), t(ACCOUNT_COPY.saved));
+        run(() => updateProfileAction({ name, phone }), t(ACCOUNT_COPY.saved));
       }}
     >
       <h2 className="cap" style={{ margin: 0 }}>
@@ -84,12 +83,6 @@ export function ProfileForm({ initial }: { initial: { name: string; email: strin
       </Field>
       <Field label={t(ACCOUNT_COPY.phone)} error={err("phone")}>
         <input className="fin" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" />
-      </Field>
-      <Field label={t(ACCOUNT_COPY.language)}>
-        <select className="fin" value={locale} onChange={(e) => setLocale(e.target.value as "mn" | "en")}>
-          <option value="mn">Монгол</option>
-          <option value="en">English</option>
-        </select>
       </Field>
       <button type="submit" className="btn block" disabled={pending}>
         <span>{pending ? t(ACCOUNT_COPY.saving) : t(ACCOUNT_COPY.save)}</span>

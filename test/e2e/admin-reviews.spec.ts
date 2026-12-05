@@ -26,7 +26,7 @@ test("a review appears on the product page only after an admin approves it", asy
   await customer.getByLabel("Mobile number").fill("88112233");
   await customer.getByRole("radio", { name: /Pick up in store/ }).check();
   await customer.getByRole("button", { name: /Place order & pay/ }).click();
-  await customer.getByRole("button", { name: "Simulate successful payment" }).click();
+  await customer.getByRole("button", { name: "Амжилттай төлбөр дуурайх" }).click();
   await expect(customer).toHaveURL(/\/orders\/VLR-.*paid=1/);
   await customer.goto("/account/reviews");
   const card = customer.locator(".acc-review").filter({ hasText: "Ribbed Beanie" });

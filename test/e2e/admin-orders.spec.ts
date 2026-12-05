@@ -19,7 +19,7 @@ async function guestOrder(page: Page) {
   await page.getByLabel("District").selectOption("Сүхбаатар");
   await page.getByLabel("Building, entrance, apartment").fill("Peace Avenue 12, apt 34");
   await page.getByRole("button", { name: /Place order & pay/ }).click();
-  await page.getByRole("button", { name: "Simulate successful payment" }).click();
+  await page.getByRole("button", { name: "Амжилттай төлбөр дуурайх" }).click();
   await expect(page).toHaveURL(/\/orders\/VLR-.*paid=1/);
   const url = page.url().replace("&paid=1", "");
   return { url, number: url.match(/VLR-\d{6}-[A-Z0-9]{4}/)![0] };
