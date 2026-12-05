@@ -6,8 +6,11 @@ export const DEFAULT_CURRENCY: CurrencyCode = "MNT";
 export const CURRENCY_SYMBOL = "₮" as const;
 
 export const SUPPORTED_LOCALES: readonly Locale[] = ["mn", "en"] as const;
-export const DEFAULT_LOCALE: Locale = "mn";
-export const LOCALE_COOKIE_NAME = "valour_locale" as const;
+/** The website is English only. */
+export const DEFAULT_LOCALE: Locale = "en";
+/** The QPay payment page and every customer email are in Mongolian. */
+export const PAYMENT_LOCALE: Locale = "mn";
+export const EMAIL_LOCALE: Locale = "mn";
 
 export const DEFAULT_PAGE_SIZE = 24;
 export const MAX_PAGE_SIZE = 100;

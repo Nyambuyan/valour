@@ -7,9 +7,13 @@ import { testDatabaseUrl } from "../support/test-env";
 export const ADMIN = { email: "admin@valour.mn", password: process.env.SEED_ADMIN_PASSWORD ?? "" };
 export const CUSTOMER = { email: "sara@example.com", password: process.env.SEED_CUSTOMER_PASSWORD ?? "" };
 
-/** English UI for stable selectors (the store defaults to Mongolian). */
+/**
+ * The website is English only now (only the payment page and emails are in
+ * Mongolian), so there's nothing to switch. Kept so older tests read the same.
+ */
 export async function useEnglish(context: BrowserContext, baseURL: string) {
-  await context.addCookies([{ name: "valour_locale", value: "en", url: baseURL }]);
+  void context;
+  void baseURL;
 }
 
 export async function signIn(page: Page, user: { email: string; password: string }, callbackUrl = "/account", landsOn?: RegExp) {

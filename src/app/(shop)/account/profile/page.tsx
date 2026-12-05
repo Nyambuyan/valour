@@ -14,7 +14,7 @@ export default async function ProfilePage() {
   return (
     <AccountShell locale={locale} title={ACCOUNT_COPY.nav.profile[locale]}>
       <div className="acc-grid even">
-        <ProfileForm initial={{ name: profile.name, email: profile.email, phone: profile.phone, locale: profile.locale }} />
+        <ProfileForm initial={{ name: profile.name, email: profile.email, phone: profile.phone }} />
         <PasswordForm hasPassword={profile.hasPassword} />
       </div>
     </AccountShell>

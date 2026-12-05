@@ -1,7 +1,8 @@
 import "server-only";
+import { EMAIL_LOCALE } from "@/constants";
 import type { EmailMessage } from "./send";
 
-/** Order emails. Minimal order shape so both services and tests can call them. */
+/** Order emails, always in Mongolian (EMAIL_LOCALE). Minimal order shape so both services and tests can call them. */
 interface OrderForEmail {
   number: string;
   email: string;
@@ -34,7 +35,7 @@ function render(heading: string, intro: string, rows: string[][], totals: string
 
 /** Customer confirmation; `url` should include the tracking token for guests. */
 export function orderConfirmationEmail(order: OrderForEmail, url: string): EmailMessage {
-  const mn = order.locale === "MN";
+  const mn = EMAIL_LOCALE === "mn";
   const rows = order.items.map((i) => [`${i.productName} · ${i.colorName} · ${i.size} × ${i.quantity}`, mnt(i.lineTotalMnt)]);
   const totals = [
     ...(order.discountMnt ? [[mn ? "Хөнгөлөлт" : "Discount", `−${mnt(order.discountMnt)}`]] : []),
@@ -72,7 +73,7 @@ export function orderShippedEmail(
   url: string,
   shipment: { carrier: string | null; trackingNumber: string | null },
 ): EmailMessage {
-  const mn = order.locale === "MN";
+  const mn = EMAIL_LOCALE === "mn";
   const rows = order.items.map((i) => [`${i.productName} · ${i.colorName} · ${i.size}`, `× ${i.quantity}`]);
   const tracking = shipment.trackingNumber
     ? [[mn ? "Илгээмжийн дугаар" : "Tracking number", [shipment.carrier, shipment.trackingNumber].filter(Boolean).join(" · ")]]
@@ -96,7 +97,7 @@ export function orderCancelledEmail(
   url: string,
   refundMnt: number,
 ): EmailMessage {
-  const mn = order.locale === "MN";
+  const mn = EMAIL_LOCALE === "mn";
   const rows = order.items.map((i) => [`${i.productName} · ${i.colorName} · ${i.size}`, `× ${i.quantity}`]);
   const totals = refundMnt > 0 ? [[mn ? "Буцаан олгох дүн" : "Refund", mnt(refundMnt)]] : [];
   const { html, text } = render(

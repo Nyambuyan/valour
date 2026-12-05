@@ -75,7 +75,7 @@ afterAll(async () => {
 describe("tracking links in emails", () => {
   it("lets a guest open the order from the confirmation email", async () => {
     const placed = await paidOrder();
-    const confirmation = outbox.find((m) => m.subject === `Order ${placed.orderNumber} confirmed`)!;
+    const confirmation = outbox.find((m) => m.subject === `Захиалга ${placed.orderNumber} баталгаажлаа`)!;
     const token = confirmation.text.match(/\?t=([A-Za-z0-9_%-]+)/)![1];
     expect(decodeURIComponent(token)).toBe(placed.accessToken);
     expect(await orders.getOrderForViewer(placed.orderNumber, { token: decodeURIComponent(token) })).not.toBeNull();
@@ -94,7 +94,7 @@ describe("fulfilment", () => {
     expect(o.status).toBe("SHIPPED");
     expect(o.shipments[0]).toMatchObject({ carrier: "UB Cab", trackingNumber: "UBC-1", status: "IN_TRANSIT" });
     expect(outbox).toHaveLength(1);
-    expect(outbox[0].subject).toBe(`Order ${orderNumber} has shipped`);
+    expect(outbox[0].subject).toBe(`Захиалга ${orderNumber} илгээгдлээ`);
     expect(outbox[0].text).toContain("UB Cab · UBC-1");
     expect(outbox[0].text).toMatch(new RegExp(`/orders/${orderNumber}\\?t=`));
 
@@ -170,8 +170,8 @@ describe("cancelling", () => {
     expect(o.couponRedemptions).toHaveLength(0);
     expect((await prisma.coupon.findUniqueOrThrow({ where: { code: "WELCOME10" } })).usedCount).toBe(usedBefore - 1);
     expect(o.notes).toContain("Customer asked to cancel");
-    expect(outbox.map((m) => m.subject)).toEqual([`Order ${orderNumber} cancelled`]);
-    expect(outbox[0].text).toContain("Refund");
+    expect(outbox.map((m) => m.subject)).toEqual([`Захиалга ${orderNumber} цуцлагдлаа`]);
+    expect(outbox[0].text).toContain("Буцаан олгох дүн");
   });
 
   it("cancels an unpaid order without a refund", async () => {

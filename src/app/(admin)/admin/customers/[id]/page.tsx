@@ -118,10 +118,6 @@ export default async function AdminCustomerPage({ params }: PageProps<"/admin/cu
                 <dd>{c.phone ? <a className="lnk" href={`tel:${c.phone}`}>{c.phone}</a> : "—"}</dd>
               </div>
               <div>
-                <dt>Language</dt>
-                <dd>{c.locale === "EN" ? "English" : "Монгол"}</dd>
-              </div>
-              <div>
                 <dt>Signs in with</dt>
                 <dd>{c.signIn.join(", ") || "—"}</dd>
               </div>

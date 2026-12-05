@@ -1,7 +1,6 @@
 import { z } from "zod";
 
 export const nodeEnvSchema = z.enum(["development", "test", "production"]);
-export const envLocaleSchema = z.enum(["mn", "en"]);
 
 /**
  * Public environment variables safe to expose to the browser bundle.
@@ -10,7 +9,6 @@ export const envLocaleSchema = z.enum(["mn", "en"]);
 export const clientEnvSchema = z.object({
   NEXT_PUBLIC_APP_NAME: z.string().trim().min(1).default("VALOUR"),
   NEXT_PUBLIC_APP_URL: z.url().default("http://localhost:3000"),
-  NEXT_PUBLIC_DEFAULT_LOCALE: envLocaleSchema.default("mn"),
 });
 
 /**

@@ -6,7 +6,8 @@ import { checkPaymentAction, simulatePaymentAction } from "@/app/(shop)/checkout
 import { CHECKOUT_COPY } from "@/config";
 import { formatMnt } from "@/lib/utils";
 import type { OrderView } from "@/types";
-import { useStorefront } from "@/components/storefront/StorefrontProvider";
+import { PAYMENT_LOCALE } from "@/constants";
+import type { LocalizedText } from "@/types";
 
 const POLL_MS = 4000;
 
@@ -22,7 +23,8 @@ const readServerClock = () => null;
  * reservation, and polling that asks the server (which asks QPay) until paid.
  */
 export function PaymentPanel({ order, token }: { order: OrderView; token: string | null }) {
-  const { t } = useStorefront();
+  // Always Mongolian, like the rest of the payment step.
+  const t = (text: LocalizedText) => text[PAYMENT_LOCALE];
   const router = useRouter();
   const payment = order.payment!;
   const [status, setStatus] = useState<string>(order.status === "PAID" ? "PAID" : payment.status === "EXPIRED" ? "EXPIRED" : "PENDING");

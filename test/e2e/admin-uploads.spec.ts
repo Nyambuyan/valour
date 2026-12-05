@@ -24,7 +24,7 @@ test("a phone-sized photo is shrunk below Vercel's 4.5 MB limit before upload", 
 
 test("signed out while editing: a clear notice, sign in in a new tab, nothing typed is lost", async ({ page, context }) => {
   await signIn(page, ADMIN, "/admin/products/new");
-  await page.getByLabel("Name (English)").fill("Half-filled product");
+  await page.getByLabel("Name", { exact: true }).fill("Half-filled product");
   await page.getByRole("button", { name: "+ Add colour" }).click();
 
   // As if signed out elsewhere (or timed out): the sign-in stops being valid, the page stays open.
@@ -47,7 +47,7 @@ test("signed out while editing: a clear notice, sign in in a new tab, nothing ty
 
   // Back in the editor: what was typed is still there, and the upload now works.
   await notice.getByRole("button", { name: "I’ve signed in" }).click();
-  await expect(page.getByLabel("Name (English)")).toHaveValue("Half-filled product");
+  await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Half-filled product");
   await page.locator('.adm-color input[type="file"]').setInputFiles({ name: "a.png", mimeType: "image/png", buffer: pngBytes() });
   await expect(page.locator(".adm-color .adm-img img")).toHaveCount(1);
 });

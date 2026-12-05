@@ -14,8 +14,8 @@ async function addToBag(page: Page, slug: string, size: string) {
 
 async function payWithTestGateway(page: Page) {
   await expect(page).toHaveURL(/\/checkout\/pay\/VLR-\d{6}-[A-Z0-9]{4}/);
-  await expect(page.locator(".pay .notice")).toHaveText("TEST MODE — no real money is taken.");
-  await page.getByRole("button", { name: "Simulate successful payment" }).click();
+  await expect(page.locator(".pay .notice")).toHaveText("ТУРШИЛТЫН ГОРИМ — бодит мөнгө хасагдахгүй.");
+  await page.getByRole("button", { name: "Амжилттай төлбөр дуурайх" }).click();
   await expect(page).toHaveURL(/\/orders\/VLR-\d{6}-[A-Z0-9]{4}.*paid=1/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Thank you — your order is confirmed.");
 }

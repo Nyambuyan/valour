@@ -86,9 +86,9 @@ afterAll(async () => {
 
 describe("profile & password", () => {
   it("updates name, phone and email language", async () => {
-    await account.updateProfile(userId, { name: "Renamed", phone: "88112233", locale: "en" });
+    await account.updateProfile(userId, { name: "Renamed", phone: "88112233" });
     const p = await account.getProfile(userId);
-    expect(p).toMatchObject({ name: "Renamed", phone: "88112233", locale: "en", hasPassword: true });
+    expect(p).toMatchObject({ name: "Renamed", phone: "88112233", hasPassword: true });
   });
 
   it("rejects a wrong current password and leaves the hash alone", async () => {

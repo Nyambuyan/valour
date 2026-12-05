@@ -150,9 +150,9 @@ describe("payment", () => {
     expect(o.status).toBe("PAID");
     expect(o.payments[0].status).toBe("PAID");
     expect(outbox.map((m) => m.subject)).toEqual(
-      expect.arrayContaining([`Order ${placed.orderNumber} confirmed`, expect.stringContaining(`New order ${placed.orderNumber}`)]),
+      expect.arrayContaining([`Захиалга ${placed.orderNumber} баталгаажлаа`, expect.stringContaining(`New order ${placed.orderNumber}`)]),
     );
-    expect(outbox.filter((m) => m.subject.includes("confirmed"))).toHaveLength(1);
+    expect(outbox.filter((m) => m.subject.includes("баталгаажлаа"))).toHaveLength(1);
   });
 
   it("only shows an order to its owner, an admin, or the holder of its link", async () => {

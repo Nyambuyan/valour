@@ -2,9 +2,8 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { LocaleSwitcher } from "@/components/shared";
 import Link from "next/link";
-import { AUTH_COPY, BAG_COPY, FOOTER_COPY, HEADER_COPY, MENU_COPY } from "@/config";
+import { AUTH_COPY, BAG_COPY, FOOTER_COPY, MENU_COPY } from "@/config";
 import { STORE_SOCIAL } from "@/constants";
 import { useMounted } from "@/hooks";
 import { cn } from "@/lib/utils";
@@ -146,7 +145,6 @@ export function SiteMenu() {
           <button type="button" className="cap lnk" onClick={() => goToSection("about")}>
             {t(FOOTER_COPY.contact)}
           </button>
-          <LocaleSwitcher label={t(HEADER_COPY.language)} />
           <span className="mono hide-m muted" style={{ marginLeft: "auto" }}>
             Ulaanbaatar, MN — 47.92° N, 106.92° E
           </span>

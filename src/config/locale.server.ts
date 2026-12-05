@@ -1,10 +1,11 @@
 import "server-only";
-import { cookies } from "next/headers";
-import { resolveLocale } from "@/config/i18n";
-import { LOCALE_COOKIE_NAME } from "@/constants";
+import { DEFAULT_LOCALE } from "@/constants";
 import type { Locale } from "@/types";
 
+/**
+ * The website is English only (the old mn/en switch was removed). The QPay
+ * payment page and customer emails use Mongolian explicitly instead.
+ */
 export async function getRequestLocale(): Promise<Locale> {
-  const cookieStore = await cookies();
-  return resolveLocale(cookieStore.get(LOCALE_COOKIE_NAME)?.value);
+  return DEFAULT_LOCALE;
 }

@@ -7,6 +7,9 @@ test.beforeEach(async ({ context, baseURL }) => {
 
 test("home page renders the live drop from the database", async ({ page }) => {
   await page.goto("/");
+  // English only: no language switch, and the page says so.
+  await expect(page.getByRole("group", { name: /language/i })).toHaveCount(0);
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.getByRole("heading", { level: 1, name: "Altitude" })).toBeVisible();
   await expect(page.locator("#drop .card")).toHaveCount(4);
   await expect(page.getByRole("timer", { name: "Time until the next drop" })).toBeVisible();
