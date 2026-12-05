@@ -96,7 +96,7 @@ export async function registerAction(_prev: AuthFormState, form: FormData): Prom
     return { status: "error", fieldErrors: fieldErrorsOf(parsed.error.issues), email: input.email, name: input.name };
   }
 
-  if (!checkRateLimit(`register:${await getClientIp()}`, RATE_LIMITS.register).ok) {
+  if (!(await checkRateLimit(`register:${await getClientIp()}`, RATE_LIMITS.register)).ok) {
     return { status: "error", error: "rate_limited", email: input.email };
   }
 
@@ -143,7 +143,7 @@ export async function forgotPasswordAction(_prev: AuthFormState, form: FormData)
   }
 
   const ip = await getClientIp();
-  if (!checkRateLimit(`reset:${ip}:${parsed.data.email}`, RATE_LIMITS.passwordReset).ok) {
+  if (!(await checkRateLimit(`reset:${ip}:${parsed.data.email}`, RATE_LIMITS.passwordReset)).ok) {
     return { status: "error", error: "rate_limited", email: input.email };
   }
 
@@ -185,7 +185,7 @@ export async function verifyCodeAction(_prev: AuthFormState, form: FormData): Pr
   const parsed = verifyCodeSchema.safeParse({ code: str(form, "code") });
   if (!parsed.success) return { status: "error", fieldErrors: { code: "invalid_code" } };
   // Backstop on top of the 5-guesses-per-code limit.
-  if (!checkRateLimit(`verify-code:${pending.userId}`, RATE_LIMITS.verifyCode).ok) return { status: "error", error: "rate_limited" };
+  if (!(await checkRateLimit(`verify-code:${pending.userId}`, RATE_LIMITS.verifyCode)).ok) return { status: "error", error: "rate_limited" };
 
   const result = await verifyEmailCode(pending.userId, parsed.data.code);
   if (result === "verified" || result === "already_verified") {
@@ -200,7 +200,7 @@ export async function verifyCodeAction(_prev: AuthFormState, form: FormData): Pr
 export async function resendCodeAction(): Promise<AuthFormState> {
   const pending = await getPendingVerification();
   if (!pending) return { status: "error", error: "unauthenticated" };
-  if (!checkRateLimit(`verify:${pending.userId}`, RATE_LIMITS.verificationEmail).ok) {
+  if (!(await checkRateLimit(`verify:${pending.userId}`, RATE_LIMITS.verificationEmail)).ok) {
     return { status: "error", error: "rate_limited" };
   }
   try {

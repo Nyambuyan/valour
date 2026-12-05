@@ -55,7 +55,7 @@ export async function changePasswordAction(raw: unknown): Promise<AccountResult>
   if (!parsed.success) return { ok: false, error: "validation", fieldErrors: fieldErrors(parsed.error.issues) };
   const session = await getServerSession();
   if (!session) return { ok: false, error: "unauthenticated" };
-  if (!checkRateLimit(`pwchange:${session.user.id}`, RATE_LIMITS.login).ok) return { ok: false, error: "rate_limited" };
+  if (!(await checkRateLimit(`pwchange:${session.user.id}`, RATE_LIMITS.login)).ok) return { ok: false, error: "rate_limited" };
 
   try {
     const email = await changePassword(session.user.id, parsed.data.currentPassword, parsed.data.password);

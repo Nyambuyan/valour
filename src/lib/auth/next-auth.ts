@@ -77,10 +77,12 @@ function buildConfig(): NextAuthConfig {
 
           const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || "unknown";
           const key = `login:${ip}:${parsed.data.email}`;
-          if (!checkRateLimit(key, RATE_LIMITS.login).ok) throw new RateLimitedSignin();
+          if (!(await checkRateLimit(key, RATE_LIMITS.login)).ok) throw new RateLimitedSignin();
+          // Also per account across all IPs, so rotating addresses doesn't help.
+          if (!(await checkRateLimit(`login-account:${parsed.data.email}`, RATE_LIMITS.loginAccount)).ok) throw new RateLimitedSignin();
 
           const user = await authenticateWithPassword(parsed.data);
-          if (user) resetRateLimit(key);
+          if (user) await resetRateLimit(key);
           return user;
         },
       }),

@@ -19,7 +19,7 @@ export async function placeOrderAction(raw: unknown): Promise<PlaceOrderResult> 
     for (const issue of parsed.error.issues) fieldErrors[issue.path.join(".") || "form"] ??= issue.message;
     return { ok: false, error: "validation", fieldErrors };
   }
-  if (!checkRateLimit(`checkout:${await getClientIp()}`, RATE_LIMITS.checkout).ok) {
+  if (!(await checkRateLimit(`checkout:${await getClientIp()}`, RATE_LIMITS.checkout)).ok) {
     return { ok: false, error: "rate_limited" };
   }
 
@@ -50,7 +50,7 @@ async function authorisedPaymentId(input: unknown): Promise<string | null> {
 
 /** Polled by the payment page; asks the gateway, never trusts the browser. */
 export async function checkPaymentAction(input: { orderNumber: string; token: string | null }) {
-  if (!checkRateLimit(`paycheck:${await getClientIp()}`, RATE_LIMITS.paymentCheck).ok) return { status: "PENDING" as const };
+  if (!(await checkRateLimit(`paycheck:${await getClientIp()}`, RATE_LIMITS.paymentCheck)).ok) return { status: "PENDING" as const };
   const paymentId = await authorisedPaymentId(input);
   if (!paymentId) return { status: "NOT_FOUND" as const };
   try {

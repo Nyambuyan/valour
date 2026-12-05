@@ -3,8 +3,9 @@ import { apiSuccess, handleApiError } from "@/lib/utils/api-response";
 import { getSystemHealthReport } from "@/services";
 
 /**
- * Public system health endpoint.
- * Reports environment validation status and PostgreSQL connectivity without exposing secrets.
+ * Public health check for uptime monitors: just "ok" or "degraded".
+ * Details (which settings are missing, database errors) are admin-only at
+ * /api/admin/health, so strangers learn nothing about the setup.
  */
 export async function GET() {
   try {
@@ -12,7 +13,7 @@ export async function GET() {
     const report = await getSystemHealthReport();
     const statusCode = report.status === "ok" ? 200 : 503;
 
-    return apiSuccess(report, statusCode);
+    return apiSuccess({ status: report.status, timestamp: report.timestamp }, statusCode);
   } catch (error: unknown) {
     return handleApiError(error);
   }

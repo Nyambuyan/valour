@@ -12,7 +12,7 @@ export async function POST(request: Request) {
   try {
     await connection();
     const session = await requireAdmin();
-    if (!checkRateLimit(`upload:${session.user.id}`, { limit: 60, windowMs: 10 * 60 * 1000 }).ok) {
+    if (!(await checkRateLimit(`upload:${session.user.id}`, { limit: 60, windowMs: 10 * 60 * 1000 })).ok) {
       return apiError("RATE_LIMITED", "Too many uploads — wait a few minutes", 429);
     }
 

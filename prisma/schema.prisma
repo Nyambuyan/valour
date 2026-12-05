@@ -775,3 +775,14 @@ model InventoryLog {
   @@index([variantId, createdAt])
   @@index([orderId])
 }
+
+/// Shared attempt counters for rate limiting (login, sign-up, checkout…), so
+/// every server instance sees the same count. Keys are SHA-256 hashes, never
+/// raw emails or IP addresses.
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+
+  @@index([resetAt])
+}
