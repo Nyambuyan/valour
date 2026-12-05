@@ -7,6 +7,7 @@ import { toast } from "@/stores";
 
 const ERRORS: Record<string, string> = {
   forbidden: "Only admins can do this.",
+  signed_out: "You were signed out (10 minutes without activity). Sign in again in a new tab, then try again.",
   not_found: "This review no longer exists — the page has been refreshed.",
 };
 

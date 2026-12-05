@@ -853,3 +853,4 @@ a.cn { padding: 8px 0; margin: -8px 0; }
 .drw .lnk, .acc-address .lnk, .acc-review .lnk { padding-top: 12px; padding-bottom: 12px; margin-top: -12px; margin-bottom: -12px; }
 .bcoupon .bcode { align-self: stretch; }
 .bcoupon button { align-self: stretch; }
+.adm-signedout { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin: 0 0 16px; }

@@ -20,6 +20,7 @@ const ERRORS: Record<string, string> = {
   too_long: "That's too long.",
   required: "Write something first.",
   forbidden: "Only admins can do this.",
+  signed_out: "You were signed out (10 minutes without activity). Sign in again in a new tab, then try again.",
   invalid_order: "Unknown order.",
 };
 

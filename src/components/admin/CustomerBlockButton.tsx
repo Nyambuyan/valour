@@ -9,6 +9,7 @@ const ERRORS: Record<string, string> = {
   cannot_block_self: "You can't block your own account.",
   cannot_block_admin: "Admin accounts can't be blocked here.",
   forbidden: "Only admins can do this.",
+  signed_out: "You were signed out (10 minutes without activity). Sign in again in a new tab, then try again.",
   not_found: "Unknown customer.",
 };
 

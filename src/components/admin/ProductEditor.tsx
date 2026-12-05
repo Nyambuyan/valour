@@ -3,8 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition, type ReactNode } from "react";
+import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { deleteProductAction, saveProductAction } from "@/app/(admin)/admin/products/actions";
+import { shrinkForUpload } from "@/lib/images/shrink";
 import { cn } from "@/lib/utils";
 import { adminProductSchema, type AdminProductInput } from "@/schemas/admin-product.schema";
 import type { AdminProductOptions } from "@/services/admin-product.service";
@@ -14,6 +15,9 @@ import type { ApiResponse } from "@/types";
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
+
+/** Fired when an upload or save finds the admin signed out (e.g. 10 idle minutes). */
+const SIGNED_OUT_EVENT = "valour:admin-signed-out";
 
 const ERRORS: Record<string, string> = {
   required: "Required",
@@ -109,11 +113,21 @@ function ColorImages({ images, onChange, error }: { images: string[]; onChange: 
     if (!list.length) return;
     setUploading((n) => n + list.length);
     const urls: string[] = [];
-    for (const file of list) {
+    for (const original of list) {
+      const file = original;
       try {
         const body = new FormData();
-        body.set("file", file);
+        body.set("file", await shrinkForUpload(original));
         const res = await fetch("/api/admin/uploads", { method: "POST", body });
+        if (res.status === 401 || res.status === 403) {
+          // Signed out while the form was open: say so once, keep the form as it is.
+          window.dispatchEvent(new Event(SIGNED_OUT_EVENT));
+          break;
+        }
+        if (res.status === 413) {
+          toast.error(`${file.name}: too large to upload — try a smaller photo`);
+          continue;
+        }
         const json = (await res.json()) as ApiResponse<{ url: string }>;
         if (json.success) urls.push(json.data.url);
         else
@@ -130,6 +144,8 @@ function ColorImages({ images, onChange, error }: { images: string[]; onChange: 
         setUploading((n) => n - 1);
       }
     }
+    // Anything not uploaded (after a sign-out) is no longer "uploading".
+    setUploading(0);
     if (urls.length) onChange([...images, ...urls]);
   };
 
@@ -209,6 +225,13 @@ export function ProductEditor({ initial, options }: { initial: AdminProductInput
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [pending, startTransition] = useTransition();
   const [dirty, setDirty] = useState(false);
+  const [signedOut, setSignedOut] = useState(false);
+
+  useEffect(() => {
+    const onSignedOut = () => setSignedOut(true);
+    window.addEventListener(SIGNED_OUT_EVENT, onSignedOut);
+    return () => window.removeEventListener(SIGNED_OUT_EVENT, onSignedOut);
+  }, []);
 
   const set = <K extends keyof AdminProductInput>(key: K, value: AdminProductInput[K]) => {
     setP((prev) => ({ ...prev, [key]: value }));
@@ -261,6 +284,10 @@ export function ProductEditor({ initial, options }: { initial: AdminProductInput
     setErrors({});
     startTransition(async () => {
       const result = await saveProductAction(check.data);
+      if (!result.ok && result.error === "signed_out") {
+        window.dispatchEvent(new Event(SIGNED_OUT_EVENT));
+        return;
+      }
       if (!result.ok) {
         setErrors(result.fieldErrors ?? {});
         toast.error(
@@ -286,6 +313,10 @@ export function ProductEditor({ initial, options }: { initial: AdminProductInput
     if (!window.confirm("Delete this product? If it has orders it will be archived instead.")) return;
     startTransition(async () => {
       const result = await deleteProductAction(initial.id!);
+      if (!result.ok && result.error === "signed_out") {
+        window.dispatchEvent(new Event(SIGNED_OUT_EVENT));
+        return;
+      }
       if (!result.ok) {
         toast.error("Couldn’t delete — try again");
         return;
@@ -320,6 +351,23 @@ export function ProductEditor({ initial, options }: { initial: AdminProductInput
           <h1 className="serif">{isNew ? "New product" : p.nameEn || "Untitled"}</h1>
         </div>
       </div>
+
+      {signedOut ? (
+        <div className="notice bad adm-signedout" role="alert">
+          <span>
+            You were signed out (10 minutes without activity, or signed out on another device). Nothing on this page is lost — sign in again in a new
+            tab, come back here, and try again.
+          </span>
+          <span style={{ display: "flex", gap: 10 }}>
+            <a className="btn sm" href="/login?callbackUrl=/admin" target="_blank" rel="noopener">
+              <span>Sign in (new tab)</span>
+            </a>
+            <button type="button" className="btn ghost sm" onClick={() => setSignedOut(false)}>
+              <span>I&rsquo;ve signed in</span>
+            </button>
+          </span>
+        </div>
+      ) : null}
 
       <div className="adm-form">
         <div>

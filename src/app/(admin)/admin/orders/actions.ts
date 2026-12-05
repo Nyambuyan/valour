@@ -17,7 +17,7 @@ import {
   startPreparing,
   updateTracking,
 } from "@/services/admin-order.service";
-import { AppError } from "@/services/base.service";
+import { AppError, UnauthorizedError } from "@/services/base.service";
 import { CATALOG_CACHE_TAG } from "@/services/catalog.service";
 
 export type AdminOrderResult = { ok: true; message?: string } | { ok: false; error: string };
@@ -27,8 +27,9 @@ async function run(number: unknown, fn: (number: string, actor: { id: string; em
   let session;
   try {
     session = await requireAdmin();
-  } catch {
-    return { ok: false, error: "forbidden" };
+  } catch (error) {
+    // No sign-in (e.g. 10 idle minutes) vs signed in without admin rights.
+    return { ok: false, error: error instanceof UnauthorizedError ? "signed_out" : "forbidden" };
   }
   const parsed = orderNumberSchema.safeParse(number);
   if (!parsed.success) return { ok: false, error: "invalid_order" };
