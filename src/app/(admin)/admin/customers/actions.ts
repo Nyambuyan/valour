@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import { setCustomerBlocked } from "@/services/admin-customer.service";
-import { AppError } from "@/services/base.service";
+import { AppError, UnauthorizedError } from "@/services/base.service";
 
 export type AdminCustomerResult = { ok: true } | { ok: false; error: string };
 
@@ -13,8 +13,9 @@ export async function setCustomerBlockedAction(raw: unknown): Promise<AdminCusto
   let session;
   try {
     session = await requireAdmin();
-  } catch {
-    return { ok: false, error: "forbidden" };
+  } catch (error) {
+    // No sign-in (e.g. 10 idle minutes) vs signed in without admin rights.
+    return { ok: false, error: error instanceof UnauthorizedError ? "signed_out" : "forbidden" };
   }
   const parsed = inputSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, error: "not_found" };

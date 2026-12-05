@@ -4,7 +4,7 @@ import { updateTag } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import { deleteReview, setReviewStatus } from "@/services/admin-review.service";
-import { AppError } from "@/services/base.service";
+import { AppError, UnauthorizedError } from "@/services/base.service";
 import { CATALOG_CACHE_TAG } from "@/services/catalog.service";
 
 export type AdminReviewResult = { ok: true } | { ok: false; error: string };
@@ -21,8 +21,9 @@ function refreshStorefront(slug: string) {
 async function run(id: unknown, fn: (id: string) => Promise<{ slug: string }>): Promise<AdminReviewResult> {
   try {
     await requireAdmin();
-  } catch {
-    return { ok: false, error: "forbidden" };
+  } catch (error) {
+    // No sign-in (e.g. 10 idle minutes) vs signed in without admin rights.
+    return { ok: false, error: error instanceof UnauthorizedError ? "signed_out" : "forbidden" };
   }
   const parsed = idSchema.safeParse(id);
   if (!parsed.success) return { ok: false, error: "not_found" };

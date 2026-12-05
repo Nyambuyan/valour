@@ -4,7 +4,7 @@ import { updateTag } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import { adminProductSchema } from "@/schemas/admin-product.schema";
-import { AppError } from "@/services/base.service";
+import { AppError, UnauthorizedError } from "@/services/base.service";
 import { deleteOrArchiveProduct, saveAdminProduct } from "@/services/admin-product.service";
 import { CATALOG_CACHE_TAG } from "@/services/catalog.service";
 
@@ -23,8 +23,9 @@ export async function saveProductAction(raw: unknown): Promise<SaveProductResult
   let session;
   try {
     session = await requireAdmin();
-  } catch {
-    return { ok: false, error: "forbidden" };
+  } catch (error) {
+    // No sign-in (e.g. 10 idle minutes) vs signed in without admin rights.
+    return { ok: false, error: error instanceof UnauthorizedError ? "signed_out" : "forbidden" };
   }
 
   const parsed = adminProductSchema.safeParse(raw);
@@ -55,8 +56,9 @@ export async function saveProductAction(raw: unknown): Promise<SaveProductResult
 export async function deleteProductAction(id: string): Promise<{ ok: true; result: "deleted" | "archived" } | { ok: false; error: string }> {
   try {
     await requireAdmin();
-  } catch {
-    return { ok: false, error: "forbidden" };
+  } catch (error) {
+    // No sign-in (e.g. 10 idle minutes) vs signed in without admin rights.
+    return { ok: false, error: error instanceof UnauthorizedError ? "signed_out" : "forbidden" };
   }
   if (!z.cuid().safeParse(id).success) return { ok: false, error: "invalid" };
 

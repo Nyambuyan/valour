@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { crc32, deflateSync } from "node:zlib";
 import { PrismaClient } from "@prisma/client";
 import { expect, type BrowserContext, type Page } from "@playwright/test";
@@ -22,11 +22,14 @@ export async function signIn(page: Page, user: { email: string; password: string
 }
 
 /** A real 40×50 solid-colour PNG generated in memory (for upload tests). */
-export function pngBytes(rgb: [number, number, number] = [168, 82, 48]): Buffer {
-  const width = 40;
-  const height = 50;
-  const row = Buffer.concat([Buffer.from([0]), Buffer.from(Array.from({ length: width }, () => rgb).flat())]);
-  const raw = Buffer.concat(Array.from({ length: height }, () => row));
+export function pngBytes(rgb: [number, number, number] = [168, 82, 48], size?: { width: number; height: number; noise?: boolean }): Buffer {
+  const width = size?.width ?? 40;
+  const height = size?.height ?? 50;
+  const solid = Buffer.concat([Buffer.from([0]), Buffer.from(Array.from({ length: width }, () => rgb).flat())]);
+  // Random pixels don't compress, so a big noisy PNG is as heavy as a phone photo.
+  const raw = size?.noise
+    ? Buffer.concat(Array.from({ length: height }, () => Buffer.concat([Buffer.from([0]), randomBytes(width * 3)])))
+    : Buffer.concat(Array.from({ length: height }, () => solid));
   const chunk = (type: string, data: Buffer) => {
     const len = Buffer.alloc(4);
     len.writeUInt32BE(data.length);

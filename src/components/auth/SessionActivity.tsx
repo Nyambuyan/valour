@@ -40,7 +40,8 @@ export function SessionActivity({ signedIn, onSignedOut }: { signedIn: boolean; 
       void fetch("/api/session/ping", { cache: "no-store", credentials: "same-origin" }).catch(() => undefined);
     };
 
-    const events = ["pointerdown", "keydown", "scroll", "touchstart"] as const;
+    // Typing, clicking, scrolling, choosing or dropping a file all count as activity.
+    const events = ["pointerdown", "keydown", "scroll", "touchstart", "input", "change", "drop"] as const;
     for (const e of events) window.addEventListener(e, onActivity, { passive: true });
     armIdleTimer();
     return () => {
