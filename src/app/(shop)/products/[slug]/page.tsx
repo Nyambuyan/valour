@@ -104,20 +104,26 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
             {t(LISTING_COPY.breadcrumbHome)}
           </Link>
           <span aria-hidden="true"> / </span>
-          {product.wardrobe ? (
-            <Link className="lnk" href={`/category/${product.wardrobe.slug}`}>
-              {t(product.wardrobe.name)}
-            </Link>
-          ) : (
-            <Link className="lnk" href="/products">
-              {t(LISTING_COPY.breadcrumbStore)}
-            </Link>
-          )}
-          <span aria-hidden="true"> / </span>
-          <Link className="lnk" href={`/category/${product.category.slug}`}>
-            {t(product.category.name)}
+          <Link className="lnk" href="/products">
+            {t(LISTING_COPY.breadcrumbStore)}
           </Link>
           <span aria-hidden="true"> / </span>
+          {product.style ? (
+            <>
+              <Link className="lnk" href={`/products?style=${product.style.slug}`}>
+                {product.style.name}
+              </Link>
+              <span aria-hidden="true"> / </span>
+            </>
+          ) : null}
+          {product.style && product.subcategory ? (
+            <>
+              <Link className="lnk" href={`/products?style=${product.style.slug}&type=${product.subcategory.slug}`}>
+                {product.subcategory.name}
+              </Link>
+              <span aria-hidden="true"> / </span>
+            </>
+          ) : null}
           <span aria-current="page">{t(product.name)}</span>
         </nav>
 

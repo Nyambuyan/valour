@@ -10,7 +10,8 @@ export interface SearchSuggestion {
   name: { mn: string; en: string };
   priceMnt: number;
   imageUrl: string;
-  wardrobe: { mn: string; en: string } | null;
+  /** Style name, e.g. "Old Money". */
+  style: string | null;
 }
 
 /** Autocomplete: up to 6 typo-tolerant matches for the search overlay. */
@@ -26,7 +27,7 @@ export async function GET(request: NextRequest) {
       name: p.name,
       priceMnt: p.priceMnt,
       imageUrl: p.colors[0]?.imageUrl ?? "/images/valour/logo.svg",
-      wardrobe: p.wardrobe?.name ?? null,
+      style: p.style?.name ?? null,
     }));
     return apiSuccess(suggestions);
   } catch (error) {

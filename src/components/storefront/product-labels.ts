@@ -1,12 +1,17 @@
 import { PRODUCT_COPY } from "@/config";
 import type { LocalizedText, StorefrontProduct } from "@/types";
 
-/** "Unisex" / "Men" / "Women" / "Accessories" — the second half of a card's meta line. */
-export function departmentLabel(product: StorefrontProduct): LocalizedText {
-  if (product.isAccessory) return PRODUCT_COPY.accessories;
+/** "Men" / "Women", or null for pieces made for everyone ("All"). */
+export function genderLabel(product: StorefrontProduct): LocalizedText | null {
   if (product.gender === "MEN") return PRODUCT_COPY.men;
   if (product.gender === "WOMEN") return PRODUCT_COPY.women;
-  return PRODUCT_COPY.unisex;
+  return null;
+}
+
+/** A card's meta line: style · subcategory · gender, whichever are set. */
+export function productMeta(product: StorefrontProduct, t: (text: LocalizedText) => string): string {
+  const gender = genderLabel(product);
+  return [product.style?.name, product.subcategory?.name, gender ? t(gender) : null].filter(Boolean).join(" · ");
 }
 
 /** Card badge: pre-order takes priority over "new", as in the design. */
@@ -25,18 +30,11 @@ export function variantsForColor(product: StorefrontProduct, colorId: string) {
   return product.variants.filter((v) => v.colorId === colorId);
 }
 
-/** Matches the design's grid filter rules (unisex pieces appear under Men and Women). */
-export function matchesFilters(
-  product: StorefrontProduct,
-  wardrobe: string,
-  department: string,
-): boolean {
-  if (wardrobe !== "all" && product.wardrobe?.slug !== wardrobe) return false;
-  if (department === "all") return true;
-  if (department === "accessories") return product.isAccessory;
-  if (product.isAccessory) return false;
-  if (department === "men") return product.gender === "MEN" || product.gender === "UNISEX";
-  if (department === "women") return product.gender === "WOMEN" || product.gender === "UNISEX";
+/** Home store grid filter: a style slug (or "all") and a gender (or "all"); "All" pieces count as both genders. */
+export function matchesFilters(product: StorefrontProduct, style: string, gender: string): boolean {
+  if (style !== "all" && product.style?.slug !== style) return false;
+  if (gender === "men") return product.gender === "MEN" || product.gender === "UNISEX";
+  if (gender === "women") return product.gender === "WOMEN" || product.gender === "UNISEX";
   return true;
 }
 

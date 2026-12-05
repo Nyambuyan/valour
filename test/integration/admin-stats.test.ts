@@ -69,10 +69,10 @@ describe("sales dashboard", () => {
     expect(d.changes.orders).toBeCloseTo(2);
   });
 
-  it("ranks products and wardrobes by item sales", async () => {
+  it("ranks products and styles by item sales", async () => {
     const d = await stats.getSalesDashboard(week);
     expect(d.topProducts[0]).toMatchObject({ productId, pieces: 4, salesMnt: 200_000 });
-    expect(d.wardrobes[0].salesMnt).toBe(200_000);
+    expect(d.styles[0].salesMnt).toBe(200_000);
   });
 
   it("exports orders placed in the range", async () => {

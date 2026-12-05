@@ -1,12 +1,12 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { LISTING_COPY } from "@/config";
-import { PRICE_BANDS, SORT_OPTIONS, activeFilterCount, toSearchParams } from "@/lib/catalog/list-params";
+import { PRICE_BANDS, SORT_OPTIONS, activeFilterCount } from "@/lib/catalog/list-params";
 import { cn, formatMnt } from "@/lib/utils";
 import type { LocalizedText, ProductListParams, ProductListResult, ProductSort } from "@/types";
 import { useStorefront } from "@/components/storefront/StorefrontProvider";
+import { useListingNav } from "./ListingNavigation";
 
 const SORT_LABELS: Record<ProductSort, LocalizedText> = {
   newest: LISTING_COPY.sortNewest,
@@ -16,21 +16,13 @@ const SORT_LABELS: Record<ProductSort, LocalizedText> = {
   rating: LISTING_COPY.sortRating,
 };
 
-const DEPARTMENTS: { key: ProductListParams["department"]; label: LocalizedText }[] = [
-  { key: null, label: LISTING_COPY.all },
-  { key: "men", label: LISTING_COPY.men },
-  { key: "women", label: LISTING_COPY.women },
-  { key: "accessories", label: LISTING_COPY.accessories },
-];
-
-type Params = Omit<ProductListParams, "scope">;
-
 const toggle = (list: string[], value: string) =>
   list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
 
 /**
- * Department tabs, sort, and an expandable filter panel. Every change rewrites
- * the URL (filters reset to page 1); the server re-renders the grid.
+ * Result count, sort, and an expandable filter panel (size, colour, price, stock,
+ * rating). Every change rewrites the URL (back to page 1); the server re-renders
+ * the grid. Style / gender / type live in ShopNavigation above.
  */
 export function ListingControls({
   params,
@@ -42,17 +34,9 @@ export function ListingControls({
   total: number;
 }) {
   const { t } = useStorefront();
-  const router = useRouter();
-  const pathname = usePathname();
-  const [pending, startTransition] = useTransition();
+  const { pending, update } = useListingNav();
   const filterCount = activeFilterCount(params);
   const [open, setOpen] = useState(filterCount > 0);
-
-  const update = (patch: Partial<Params>) => {
-    const next: Params = { ...params, page: 1, ...patch };
-    const qs = toSearchParams(next).toString();
-    startTransition(() => router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false }));
-  };
 
   const bandLabel = (band: (typeof PRICE_BANDS)[number]) =>
     band.min === null
@@ -64,19 +48,6 @@ export function ListingControls({
   return (
     <div className={cn("lctl", pending && "is-pending")}>
       <div className="lbar">
-        <div className="gfs" role="group" aria-label={t(LISTING_COPY.department)}>
-          {DEPARTMENTS.map((d) => (
-            <button
-              key={d.key ?? "all"}
-              type="button"
-              className={cn("gf", params.department === d.key && "on")}
-              aria-pressed={params.department === d.key}
-              onClick={() => update({ department: d.key })}
-            >
-              {t(d.label)}
-            </button>
-          ))}
-        </div>
         <div className="lbar-r">
           <span className="mono muted" aria-live="polite">
             {total} {t(LISTING_COPY.results)}

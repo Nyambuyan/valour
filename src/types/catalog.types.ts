@@ -6,12 +6,11 @@ import type { LocalizedText } from "./common.types";
  * availability flags rather than raw stock counts.
  */
 
-export type WardrobeSlug = "gorpcore" | "old-money" | "street";
-
-/** Department filter used by the store grid ("Accessories" is a category root). */
-export type DepartmentKey = "men" | "women" | "accessories";
-
+/** MEN / WOMEN, or UNISEX — shown to shoppers as "All" and listed under both. */
 export type ProductGender = "MEN" | "WOMEN" | "UNISEX";
+
+/** Shop gender filter; null = ALL. */
+export type GenderFilter = "men" | "women";
 
 export type ProductAvailability = "READY_STOCK" | "PRE_ORDER";
 
@@ -49,10 +48,10 @@ export interface StorefrontProduct {
   gender: ProductGender;
   isNew: boolean;
   isFeatured: boolean;
-  isAccessory: boolean;
   inLiveDrop: boolean;
-  wardrobe: { slug: WardrobeSlug; name: LocalizedText } | null;
-  category: { slug: string; name: LocalizedText };
+  /** Admin-managed style (e.g. Old Money) and its subcategory (e.g. Jacket); null until assigned. */
+  style: { slug: string; name: string } | null;
+  subcategory: { slug: string; name: string } | null;
   ratingAvg: number;
   ratingCount: number;
   colors: StorefrontColor[];
@@ -60,13 +59,14 @@ export interface StorefrontProduct {
   variants: StorefrontVariant[];
 }
 
-export interface StorefrontWardrobe {
-  slug: WardrobeSlug;
-  name: LocalizedText;
-  kicker: LocalizedText;
-  tagline: LocalizedText;
-  heroImage: string | null;
+/** An active style with its active subcategories, in admin order. */
+export interface StorefrontStyle {
+  slug: string;
+  name: string;
+  description: string | null;
+  imageUrl: string | null;
   productCount: number;
+  subcategories: { slug: string; name: string; productCount: number }[];
 }
 
 export interface StorefrontDrop {
@@ -81,26 +81,19 @@ export interface StorefrontDrop {
 
 export interface StorefrontCatalog {
   products: StorefrontProduct[];
-  wardrobes: StorefrontWardrobe[];
+  styles: StorefrontStyle[];
   liveDrop: StorefrontDrop | null;
   nextDrop: StorefrontDrop | null;
-}
-
-/** What `/category/[slug]` resolved to. */
-export interface CatalogScope {
-  kind: "wardrobe" | "category";
-  slug: string;
-  name: LocalizedText;
-  kicker: LocalizedText;
-  tagline: LocalizedText | null;
-  heroImage: string | null;
 }
 
 export type ProductSort = "newest" | "price-asc" | "price-desc" | "popular" | "rating";
 
 export interface ProductListParams {
-  scope: { kind: "all" } | { kind: "wardrobe" | "category"; slug: string };
-  department: DepartmentKey | null;
+  /** Style slug; null = all active styles. */
+  style: string | null;
+  gender: GenderFilter | null;
+  /** Subcategory slug within the style; null = all. */
+  type: string | null;
   sizes: string[];
   /** ProductColor keys, e.g. "black". */
   colors: string[];

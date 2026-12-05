@@ -3,33 +3,26 @@ import { Prisma } from "@prisma/client";
 import { cacheLife, cacheTag } from "next/cache";
 import { getPrismaClient } from "@/db";
 import type {
-  CatalogScope,
   ProductDetail,
   ProductListParams,
   ProductListResult,
   StorefrontCatalog,
   StorefrontDrop,
   StorefrontProduct,
-  WardrobeSlug,
+  StorefrontStyle,
 } from "@/types";
 
 export const CATALOG_CACHE_TAG = "catalog";
 export const PRODUCT_PAGE_SIZE = 12;
-
-const WARDROBE_SLUGS: readonly WardrobeSlug[] = ["gorpcore", "old-money", "street"];
-
-function isWardrobeSlug(value: string): value is WardrobeSlug {
-  return (WARDROBE_SLUGS as readonly string[]).includes(value);
-}
 
 // ---------------------------------------------------------------------------
 // Shared row shape + mapper
 // ---------------------------------------------------------------------------
 
 const productInclude = {
-  collection: true,
+  styleCategory: { select: { slug: true, name: true, isActive: true } },
+  subcategory: { select: { slug: true, name: true, isActive: true } },
   drop: { select: { status: true } },
-  category: { include: { parent: true } },
   colors: {
     orderBy: { sortOrder: "asc" },
     include: { images: { orderBy: { sortOrder: "asc" } } },
@@ -42,14 +35,10 @@ type ProductRow = Prisma.ProductGetPayload<{ include: typeof productInclude }>;
 /** Only products a shopper may see. */
 const visibleProduct: Prisma.ProductWhereInput = { status: "ACTIVE", publishedAt: { not: null } };
 
-const accessoryCategory: Prisma.ProductWhereInput = {
-  category: { OR: [{ slug: "accessories" }, { parent: { slug: "accessories" } }] },
-};
-
 function toStorefrontProduct(p: ProductRow): StorefrontProduct {
-  const rootCategory = p.category.parent ?? p.category;
-  const wardrobeSlug = p.collection?.slug;
-
+  // A hidden (inactive) style or subcategory isn't shown on the product either.
+  const style = p.styleCategory?.isActive ? p.styleCategory : null;
+  const subcategory = style && p.subcategory?.isActive ? p.subcategory : null;
   return {
     id: p.id,
     slug: p.slug,
@@ -62,13 +51,9 @@ function toStorefrontProduct(p: ProductRow): StorefrontProduct {
     gender: p.gender,
     isNew: p.isNew,
     isFeatured: p.isFeatured,
-    isAccessory: rootCategory.slug === "accessories",
     inLiveDrop: p.drop?.status === "LIVE",
-    wardrobe:
-      p.collection && wardrobeSlug && isWardrobeSlug(wardrobeSlug)
-        ? { slug: wardrobeSlug, name: { mn: p.collection.nameMn, en: p.collection.nameEn } }
-        : null,
-    category: { slug: p.category.slug, name: { mn: p.category.nameMn, en: p.category.nameEn } },
+    style: style ? { slug: style.slug, name: style.name } : null,
+    subcategory: subcategory ? { slug: subcategory.slug, name: subcategory.name } : null,
     ratingAvg: p.ratingAvg,
     ratingCount: p.ratingCount,
     colors: p.colors.map((c) => ({
@@ -122,9 +107,9 @@ function toStorefrontDrop(drop: DropRow | null): StorefrontDrop | null {
 // ---------------------------------------------------------------------------
 
 /**
- * Loads every visible product plus wardrobes and drops for the storefront shell.
- * Cached across requests and invalidated with `updateTag(CATALOG_CACHE_TAG)`
- * from admin mutations.
+ * Loads every visible product plus the active styles (with their active
+ * subcategories) and drops for the storefront shell. Cached across requests and
+ * invalidated with `updateTag(CATALOG_CACHE_TAG)` from admin mutations.
  */
 export async function getStorefrontCatalog(): Promise<StorefrontCatalog> {
   "use cache";
@@ -132,97 +117,69 @@ export async function getStorefrontCatalog(): Promise<StorefrontCatalog> {
   cacheTag(CATALOG_CACHE_TAG);
 
   const prisma = getPrismaClient();
-  const [productRows, collectionRows, liveDrop, nextDrop] = await Promise.all([
+  const [productRows, styles, liveDrop, nextDrop] = await Promise.all([
     prisma.product.findMany({ where: visibleProduct, orderBy: [{ publishedAt: "desc" }], include: productInclude }),
-    prisma.collection.findMany({ orderBy: { sortOrder: "asc" } }),
+    loadActiveStyles(),
     prisma.drop.findFirst({ where: { status: "LIVE" }, orderBy: { releaseAt: "desc" } }),
     prisma.drop.findFirst({ where: { status: "UPCOMING" }, orderBy: { releaseAt: "asc" } }),
   ]);
 
-  const products = productRows.map(toStorefrontProduct);
-  const wardrobes = collectionRows
-    .filter((c) => isWardrobeSlug(c.slug))
-    .map((c) => ({
-      slug: c.slug as WardrobeSlug,
-      name: { mn: c.nameMn, en: c.nameEn },
-      kicker: { mn: c.kickerMn ?? "", en: c.kickerEn ?? "" },
-      tagline: { mn: c.taglineMn ?? "", en: c.taglineEn ?? "" },
-      heroImage: c.heroImage,
-      productCount: products.filter((p) => p.wardrobe?.slug === c.slug).length,
-    }));
-
-  return { products, wardrobes, liveDrop: toStorefrontDrop(liveDrop), nextDrop: toStorefrontDrop(nextDrop) };
+  return { products: productRows.map(toStorefrontProduct), styles, liveDrop: toStorefrontDrop(liveDrop), nextDrop: toStorefrontDrop(nextDrop) };
 }
 
-// ---------------------------------------------------------------------------
-// Category / wardrobe scope
-// ---------------------------------------------------------------------------
-
-/**
- * Resolves `/category/[slug]`: a wardrobe (collection) slug or a product-type
- * category slug (parents include their children). Returns null when unknown.
- */
-export async function getCatalogScope(slug: string): Promise<CatalogScope | null> {
-  "use cache";
-  cacheLife("hours");
-  cacheTag(CATALOG_CACHE_TAG);
-
+/** Active styles in admin order, each with its active subcategories and visible-product counts. */
+async function loadActiveStyles(): Promise<StorefrontStyle[]> {
   const prisma = getPrismaClient();
-  const collection = await prisma.collection.findUnique({ where: { slug } });
-  if (collection && isWardrobeSlug(collection.slug)) {
-    return {
-      kind: "wardrobe",
-      slug: collection.slug,
-      name: { mn: collection.nameMn, en: collection.nameEn },
-      kicker: { mn: collection.kickerMn ?? "", en: collection.kickerEn ?? "" },
-      tagline: collection.taglineMn && collection.taglineEn ? { mn: collection.taglineMn, en: collection.taglineEn } : null,
-      heroImage: collection.heroImage,
-    };
-  }
-
-  const category = await prisma.category.findUnique({ where: { slug }, include: { parent: true } });
-  if (!category) return null;
-  return {
-    kind: "category",
-    slug: category.slug,
-    name: { mn: category.nameMn, en: category.nameEn },
-    kicker: category.parent ? { mn: category.parent.nameMn, en: category.parent.nameEn } : { mn: "Ангилал", en: "Category" },
-    tagline:
-      category.descriptionMn && category.descriptionEn ? { mn: category.descriptionMn, en: category.descriptionEn } : null,
-    heroImage: null,
-  };
-}
-
-/** Every slug that `/category/[slug]` can render (for the sitemap and static params). */
-export async function getCategorySlugs(): Promise<string[]> {
-  "use cache";
-  cacheLife("hours");
-  cacheTag(CATALOG_CACHE_TAG);
-  const prisma = getPrismaClient();
-  const [collections, categories] = await Promise.all([
-    prisma.collection.findMany({ select: { slug: true } }),
-    prisma.category.findMany({ select: { slug: true } }),
+  const [rows, counts] = await Promise.all([
+    prisma.styleCategory.findMany({
+      where: { isActive: true },
+      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+      include: { subcategories: { where: { isActive: true }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }] } },
+    }),
+    prisma.product.groupBy({ by: ["styleCategoryId", "subcategoryId"], where: visibleProduct, _count: { _all: true } }),
   ]);
-  return [...collections.map((c) => c.slug), ...categories.map((c) => c.slug)];
+  return rows.map((s) => ({
+    slug: s.slug,
+    name: s.name,
+    description: s.description,
+    imageUrl: s.imageUrl,
+    productCount: counts.filter((c) => c.styleCategoryId === s.id).reduce((n, c) => n + c._count._all, 0),
+    subcategories: s.subcategories.map((sub) => ({
+      slug: sub.slug,
+      name: sub.name,
+      productCount: counts.find((c) => c.styleCategoryId === s.id && c.subcategoryId === sub.id)?._count._all ?? 0,
+    })),
+  }));
+}
+
+/** Active styles for the shop navigation (cached). */
+export async function getActiveStyles(): Promise<StorefrontStyle[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CATALOG_CACHE_TAG);
+  return loadActiveStyles();
 }
 
 // ---------------------------------------------------------------------------
 // Listing: filters, sorting, pagination, facets
 // ---------------------------------------------------------------------------
 
-function scopeWhere(scope: ProductListParams["scope"]): Prisma.ProductWhereInput {
-  if (scope.kind === "wardrobe") return { collection: { slug: scope.slug } };
-  if (scope.kind === "category") {
-    return { category: { OR: [{ slug: scope.slug }, { parent: { slug: scope.slug } }] } };
+/**
+ * Style → gender → subcategory. With no style, products from every active style
+ * (and ones not yet given a style) are listed. "All" (unisex) pieces count as
+ * both men's and women's.
+ */
+function navigationWhere(params: Pick<ProductListParams, "style" | "gender" | "type">): Prisma.ProductWhereInput {
+  const where: Prisma.ProductWhereInput[] = [];
+  if (params.style) {
+    where.push({ styleCategory: { slug: params.style, isActive: true } });
+    if (params.type) where.push({ subcategory: { slug: params.type, isActive: true } });
+  } else {
+    where.push({ OR: [{ styleCategoryId: null }, { styleCategory: { isActive: true } }] });
   }
-  return {};
-}
-
-function departmentWhere(department: ProductListParams["department"]): Prisma.ProductWhereInput {
-  if (department === "accessories") return accessoryCategory;
-  if (department === "men") return { gender: { in: ["MEN", "UNISEX"] }, NOT: accessoryCategory };
-  if (department === "women") return { gender: { in: ["WOMEN", "UNISEX"] }, NOT: accessoryCategory };
-  return {};
+  if (params.gender === "men") where.push({ gender: { in: ["MEN", "UNISEX"] } });
+  if (params.gender === "women") where.push({ gender: { in: ["WOMEN", "UNISEX"] } });
+  return { AND: where };
 }
 
 const SORTS: Record<ProductListParams["sort"], Prisma.ProductOrderByWithRelationInput[]> = {
@@ -245,7 +202,7 @@ export async function listProducts(params: ProductListParams): Promise<ProductLi
 
   const prisma = getPrismaClient();
   const base: Prisma.ProductWhereInput = {
-    AND: [visibleProduct, scopeWhere(params.scope), departmentWhere(params.department)],
+    AND: [visibleProduct, navigationWhere(params)],
   };
 
   const variantFilter: Prisma.ProductVariantWhereInput = { isActive: true };
@@ -360,26 +317,22 @@ export async function getProductDetail(slug: string): Promise<ProductDetail | nu
   });
   if (!row) return null;
 
-  // Same wardrobe first, then same category, newest first; up to four pieces.
-  const relatedRows = await prisma.product.findMany({
-    where: {
-      ...visibleProduct,
-      id: { not: row.id },
-      OR: [
-        ...(row.collectionId ? [{ collectionId: row.collectionId }] : []),
-        { categoryId: row.categoryId },
-      ],
-    },
-    orderBy: [{ soldCount: "desc" }],
-    take: 8,
-    include: productInclude,
-  });
-  const related = [
-    ...relatedRows.filter((r) => r.collectionId && r.collectionId === row.collectionId),
-    ...relatedRows.filter((r) => !(r.collectionId && r.collectionId === row.collectionId)),
-  ]
-    .slice(0, 4)
-    .map(toStorefrontProduct);
+  // Same subcategory first, then the rest of the style, best sellers first; up to four.
+  const relatedRows = row.styleCategoryId
+    ? await prisma.product.findMany({
+        where: { ...visibleProduct, id: { not: row.id }, styleCategoryId: row.styleCategoryId },
+        orderBy: [{ soldCount: "desc" }],
+        take: 8,
+        include: productInclude,
+      })
+    : await prisma.product.findMany({
+        where: { ...visibleProduct, id: { not: row.id } },
+        orderBy: [{ soldCount: "desc" }],
+        take: 4,
+        include: productInclude,
+      });
+  const sameType = (r: (typeof relatedRows)[number]) => r.subcategoryId !== null && r.subcategoryId === row.subcategoryId;
+  const related = [...relatedRows.filter(sameType), ...relatedRows.filter((r) => !sameType(r))].slice(0, 4).map(toStorefrontProduct);
 
   return {
     product: toStorefrontProduct(row),
@@ -415,8 +368,8 @@ export async function getProductSlugs(): Promise<string[]> {
 
 /**
  * Typo-tolerant search over English and Mongolian names (pg_trgm word
- * similarity), plus substring matches on names, descriptions, wardrobe,
- * category and colour names. Best matches first.
+ * similarity), plus substring matches on names, descriptions, style,
+ * subcategory and colour names. Best matches first.
  */
 export async function searchProducts(query: string, limit = 24): Promise<StorefrontProduct[]> {
   "use cache";
@@ -434,8 +387,7 @@ export async function searchProducts(query: string, limit = 24): Promise<Storefr
              word_similarity(${q}, p."nameEn"),
              word_similarity(${q}, p."nameMn"),
              CASE WHEN p."nameEn" ILIKE ${like} OR p."nameMn" ILIKE ${like} THEN 1 ELSE 0 END,
-             CASE WHEN c."nameEn" ILIKE ${like} OR c."nameMn" ILIKE ${like}
-                    OR col."nameEn" ILIKE ${like} OR col."nameMn" ILIKE ${like} THEN 0.6 ELSE 0 END,
+             CASE WHEN st.name ILIKE ${like} OR sc.name ILIKE ${like} THEN 0.6 ELSE 0 END,
              CASE WHEN EXISTS (
                SELECT 1 FROM "ProductColor" pc
                WHERE pc."productId" = p.id AND (pc."nameEn" ILIKE ${like} OR pc."nameMn" ILIKE ${like})
@@ -443,8 +395,8 @@ export async function searchProducts(query: string, limit = 24): Promise<Storefr
              CASE WHEN p."descriptionEn" ILIKE ${like} OR p."descriptionMn" ILIKE ${like} THEN 0.4 ELSE 0 END
            )::float AS score
     FROM "Product" p
-    JOIN "Category" c ON c.id = p."categoryId"
-    LEFT JOIN "Collection" col ON col.id = p."collectionId"
+    LEFT JOIN "StyleCategory" st ON st.id = p."styleCategoryId" AND st."isActive"
+    LEFT JOIN "ProductSubcategory" sc ON sc.id = p."subcategoryId" AND sc."isActive"
     WHERE p.status = 'ACTIVE' AND p."publishedAt" IS NOT NULL
     ORDER BY score DESC, p."soldCount" DESC
     LIMIT ${limit}

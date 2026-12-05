@@ -17,8 +17,8 @@ export interface AdminProductRow {
   nameEn: string;
   nameMn: string;
   imageUrl: string | null;
-  wardrobe: string | null;
-  category: string;
+  style: string | null;
+  subcategory: string | null;
   priceMnt: number;
   status: "DRAFT" | "ACTIVE" | "ARCHIVED";
   availability: "READY_STOCK" | "PRE_ORDER";
@@ -58,8 +58,8 @@ export async function listAdminProducts(opts: {
       skip: (Math.max(1, opts.page) - 1) * ADMIN_PAGE_SIZE,
       take: ADMIN_PAGE_SIZE,
       include: {
-        collection: { select: { nameEn: true } },
-        category: { select: { nameEn: true } },
+        styleCategory: { select: { name: true } },
+        subcategory: { select: { name: true } },
         images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true } },
         variants: { where: { isActive: true }, select: { stock: true, lowStockThreshold: true } },
       },
@@ -76,8 +76,8 @@ export async function listAdminProducts(opts: {
       nameEn: p.nameEn,
       nameMn: p.nameMn,
       imageUrl: p.images[0]?.url ?? null,
-      wardrobe: p.collection?.nameEn ?? null,
-      category: p.category.nameEn,
+      style: p.styleCategory?.name ?? null,
+      subcategory: p.subcategory?.name ?? null,
       priceMnt: p.priceMnt,
       status: p.status,
       availability: p.availability,
@@ -95,25 +95,28 @@ export async function listAdminProducts(opts: {
 // ---------------------------------------------------------------------------
 
 export interface AdminProductOptions {
-  categories: { id: string; label: string }[];
-  collections: { id: string; label: string }[];
+  /** Every style (hidden ones marked), each with its own subcategories. */
+  styles: { id: string; label: string; subcategories: { id: string; label: string }[] }[];
   drops: { id: string; label: string }[];
   tags: { id: string; label: string }[];
 }
 
 export async function getAdminProductOptions(): Promise<AdminProductOptions> {
   const prisma = getPrismaClient();
-  const [categories, collections, drops, tags] = await Promise.all([
-    prisma.category.findMany({ orderBy: [{ parentId: "asc" }, { sortOrder: "asc" }], include: { parent: true } }),
-    prisma.collection.findMany({ orderBy: { sortOrder: "asc" } }),
+  const [styles, drops, tags] = await Promise.all([
+    prisma.styleCategory.findMany({
+      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+      include: { subcategories: { orderBy: [{ sortOrder: "asc" }, { name: "asc" }] } },
+    }),
     prisma.drop.findMany({ orderBy: { number: "desc" } }),
     prisma.tag.findMany({ orderBy: { nameEn: "asc" } }),
   ]);
   return {
-    categories: categories
-      .map((c) => ({ id: c.id, label: c.parent ? `${c.parent.nameEn} › ${c.nameEn}` : c.nameEn }))
-      .sort((a, b) => a.label.localeCompare(b.label)),
-    collections: collections.map((c) => ({ id: c.id, label: c.nameEn })),
+    styles: styles.map((s) => ({
+      id: s.id,
+      label: s.isActive ? s.name : `${s.name} (hidden)`,
+      subcategories: s.subcategories.map((c) => ({ id: c.id, label: c.isActive ? c.name : `${c.name} (hidden)` })),
+    })),
     drops: drops.map((d) => ({ id: d.id, label: `Drop ${String(d.number).padStart(3, "0")} — ${d.nameEn} (${d.status.toLowerCase()})` })),
     tags: tags.map((t) => ({ id: t.id, label: t.nameEn })),
   };
@@ -158,8 +161,8 @@ export async function getAdminProductInput(id: string): Promise<AdminProductInpu
     gender: p.gender,
     isNew: p.isNew,
     isFeatured: p.isFeatured,
-    categoryId: p.categoryId,
-    collectionId: p.collectionId,
+    styleCategoryId: p.styleCategoryId,
+    subcategoryId: p.subcategoryId,
     dropId: p.dropId,
     tagIds: p.tags.map((t) => t.id),
     specs,
@@ -201,6 +204,15 @@ export async function saveAdminProduct(
         : null;
       if (input.id && !existing) throw new NotFoundError("Product not found");
 
+      if (input.styleCategoryId) {
+        const style = await tx.styleCategory.findUnique({ where: { id: input.styleCategoryId }, select: { id: true } });
+        if (!style) throw new ConflictError("style_missing");
+      }
+      if (input.subcategoryId) {
+        const sub = await tx.productSubcategory.findUnique({ where: { id: input.subcategoryId }, select: { styleCategoryId: true } });
+        if (!sub || sub.styleCategoryId !== input.styleCategoryId) throw new ConflictError("subcategory_mismatch");
+      }
+
       const data = {
         nameEn: input.nameEn,
         nameMn: input.nameMn,
@@ -218,8 +230,8 @@ export async function saveAdminProduct(
         isNew: input.isNew,
         isFeatured: input.isFeatured,
         specs: input.specs,
-        categoryId: input.categoryId,
-        collectionId: input.collectionId,
+        styleCategoryId: input.styleCategoryId,
+        subcategoryId: input.subcategoryId,
         dropId: input.dropId,
         // First activation stamps the publish date (drives "newest" sorting).
         publishedAt: existing?.publishedAt ?? (input.status === "ACTIVE" ? new Date() : null),

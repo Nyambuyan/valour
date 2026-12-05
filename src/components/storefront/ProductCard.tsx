@@ -6,7 +6,7 @@ import { useState } from "react";
 import { PRODUCT_COPY } from "@/config";
 import { cn, formatMnt } from "@/lib/utils";
 import type { StorefrontProduct } from "@/types";
-import { badgeLabel, departmentLabel, isSoldOut, variantsForColor } from "./product-labels";
+import { badgeLabel, isSoldOut, productMeta, variantsForColor } from "./product-labels";
 import { useStorefront } from "./StorefrontProvider";
 import { useStoreActions } from "./useStoreActions";
 import { WishlistButton } from "./WishlistButton";
@@ -88,7 +88,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
         </div>
         <div className="crow2">
           <span className="mono muted">
-            {product.wardrobe ? t(product.wardrobe.name) : t(product.category.name)} · {t(departmentLabel(product))}
+            {productMeta(product, t)}
           </span>
           <span style={{ display: "flex", marginRight: -6 }}>
             {product.colors.map((c) => (

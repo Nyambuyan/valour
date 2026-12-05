@@ -79,8 +79,8 @@ export function BagDrawer() {
           <p className="serif" style={{ margin: 0, fontSize: 42, lineHeight: 1 }}>
             {t(BAG_COPY.emptyTitle)}
           </p>
-          <button type="button" className="btn" onClick={() => goToSection("drop")}>
-            <span>{t(HERO_COPY.shopDrop)}</span>
+          <button type="button" className="btn" onClick={() => goToSection("shop")}>
+            <span>{t(HERO_COPY.shopNow)}</span>
           </button>
         </div>
       ) : !cart ? (

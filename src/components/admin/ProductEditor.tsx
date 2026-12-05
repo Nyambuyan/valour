@@ -5,19 +5,16 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { deleteProductAction, saveProductAction } from "@/app/(admin)/admin/products/actions";
-import { shrinkForUpload } from "@/lib/images/shrink";
+import { SIGNED_OUT_EVENT, uploadAdminImage } from "@/lib/admin/upload-image";
 import { cn } from "@/lib/utils";
 import { adminProductSchema, type AdminProductInput } from "@/schemas/admin-product.schema";
 import type { AdminProductOptions } from "@/services/admin-product.service";
 import { toast } from "@/stores";
-import type { ApiResponse } from "@/types";
 
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
 
-/** Fired when an upload or save finds the admin signed out (e.g. 10 idle minutes). */
-const SIGNED_OUT_EVENT = "valour:admin-signed-out";
 
 const ERRORS: Record<string, string> = {
   required: "Required",
@@ -40,6 +37,9 @@ const ERRORS: Record<string, string> = {
   slug_taken: "Another product uses this URL",
   style_code_taken: "Another product uses this style code",
   invalid_image: "Image must be uploaded here",
+  style_required: "Choose a style first",
+  style_missing: "That style was deleted — choose another",
+  subcategory_mismatch: "Choose a type from this style",
 };
 
 const SIZE_PRESETS: { label: string; sizes: string[] }[] = [
@@ -75,8 +75,8 @@ function emptyProduct(): AdminProductInput {
     gender: "UNISEX",
     isNew: true,
     isFeatured: false,
-    categoryId: "",
-    collectionId: null,
+    styleCategoryId: null,
+    subcategoryId: null,
     dropId: null,
     tagIds: [],
     specs: [],
@@ -113,36 +113,12 @@ function ColorImages({ images, onChange, error }: { images: string[]; onChange: 
     if (!list.length) return;
     setUploading((n) => n + list.length);
     const urls: string[] = [];
-    for (const original of list) {
-      const file = original;
-      try {
-        const body = new FormData();
-        body.set("file", await shrinkForUpload(original));
-        const res = await fetch("/api/admin/uploads", { method: "POST", body });
-        if (res.status === 401 || res.status === 403) {
-          // Signed out while the form was open: say so once, keep the form as it is.
-          window.dispatchEvent(new Event(SIGNED_OUT_EVENT));
-          break;
-        }
-        if (res.status === 413) {
-          toast.error(`${file.name}: too large to upload — try a smaller photo`);
-          continue;
-        }
-        const json = (await res.json()) as ApiResponse<{ url: string }>;
-        if (json.success) urls.push(json.data.url);
-        else
-          toast.error(
-            json.error.message === "unsupported_type"
-              ? `${file.name}: use JPG, PNG, WebP or AVIF`
-              : json.error.message === "file_too_large"
-                ? `${file.name}: larger than 8 MB`
-                : `${file.name}: ${json.error.message}`,
-          );
-      } catch {
-        toast.error(`${file.name}: upload failed`);
-      } finally {
-        setUploading((n) => n - 1);
-      }
+    for (const file of list) {
+      const result = await uploadAdminImage(file);
+      setUploading((n) => n - 1);
+      if (result.ok) urls.push(result.url);
+      else if (result.reason === "signed_out") break; // keep the form as it is
+      else toast.error(result.message);
     }
     // Anything not uploaded (after a sign-out) is no longer "uploading".
     setUploading(0);
@@ -238,6 +214,7 @@ export function ProductEditor({ initial, options }: { initial: AdminProductInput
     setDirty(true);
   };
   const err = (path: string) => errors[path];
+  const selectedStyle = options.styles.find((o) => o.id === p.styleCategoryId) ?? null;
 
   const updateColor = (i: number, patch: Partial<ColorDraft>) => {
     setColors((prev) => prev.map((c, idx) => (idx === i ? { ...c, ...patch } : c)));
@@ -659,24 +636,51 @@ export function ProductEditor({ initial, options }: { initial: AdminProductInput
           <section className="adm-card">
             <h2 className="cap">Organise</h2>
             <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-              <Field label="Category" error={err("categoryId")}>
-                <select className="adm-select" value={p.categoryId} aria-invalid={!!err("categoryId")} onChange={(e) => set("categoryId", e.target.value)}>
-                  <option value="">Choose…</option>
-                  {options.categories.map((o) => (
+              {options.styles.length === 0 ? (
+                <p className="mono muted" style={{ margin: 0 }}>
+                  No styles yet — add them under <a className="lnk" href="/admin/styles">Styles</a>.
+                </p>
+              ) : null}
+              <Field label="Style" error={err("styleCategoryId")}>
+                <select
+                  className="adm-select"
+                  value={p.styleCategoryId ?? ""}
+                  aria-invalid={!!err("styleCategoryId")}
+                  onChange={(e) => {
+                    // A type belongs to one style, so changing style clears it.
+                    set("styleCategoryId", e.target.value || null);
+                    set("subcategoryId", null);
+                  }}
+                >
+                  <option value="">None</option>
+                  {options.styles.map((o) => (
                     <option key={o.id} value={o.id}>
                       {o.label}
                     </option>
                   ))}
                 </select>
               </Field>
-              <Field label="Wardrobe">
-                <select className="adm-select" value={p.collectionId ?? ""} onChange={(e) => set("collectionId", e.target.value || null)}>
-                  <option value="">None</option>
-                  {options.collections.map((o) => (
+              <Field label="Type (subcategory)" error={err("subcategoryId")}>
+                <select
+                  className="adm-select"
+                  value={p.subcategoryId ?? ""}
+                  aria-invalid={!!err("subcategoryId")}
+                  disabled={!selectedStyle}
+                  onChange={(e) => set("subcategoryId", e.target.value || null)}
+                >
+                  <option value="">{selectedStyle ? "None" : "Choose a style first"}</option>
+                  {selectedStyle?.subcategories.map((o) => (
                     <option key={o.id} value={o.id}>
                       {o.label}
                     </option>
                   ))}
+                </select>
+              </Field>
+              <Field label="Men / Women">
+                <select className="adm-select" value={p.gender} onChange={(e) => set("gender", e.target.value as AdminProductInput["gender"])}>
+                  <option value="UNISEX">All (shows under Men and Women)</option>
+                  <option value="MEN">Men</option>
+                  <option value="WOMEN">Women</option>
                 </select>
               </Field>
               <Field label="Drop">
@@ -687,13 +691,6 @@ export function ProductEditor({ initial, options }: { initial: AdminProductInput
                       {o.label}
                     </option>
                   ))}
-                </select>
-              </Field>
-              <Field label="Cut for">
-                <select className="adm-select" value={p.gender} onChange={(e) => set("gender", e.target.value as AdminProductInput["gender"])}>
-                  <option value="UNISEX">Unisex</option>
-                  <option value="MEN">Men</option>
-                  <option value="WOMEN">Women</option>
                 </select>
               </Field>
               <label className="adm-check">

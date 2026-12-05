@@ -70,8 +70,8 @@ describe("adminProductSchema", () => {
     gender: "UNISEX",
     isNew: false,
     isFeatured: false,
-    categoryId: "ckv9q1x9c0000qz8h4d1x2y3z",
-    collectionId: null,
+    styleCategoryId: "ckv9q1x9c0000qz8h4d1x2y3z",
+    subcategoryId: null,
     dropId: null,
     tagIds: [],
     specs: [],
@@ -82,6 +82,13 @@ describe("adminProductSchema", () => {
 
   it("accepts a well-formed product", () => {
     expect(adminProductSchema.safeParse(valid).success).toBe(true);
+  });
+
+  it("needs a style before a type", () => {
+    expect(firstError(adminProductSchema.safeParse({ ...valid, styleCategoryId: null, subcategoryId: "ckv9q1x9c0000qz8h4d1x2y3z" }))).toEqual({
+      path: "subcategoryId",
+      message: "style_required",
+    });
   });
 
   it("rejects a compare-at price that isn't higher", () => {

@@ -7,7 +7,7 @@ import { PDP_COPY, PRODUCT_COPY } from "@/config";
 import { cn, formatMnt } from "@/lib/utils";
 import { useRecentlyViewedStore, useUiStore } from "@/stores";
 import type { StorefrontProduct } from "@/types";
-import { departmentLabel, variantsForColor } from "@/components/storefront/product-labels";
+import { productMeta, variantsForColor } from "@/components/storefront/product-labels";
 import { useStorefront } from "@/components/storefront/StorefrontProvider";
 import { useStoreActions } from "@/components/storefront/useStoreActions";
 import { WishlistButton } from "@/components/storefront/WishlistButton";
@@ -165,7 +165,7 @@ export function ProductPurchase({
 
       <div className="pinfo">
         <div className="mono muted">
-          {product.wardrobe ? t(product.wardrobe.name) : t(product.category.name)} — {t(departmentLabel(product))}
+          {productMeta(product, t)}
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", gap: 16, alignItems: "flex-start" }}>
           <h1 className="qname" style={{ fontSize: "clamp(26px, 2.6vw, 38px)" }}>

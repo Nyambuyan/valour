@@ -13,8 +13,7 @@ export type { SystemHealthReport } from "./health.service";
 export {
   CATALOG_CACHE_TAG,
   PRODUCT_PAGE_SIZE,
-  getCatalogScope,
-  getCategorySlugs,
+  getActiveStyles,
   getProductDetail,
   getProductSlugs,
   getStorefrontCatalog,
