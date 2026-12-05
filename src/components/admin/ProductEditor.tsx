@@ -258,9 +258,14 @@ export function ProductEditor({ initial, options }: { initial: AdminProductInput
     updateColor(i, { key: nextKey });
   };
 
+  // One box per text: whatever is written is used for both stored versions
+  // (the database still keeps an English and a Mongolian copy).
   const buildPayload = (): AdminProductInput => ({
     ...p,
-    colors: colors.map((c) => ({ id: c.id, key: c.key, nameEn: c.nameEn, nameMn: c.nameMn, hex: c.hex, images: c.images })),
+    nameMn: p.nameEn,
+    descriptionMn: p.descriptionEn,
+    specs: p.specs.map((row) => ({ ...row, labelMn: row.labelEn, valueMn: row.valueEn })),
+    colors: colors.map((c) => ({ id: c.id, key: c.key, nameEn: c.nameEn, nameMn: c.nameEn, hex: c.hex, images: c.images })),
     variants: colors.flatMap((c) =>
       p.sizes.map((size) => ({
         colorKey: c.key,
@@ -375,7 +380,7 @@ export function ProductEditor({ initial, options }: { initial: AdminProductInput
           <section className="adm-card">
             <h2 className="cap">Basics</h2>
             <div className="adm-grid">
-              <Field label="Name (English)" error={err("nameEn")}>
+              <Field label="Name" error={err("nameEn")}>
                 <input
                   className="adm-input"
                   value={p.nameEn}
@@ -386,14 +391,8 @@ export function ProductEditor({ initial, options }: { initial: AdminProductInput
                   }}
                 />
               </Field>
-              <Field label="Name (Mongolian)" error={err("nameMn")}>
-                <input className="adm-input" value={p.nameMn} aria-invalid={!!err("nameMn")} onChange={(e) => set("nameMn", e.target.value)} />
-              </Field>
-              <Field label="Description (English)" error={err("descriptionEn")}>
+              <Field label="Description" error={err("descriptionEn")}>
                 <textarea className="adm-textarea" value={p.descriptionEn} aria-invalid={!!err("descriptionEn")} onChange={(e) => set("descriptionEn", e.target.value)} />
-              </Field>
-              <Field label="Description (Mongolian)" error={err("descriptionMn")}>
-                <textarea className="adm-textarea" value={p.descriptionMn} aria-invalid={!!err("descriptionMn")} onChange={(e) => set("descriptionMn", e.target.value)} />
               </Field>
               <Field label="URL — /products/…" error={err("slug")}>
                 <input
@@ -431,7 +430,7 @@ export function ProductEditor({ initial, options }: { initial: AdminProductInput
                     <span className="mono">Hex</span>
                     <input type="color" value={c.hex} onChange={(e) => updateColor(i, { hex: e.target.value.toUpperCase() })} aria-label="Swatch colour" />
                   </label>
-                  <Field label="Name (EN)" error={err(`colors.${i}.nameEn`)}>
+                  <Field label="Colour name" error={err(`colors.${i}.nameEn`)}>
                     <input
                       className="adm-input"
                       value={c.nameEn}
@@ -441,9 +440,6 @@ export function ProductEditor({ initial, options }: { initial: AdminProductInput
                         if (wasAuto) renameColorKey(i, slugify(e.target.value));
                       }}
                     />
-                  </Field>
-                  <Field label="Name (MN)" error={err(`colors.${i}.nameMn`)}>
-                    <input className="adm-input" value={c.nameMn} onChange={(e) => updateColor(i, { nameMn: e.target.value })} />
                   </Field>
                   <Field label="Key (SKU part)" error={err(`colors.${i}.key`)}>
                     <input className="adm-input mono" value={c.key} onChange={(e) => renameColorKey(i, slugify(e.target.value))} />
@@ -575,9 +571,9 @@ export function ProductEditor({ initial, options }: { initial: AdminProductInput
             <h2 className="cap">Details shown on the product page</h2>
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               {p.specs.map((s, i) => (
-                <div key={i} className="adm-grid" style={{ gridTemplateColumns: "repeat(4, minmax(0, 1fr)) auto", alignItems: "end" }}>
-                  {(["labelEn", "labelMn", "valueEn", "valueMn"] as const).map((k) => (
-                    <Field key={k} label={{ labelEn: "Label EN", labelMn: "Label MN", valueEn: "Value EN", valueMn: "Value MN" }[k]} error={err(`specs.${i}.${k}`)}>
+                <div key={i} className="adm-grid" style={{ gridTemplateColumns: "minmax(0, 1fr) minmax(0, 2fr) auto", alignItems: "end" }}>
+                  {(["labelEn", "valueEn"] as const).map((k) => (
+                    <Field key={k} label={{ labelEn: "Label (e.g. Material)", valueEn: "Value (e.g. 100% wool)" }[k]} error={err(`specs.${i}.${k}`)}>
                       <input
                         className="adm-input"
                         value={s[k]}

@@ -32,10 +32,8 @@ test("an admin can create, publish, see on the store, and delete a product", asy
 
   await signIn(page, ADMIN, "/admin/products/new");
 
-  await page.getByLabel("Name (English)").fill(name);
-  await page.getByLabel("Name (Mongolian)").fill(`Туршилтын ороолт ${stamp}`);
-  await page.getByLabel("Description (English)").fill("Created by the end-to-end suite.");
-  await page.getByLabel("Description (Mongolian)").fill("Автомат тестээр үүсгэсэн.");
+  await page.getByLabel("Name", { exact: true }).fill(name);
+  await page.getByLabel("Description", { exact: true }).fill("Created by the end-to-end suite.");
   await expect(page.getByLabel("URL — /products/…")).toHaveValue(slug);
   await page.getByLabel("Style code").fill(`vlr-e2e${stamp}`);
   await expect(page.getByLabel("Style code")).toHaveValue(`VLR-E2E${stamp}`);
@@ -45,8 +43,7 @@ test("an admin can create, publish, see on the store, and delete a product", asy
 
   await page.getByRole("button", { name: "One size" }).click();
   await page.getByRole("button", { name: "+ Add colour" }).click();
-  await page.getByLabel("Name (EN)").fill("Rust");
-  await page.getByLabel("Name (MN)").fill("Зэв улаан");
+  await page.getByLabel("Colour name").fill("Rust");
   await expect(page.getByLabel("Key (SKU part)")).toHaveValue("rust");
 
   await page.locator('.adm-color input[type="file"]').setInputFiles({ name: "scarf.png", mimeType: "image/png", buffer: pngBytes() });
