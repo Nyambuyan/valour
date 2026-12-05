@@ -38,8 +38,9 @@ test("an admin can create, publish, see on the store, and delete a product", asy
   await page.getByLabel("Style code").fill(`vlr-e2e${stamp}`);
   await expect(page.getByLabel("Style code")).toHaveValue(`VLR-E2E${stamp}`);
   await page.getByLabel("Price (₮)").fill("119000");
-  await page.getByLabel("Category").selectOption({ label: "Accessories › Headwear" });
-  await page.getByLabel("Wardrobe").selectOption({ label: "Old Money" });
+  await page.getByRole("combobox", { name: "Style", exact: true }).selectOption({ label: "Old Money" });
+  await page.getByLabel("Type (subcategory)").selectOption({ label: "Knitwear" });
+  await page.getByLabel("Men / Women").selectOption("WOMEN");
 
   await page.getByRole("button", { name: "One size" }).click();
   await page.getByRole("button", { name: "+ Add colour" }).click();
@@ -60,8 +61,10 @@ test("an admin can create, publish, see on the store, and delete a product", asy
   await page.goto(`/products/${slug}`);
   await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
   await expect(page.locator(".pinfo")).toContainText("119,000₮");
-  await page.goto("/category/old-money");
+  await page.goto("/products?style=old-money&gender=women&type=knitwear");
   await expect(page.getByRole("link", { name }).first()).toBeVisible();
+  await page.goto("/products?style=old-money&gender=men");
+  await expect(page.getByRole("link", { name })).toHaveCount(0);
 
   // Delete it again.
   await page.goto("/admin/products");
@@ -81,4 +84,46 @@ test("the editor blocks saving an incomplete product", async ({ page }) => {
   await expect(page.locator(".vtoast")).toContainText("Fix the highlighted fields");
   await expect(page.locator(".adm-err").first()).toBeVisible();
   await expect(page).toHaveURL(/\/admin\/products\/new$/);
+});
+
+test("an admin manages styles and types, and the shop navigation follows", async ({ page }) => {
+  const stamp = Date.now().toString().slice(-6);
+  const styleName = `Coast ${stamp}`;
+
+  await signIn(page, ADMIN, "/admin/styles");
+  await page.getByRole("button", { name: "+ New style" }).click();
+  await page.getByLabel("Name (e.g. Old Money)").fill(styleName);
+  await expect(page.getByLabel("URL — /products?style=…")).toHaveValue(`coast-${stamp}`);
+  await page.getByRole("button", { name: "Add style" }).click();
+
+  const card = page.locator(".adm-style").filter({ hasText: styleName });
+  await expect(card).toBeVisible();
+  await card.getByLabel("New type name").fill("Linen Shirt");
+  await card.getByRole("button", { name: "Add type" }).click();
+  await expect(card.locator(".adm-sub-name")).toContainText("Linen Shirt");
+
+  // New styles go last; moving up swaps it with the one above.
+  const styles = page.locator(".adm-style");
+  const count = await styles.count();
+  await expect(styles.nth(count - 1)).toContainText(styleName);
+  await card.locator(".adm-style-head").getByRole("button", { name: "Move up" }).click();
+  await expect(styles.nth(count - 2)).toContainText(styleName);
+
+  await page.goto(`/products?style=coast-${stamp}`);
+  await expect(page.locator(".snav-title")).toHaveText(styleName);
+  await expect(page.getByRole("group", { name: "Product type" }).getByRole("button", { name: "Linen Shirt" })).toBeVisible();
+  await expect(page.getByText("Nothing matches those filters.")).toBeVisible();
+
+  // Hidden styles leave the shop navigation.
+  await page.goto("/admin/styles");
+  await card.locator(".adm-style-head").getByRole("button", { name: "Hide", exact: true }).click();
+  await expect(card).toContainText("Hidden");
+  await page.goto("/products");
+  await expect(page.getByRole("group", { name: "Style category" }).getByRole("button", { name: styleName })).toHaveCount(0);
+
+  // Delete it again.
+  await page.goto("/admin/styles");
+  page.once("dialog", (dialog) => dialog.accept());
+  await card.locator(".adm-style-head").getByRole("button", { name: "Delete" }).click();
+  await expect(card).toHaveCount(0);
 });

@@ -31,61 +31,46 @@ export const HERO_COPY = {
     "Built for the mountain, worn in the city.",
     "Ууланд зориулж бүтээсэн, хотод өмсөхөд төгс.",
   ),
-  shopDrop: t("Shop the drop", "Drop-ийг үзэх"),
+  shopNow: t("Shop now", "Худалдан авах"),
   explore: t("Explore the store", "Дэлгүүрээр аялах"),
   locationLine1: t("Ulaanbaatar, MN", "Улаанбаатар, MN"),
   locationLine2: t("Alt. 1,350 m", "Өндөр 1,350 м"),
-  styles: t("Gorpcore · Old Money · Street", "Gorpcore · Old Money · Street"),
 } satisfies Copy;
 
-export const DROP_COPY = {
-  eyebrow: t("(01) — New drop", "(01) — Шинэ drop"),
-  viewAll: t("View the full store", "Бүх барааг үзэх"),
-  nextDrop: t("Next drop", "Дараагийн drop"),
-  timerLabel: t("Time until the next drop", "Дараагийн drop хүртэлх хугацаа"),
-  days: t("Days", "Өдөр"),
-  hours: t("Hrs", "Цаг"),
-  minutes: t("Min", "Мин"),
-  seconds: t("Sec", "Сек"),
-  isLive: t("is live", "худалдаанд гарлаа"),
-} satisfies Copy;
-
-export const WARDROBE_COPY = {
-  eyebrow: t("(02) — The wardrobes", "(02) — Хувцасны шүүгээ"),
-  titleA: t("Three ways to dress.", "Хувцаслах гурван арга."),
+export const STYLE_TILES_COPY = {
+  eyebrow: t("(01) — Shop by style", "(01) — Хэв маягаар"),
+  titleA: t("Many ways to dress.", "Хувцаслах олон арга."),
   titleB: t("One name.", "Нэг нэр."),
   body: t(
-    "Shop by the way you dress. Every wardrobe carries men’s, women’s and accessories — edited into small drops, not endless racks.",
-    "Өөрийн хувцаслалтын хэв маягаар сонгоорой. Шүүгээ бүрт эрэгтэй, эмэгтэй хувцас болон дагалдах хэрэгсэл бий — эцэс төгсгөлгүй тавиур биш, цөөн тоотой drop болгон шигшсэн.",
+    "Shop by the way you dress. Every style carries men’s and women’s pieces — edited down, not endless racks.",
+    "Өөрийн хувцаслалтын хэв маягаар сонгоорой.",
   ),
   pieces: t("pieces", "бараа"),
   men: t("Men", "Эрэгтэй"),
   women: t("Women", "Эмэгтэй"),
-  accessories: t("Accessories", "Дагалдах"),
 } satisfies Copy;
 
 export const STORE_COPY = {
-  eyebrow: t("(03) — The store", "(03) — Дэлгүүр"),
+  eyebrow: t("(02) — The store", "(02) — Дэлгүүр"),
   title: t("The Store", "Дэлгүүр"),
-  wardrobeGroup: t("Wardrobe", "Шүүгээ"),
-  departmentGroup: t("Department", "Хэсэг"),
+  styleGroup: t("Style", "Хэв маяг"),
+  genderGroup: t("Men or women", "Хүйс"),
   all: t("All", "Бүгд"),
   men: t("Men", "Эрэгтэй"),
   women: t("Women", "Эмэгтэй"),
-  accessories: t("Accessories", "Дагалдах"),
   emptyTitle: t("Nothing here yet.", "Одоохондоо бараа алга."),
   emptyBody: t("The next drop lands", "Дараагийн drop ирэх өдөр"),
 } satisfies Copy;
 
 export const ABOUT_COPY = {
-  eyebrow: t("(04) — About the store", "(04) — Бидний тухай"),
+  eyebrow: t("(03) — About the store", "(03) — Бидний тухай"),
   title: t(
     "Valour is an Ulaanbaatar store for people who dress with intent.",
     "Valour бол зорилготойгоор хувцасладаг хүмүүст зориулсан Улаанбаатарын дэлгүүр.",
   ),
   titleEm: t("Courage, worn well.", "Зориг, зөв өмсөхөд."),
   body1: t(
-    "We curate three wardrobes under one name — technical pieces for the mountain, timeless pieces for the table, and street pieces for everything in between. For men and women, in small drops.",
+    "We curate a handful of styles under one name — each edited down to pieces we’d wear ourselves. For men and women, in small drops.",
     "Бид нэг нэрийн дор гурван шүүгээг бүрдүүлдэг — уулын техникийн хувцас, ширээний ард өмсөх цаг үеэс үл хамаарах хувцас, тэдгээрийн хооронд бүх зүйлд зориулсан гудамжны хувцас. Эрэгтэй, эмэгтэй хүнд, цөөн тоотой drop-оор.",
   ),
   body2: t(
@@ -110,7 +95,7 @@ export const ABOUT_COPY = {
 } satisfies Copy;
 
 export const FAQ_COPY = {
-  eyebrow: t("(05) — Terms & FAQ", "(05) — Нөхцөл ба түгээмэл асуулт"),
+  eyebrow: t("(04) — Terms & FAQ", "(04) — Нөхцөл ба түгээмэл асуулт"),
   preorderQ: t("When does a pre-order arrive?", "Урьдчилсан захиалга хэзээ ирэх вэ?"),
   preorderA: t(
     "Pre-orders arrive in 7–10 days. Ready-stock pieces are ready the next day.",
@@ -134,7 +119,7 @@ export const FAQ_COPY = {
 
 export const FOOTER_COPY = {
   shop: t("Shop", "Дэлгүүр"),
-  accessories: t("Accessories", "Дагалдах хэрэгсэл"),
+  shopAll: t("Shop all", "Бүх бараа"),
   help: t("Help", "Тусламж"),
   delivery: t("Delivery", "Хүргэлт"),
   preorderTerms: t("Pre-order terms", "Урьдчилсан захиалгын нөхцөл"),
@@ -144,15 +129,11 @@ export const FOOTER_COPY = {
 } satisfies Copy;
 
 export const MENU_COPY = {
-  newDrop: t("New Drop", "Шинэ Drop"),
-  accessories: t("Accessories", "Дагалдах"),
+  shopAll: t("Shop all", "Бүх бараа"),
   about: t("About", "Бидний тухай"),
   aboutCaption: t("About Valour", "Valour-ын тухай"),
   city: t("Ulaanbaatar", "Улаанбаатар"),
-  newPieces: t("new pieces", "шинэ бараа"),
   pieces: t("pieces", "бараа"),
-  timeless: t("Old Money — Timeless style", "Old Money — Мөнхийн хэв маяг"),
-  streetStyle: t("Street style", "Гудамжны хэв маяг"),
   mainNav: t("Main", "Үндсэн цэс"),
 } satisfies Copy;
 
@@ -229,8 +210,8 @@ export const LISTING_COPY = {
   allEyebrow: t("(—) The store", "(—) Дэлгүүр"),
   allTitle: t("Everything", "Бүх бараа"),
   allLede: t(
-    "Every piece across Gorpcore, Old Money and Street — ready stock and pre-order.",
-    "Gorpcore, Old Money, Street — бэлэн болон урьдчилсан захиалгын бүх бараа.",
+    "Every piece in the store — ready stock and pre-order.",
+    "Дэлгүүрийн бүх бараа — бэлэн болон урьдчилсан захиалга.",
   ),
   results: t("pieces", "бараа"),
   filters: t("Filters", "Шүүлтүүр"),
@@ -246,11 +227,14 @@ export const LISTING_COPY = {
   fourUp: t("4★ & up", "4★ ба дээш"),
   under: t("Under", "Доош"),
   over: t("and up", "ба дээш"),
-  department: t("Department", "Хэсэг"),
   all: t("All", "Бүгд"),
   men: t("Men", "Эрэгтэй"),
   women: t("Women", "Эмэгтэй"),
-  accessories: t("Accessories", "Дагалдах"),
+  styleLabel: t("Style category", "Загварын ангилал"),
+  allStyles: t("All styles", "Бүх загвар"),
+  genderLabel: t("Gender", "Хүйс"),
+  typeLabel: t("Product type", "Барааны төрөл"),
+  loading: t("Loading…", "Ачаалж байна…"),
   empty: t("Nothing matches those filters.", "Шүүлтүүрт тохирох бараа алга."),
   emptyHint: t("Try removing a filter or two.", "Нэг хоёр шүүлтүүр хасаад үзээрэй."),
   prev: t("Previous", "Өмнөх"),

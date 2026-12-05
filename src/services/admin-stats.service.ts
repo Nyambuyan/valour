@@ -84,7 +84,7 @@ export async function getSalesDashboard(r: DayRange) {
   const start = ubStart(r.from).toISOString().slice(0, 23);
   const end = ubStart(addDays(r.to, 1)).toISOString().slice(0, 23);
 
-  const [current, previous, daily, products, wardrobes] = await Promise.all([
+  const [current, previous, daily, products, styles] = await Promise.all([
     totals(r),
     totals(prev),
     prisma.$queryRaw<{ day: string; sales: bigint; orders: bigint }[]>`
@@ -102,14 +102,14 @@ export async function getSalesDashboard(r: DayRange) {
       GROUP BY i."productId", CASE WHEN i."productId" IS NULL THEN i."productName" END
       ORDER BY sales DESC LIMIT 8`,
     prisma.$queryRaw<{ name: string | null; sales: bigint; pieces: bigint }[]>`
-      SELECT c."nameEn" AS name, SUM(i."lineTotalMnt")::bigint AS sales, SUM(i.quantity)::bigint AS pieces
+      SELECT st.name AS name, SUM(i."lineTotalMnt")::bigint AS sales, SUM(i.quantity)::bigint AS pieces
       FROM "OrderItem" i
       JOIN "Order" o ON o.id = i."orderId"
       LEFT JOIN "Product" p ON p.id = i."productId"
-      LEFT JOIN "Collection" c ON c.id = p."collectionId"
+      LEFT JOIN "StyleCategory" st ON st.id = p."styleCategoryId"
       WHERE o."paidAt" >= ${start}::timestamp AND o."paidAt" < ${end}::timestamp
         AND o.status::text IN (${Prisma.join([...GOOD])})
-      GROUP BY c."nameEn" ORDER BY sales DESC`,
+      GROUP BY st.name ORDER BY sales DESC`,
   ]);
 
   // Every day in the range, zero-filled, so the chart has no gaps.
@@ -132,7 +132,7 @@ export async function getSalesDashboard(r: DayRange) {
     },
     days,
     topProducts: products.map((p) => ({ productId: p.productId, name: p.name, pieces: Number(p.pieces), salesMnt: Number(p.sales) })),
-    wardrobes: wardrobes.map((w) => ({ name: w.name ?? "No wardrobe", pieces: Number(w.pieces), salesMnt: Number(w.sales) })),
+    styles: styles.map((w) => ({ name: w.name ?? "No style", pieces: Number(w.pieces), salesMnt: Number(w.sales) })),
   };
 }
 export type SalesDashboard = Awaited<ReturnType<typeof getSalesDashboard>>;

@@ -45,7 +45,9 @@ export async function saveProductAction(raw: unknown): Promise<SaveProductResult
   } catch (error) {
     if (error instanceof AppError) {
       const [code] = error.message.split(":");
-      const field = code === "slug_taken" ? "slug" : code === "style_code_taken" ? "styleCode" : undefined;
+      const field = (
+        { slug_taken: "slug", style_code_taken: "styleCode", style_missing: "styleCategoryId", subcategory_mismatch: "subcategoryId" } as Record<string, string>
+      )[code];
       return { ok: false, error: error.message, fieldErrors: field ? { [field]: code } : undefined };
     }
     console.error("[admin] save product failed", error);

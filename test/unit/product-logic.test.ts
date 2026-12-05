@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   badgeLabel,
-  departmentLabel,
+  genderLabel,
   formatDropMoment,
   isSoldOut,
   matchesFilters,
+  productMeta,
   variantsForColor,
 } from "@/components/storefront/product-labels";
 import { formatMnt } from "@/lib/utils/currency";
@@ -23,10 +24,9 @@ function product(overrides: Partial<StorefrontProduct> = {}): StorefrontProduct 
     gender: "UNISEX",
     isNew: false,
     isFeatured: false,
-    isAccessory: false,
     inLiveDrop: false,
-    wardrobe: { slug: "street", name: { mn: "Стрит", en: "Street" } },
-    category: { slug: "tops", name: { mn: "Цамц", en: "Tops" } },
+    style: { slug: "street", name: "Street" },
+    subcategory: { slug: "tops", name: "Tops" },
     ratingAvg: 0,
     ratingCount: 0,
     colors: [],
@@ -66,27 +66,21 @@ describe("matchesFilters (home store grid)", () => {
   const unisex = product();
   const men = product({ gender: "MEN" });
   const women = product({ gender: "WOMEN" });
-  const bag = product({ isAccessory: true });
 
-  it("puts unisex pieces under both Men and Women", () => {
+  it("puts “All” pieces under both Men and Women", () => {
     expect(matchesFilters(unisex, "all", "men")).toBe(true);
     expect(matchesFilters(unisex, "all", "women")).toBe(true);
   });
 
-  it("keeps gendered pieces in their own department", () => {
+  it("keeps men's and women's pieces apart", () => {
     expect(matchesFilters(men, "all", "women")).toBe(false);
     expect(matchesFilters(women, "all", "men")).toBe(false);
   });
 
-  it("shows accessories only under Accessories", () => {
-    expect(matchesFilters(bag, "all", "accessories")).toBe(true);
-    expect(matchesFilters(bag, "all", "men")).toBe(false);
-    expect(matchesFilters(unisex, "all", "accessories")).toBe(false);
-  });
-
-  it("filters by wardrobe", () => {
+  it("filters by style", () => {
     expect(matchesFilters(unisex, "street", "all")).toBe(true);
     expect(matchesFilters(unisex, "gorpcore", "all")).toBe(false);
+    expect(matchesFilters(product({ style: null }), "street", "all")).toBe(false);
   });
 });
 
@@ -97,10 +91,15 @@ describe("product labels", () => {
     expect(badgeLabel(product())).toBeNull();
   });
 
-  it("labels accessories before gender", () => {
-    expect(departmentLabel(product({ isAccessory: true, gender: "MEN" })).en).toBe("Accessories");
-    expect(departmentLabel(product({ gender: "WOMEN" })).en).toBe("Women");
-    expect(departmentLabel(product()).en).toBe("Unisex");
+  it("labels gender, leaving “All” pieces unlabelled", () => {
+    expect(genderLabel(product({ gender: "WOMEN" }))?.en).toBe("Women");
+    expect(genderLabel(product())).toBeNull();
+  });
+
+  it("builds the card meta line from style, type and gender", () => {
+    const en = (text: { en: string }) => text.en;
+    expect(productMeta(product({ gender: "MEN" }), en)).toBe("Street · Tops · Men");
+    expect(productMeta(product({ style: null, subcategory: null }), en)).toBe("");
   });
 
   it("is sold out only when every variant is unavailable", () => {

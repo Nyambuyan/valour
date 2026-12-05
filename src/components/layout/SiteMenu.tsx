@@ -21,8 +21,6 @@ interface MenuEntry {
   go: () => void;
 }
 
-const pad = (n: number) => String(n).padStart(3, "0");
-
 /**
  * Full-screen menu that wipes down from the top. Hovering an entry swaps the
  * product preview on the right (desktop only).
@@ -46,49 +44,32 @@ export function SiteMenu() {
     return () => window.removeEventListener("keydown", onKey);
   }, [isOpen, setMenuOpen]);
 
-  const { products, wardrobes, liveDrop } = catalog;
-  const countWardrobe = (slug: string) => products.filter((p) => p.wardrobe?.slug === slug).length;
-  const accessoryCount = products.filter((p) => p.isAccessory).length;
-  const featured = products.filter((p) => p.inLiveDrop || p.isFeatured);
-
-  const wardrobeCaptions: Record<string, LocalizedText> = {
-    "old-money": MENU_COPY.timeless,
-    street: MENU_COPY.streetStyle,
-  };
+  const { products, styles } = catalog;
+  const firstImage = (list: typeof products) => list.find((p) => p.colors[0]?.imageUrl)?.colors[0]?.imageUrl ?? "";
 
   const entries: MenuEntry[] = [
     {
-      label: MENU_COPY.newDrop,
-      count: liveDrop ? pad(liveDrop.number) : "",
-      caption: liveDrop
-        ? { mn: `Drop ${pad(liveDrop.number)} — ${liveDrop.name.mn}`, en: `Drop ${pad(liveDrop.number)} — ${liveDrop.name.en}` }
-        : MENU_COPY.newDrop,
-      captionCount: `${featured.length} ${t(MENU_COPY.newPieces)}`,
-      preview: featured.find((p) => p.availability === "PRE_ORDER")?.colors[1]?.imageUrl ?? featured[0]?.colors[0]?.imageUrl ?? "",
-      go: () => goToSection("drop"),
+      label: MENU_COPY.shopAll,
+      count: `(${products.length})`,
+      caption: MENU_COPY.shopAll,
+      captionCount: `${products.length} ${t(MENU_COPY.pieces)}`,
+      preview: firstImage(products.filter((p) => p.isFeatured)) || firstImage(products),
+      go: () => goTo("/products"),
     },
-    ...wardrobes.map((w) => ({
-      label: w.name,
-      count: `(${countWardrobe(w.slug)})`,
-      caption: wardrobeCaptions[w.slug] ?? w.name,
-      captionCount: `${countWardrobe(w.slug)} ${t(MENU_COPY.pieces)}`,
-      preview: w.heroImage ?? "",
-      go: () => goTo(`/category/${w.slug}`),
+    ...styles.map((s) => ({
+      label: { en: s.name, mn: s.name },
+      count: `(${s.productCount})`,
+      caption: { en: s.name, mn: s.name },
+      captionCount: `${s.productCount} ${t(MENU_COPY.pieces)}`,
+      preview: s.imageUrl ?? firstImage(products.filter((p) => p.style?.slug === s.slug)),
+      go: () => goTo(`/products?style=${s.slug}`),
     })),
-    {
-      label: MENU_COPY.accessories,
-      count: `(${accessoryCount})`,
-      caption: MENU_COPY.accessories,
-      captionCount: `${accessoryCount} ${t(MENU_COPY.pieces)}`,
-      preview: products.find((p) => p.category.slug === "headwear")?.colors[1]?.imageUrl ?? "",
-      go: () => goTo("/category/accessories"),
-    },
     {
       label: MENU_COPY.about,
       count: "",
       caption: MENU_COPY.aboutCaption,
       captionCount: t(MENU_COPY.city),
-      preview: products.find((p) => p.slug === "boxy-logo-tee")?.colors[0]?.imageUrl ?? "",
+      preview: firstImage(products.slice(1)),
       go: () => goToSection("about"),
     },
   ];

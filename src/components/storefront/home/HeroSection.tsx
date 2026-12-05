@@ -40,7 +40,7 @@ export function HeroSection() {
         <br />
         {t(HERO_COPY.locationLine2)}
         <br />
-        {t(HERO_COPY.styles)}
+        {catalog.styles.map((s) => s.name).join(" · ")}
       </div>
       <div className="mono vt hide-m" style={{ left: 30 }}>
         FW —— 2026
@@ -69,8 +69,8 @@ export function HeroSection() {
           {t(HERO_COPY.tagline)}
         </p>
         <div className="in hctas" style={{ animationDelay: ".6s" }}>
-          <button type="button" className="btn" onClick={() => goToSection("drop")}>
-            <span>{t(HERO_COPY.shopDrop)}</span>
+          <button type="button" className="btn" onClick={() => goToSection("shop")}>
+            <span>{t(HERO_COPY.shopNow)}</span>
             <ArrowIcon />
           </button>
           <Link className="btn ghost" href="/products">

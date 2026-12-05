@@ -56,8 +56,10 @@ export const adminProductSchema = z
     gender: z.enum(["MEN", "WOMEN", "UNISEX"]),
     isNew: z.boolean(),
     isFeatured: z.boolean(),
-    categoryId: id,
-    collectionId: id.nullable(),
+    /** Main style (admin "Styles"); optional so a draft can be saved before styles exist. */
+    styleCategoryId: id.nullable(),
+    /** Product type within that style; must belong to it (checked on save). */
+    subcategoryId: id.nullable(),
     dropId: id.nullable(),
     tagIds: z.array(id).max(20),
     specs: z
@@ -73,6 +75,9 @@ export const adminProductSchema = z
     if (dup(p.colors.map((c) => c.key))) ctx.addIssue({ code: "custom", path: ["colors"], message: "duplicate_color" });
     if (p.compareAtPriceMnt !== null && p.compareAtPriceMnt <= p.priceMnt) {
       ctx.addIssue({ code: "custom", path: ["compareAtPriceMnt"], message: "compare_at_not_higher" });
+    }
+    if (p.subcategoryId && !p.styleCategoryId) {
+      ctx.addIssue({ code: "custom", path: ["subcategoryId"], message: "style_required" });
     }
     const keys = new Set(p.colors.map((c) => c.key));
     const sizes = new Set(p.sizes);

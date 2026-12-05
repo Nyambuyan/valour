@@ -121,7 +121,7 @@ export function SearchOverlay() {
                         <span className="cn" style={{ display: "block" }}>
                           {t(s.name)}
                         </span>
-                        {s.wardrobe ? <span className="mono muted">{t(s.wardrobe)}</span> : null}
+                        {s.style ? <span className="mono muted">{s.style}</span> : null}
                       </span>
                       <span className="price">{formatMnt(s.priceMnt)}</span>
                     </Link>

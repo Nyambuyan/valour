@@ -27,9 +27,8 @@ export type {
 } from "./domain.types";
 
 export type {
-  CatalogScope,
   ColorFacet,
-  DepartmentKey,
+  GenderFilter,
   ProductDetail,
   ProductListParams,
   ProductListResult,
@@ -41,9 +40,8 @@ export type {
   StorefrontColor,
   StorefrontDrop,
   StorefrontProduct,
+  StorefrontStyle,
   StorefrontVariant,
-  StorefrontWardrobe,
-  WardrobeSlug,
 } from "./catalog.types";
 
 export type { CartCouponState, PricedCart, PricedCartLine } from "./cart.types";

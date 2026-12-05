@@ -3,33 +3,34 @@
 import { STORE_COPY } from "@/config";
 import { cn } from "@/lib/utils";
 import { useUiStore } from "@/stores";
-import type { DepartmentFilter, WardrobeFilter } from "@/stores/ui.store";
+import type { GenderTab } from "@/stores/ui.store";
 import type { LocalizedText } from "@/types";
 import { ProductCard } from "../ProductCard";
 import { formatDropMoment, matchesFilters } from "../product-labels";
 import { useStorefront } from "../StorefrontProvider";
 
-const DEPARTMENTS: { key: DepartmentFilter; label: LocalizedText }[] = [
+const GENDERS: { key: GenderTab; label: LocalizedText }[] = [
   { key: "all", label: STORE_COPY.all },
   { key: "men", label: STORE_COPY.men },
   { key: "women", label: STORE_COPY.women },
-  { key: "accessories", label: STORE_COPY.accessories },
 ];
 
-/** (03) The store: wardrobe pill tabs + department underline tabs over a 4-up grid. */
+/** (02) The store: style pill tabs + men / women underline tabs over a 4-up grid. */
 export function StoreGrid() {
   const { t, catalog } = useStorefront();
-  const wardrobe = useUiStore((s) => s.wardrobeFilter);
-  const department = useUiStore((s) => s.departmentFilter);
+  const storedStyle = useUiStore((s) => s.styleFilter);
+  const gender = useUiStore((s) => s.genderFilter);
   const tick = useUiStore((s) => s.filterTick);
   const setFilters = useUiStore((s) => s.setFilters);
 
-  const wardrobeTabs: { key: WardrobeFilter; label: LocalizedText }[] = [
-    { key: "all", label: STORE_COPY.all },
-    ...catalog.wardrobes.map((w) => ({ key: w.slug, label: w.name })),
+  const styleTabs: { key: string; label: string }[] = [
+    { key: "all", label: t(STORE_COPY.all) },
+    ...catalog.styles.map((s) => ({ key: s.slug, label: s.name })),
   ];
-  const activeIndex = Math.max(0, wardrobeTabs.findIndex((tab) => tab.key === wardrobe));
-  const items = catalog.products.filter((p) => matchesFilters(p, wardrobe, department));
+  // A style hidden since it was picked falls back to "all".
+  const style = styleTabs.some((tab) => tab.key === storedStyle) ? storedStyle : "all";
+  const activeIndex = Math.max(0, styleTabs.findIndex((tab) => tab.key === style));
+  const items = catalog.products.filter((p) => matchesFilters(p, style, gender));
 
   return (
     <section id="shop" className="sec" style={{ paddingTop: 40 }}>
@@ -45,36 +46,36 @@ export function StoreGrid() {
             <div
               className="tabs"
               role="group"
-              aria-label={t(STORE_COPY.wardrobeGroup)}
-              style={{ gridTemplateColumns: `repeat(${wardrobeTabs.length}, minmax(0, 1fr))` }}
+              aria-label={t(STORE_COPY.styleGroup)}
+              style={{ gridTemplateColumns: `repeat(${styleTabs.length}, minmax(0, 1fr))` }}
             >
               <span
                 className="pill"
                 style={{
-                  width: `calc((100% - 8px) / ${wardrobeTabs.length})`,
+                  width: `calc((100% - 8px) / ${styleTabs.length})`,
                   transform: `translateX(${activeIndex * 100}%)`,
                 }}
               />
-              {wardrobeTabs.map((tab) => (
+              {styleTabs.map((tab) => (
                 <button
                   key={tab.key}
                   type="button"
-                  className={cn("tab", wardrobe === tab.key && "on")}
-                  aria-pressed={wardrobe === tab.key}
-                  onClick={() => setFilters({ wardrobe: tab.key })}
+                  className={cn("tab", style === tab.key && "on")}
+                  aria-pressed={style === tab.key}
+                  onClick={() => setFilters({ style: tab.key })}
                 >
-                  {t(tab.label)}
+                  {tab.label}
                 </button>
               ))}
             </div>
-            <div className="gfs" role="group" aria-label={t(STORE_COPY.departmentGroup)}>
-              {DEPARTMENTS.map((d) => (
+            <div className="gfs" role="group" aria-label={t(STORE_COPY.genderGroup)}>
+              {GENDERS.map((d) => (
                 <button
                   key={d.key}
                   type="button"
-                  className={cn("gf", department === d.key && "on")}
-                  aria-pressed={department === d.key}
-                  onClick={() => setFilters({ department: d.key })}
+                  className={cn("gf", gender === d.key && "on")}
+                  aria-pressed={gender === d.key}
+                  onClick={() => setFilters({ gender: d.key })}
                 >
                   {t(d.label)}
                 </button>

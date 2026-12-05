@@ -290,6 +290,43 @@ model Category {
 }
 
 /// Valour's three "wardrobes": Gorpcore, Old Money, Street.
+/// A shopping style shown as the shop's first navigation level (e.g. Old Money,
+/// Corporate, Street). Managed in admin; hidden from shoppers when inactive.
+model StyleCategory {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  description String?  @db.Text
+  imageUrl    String?
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  subcategories ProductSubcategory[]
+  products      Product[]
+
+  @@index([isActive, sortOrder])
+}
+
+/// A product type within one style (e.g. Old Money → Jacket). Each style has its own list.
+model ProductSubcategory {
+  id              String   @id @default(cuid())
+  styleCategoryId String
+  slug            String
+  name            String
+  sortOrder       Int      @default(0)
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  styleCategory StyleCategory @relation(fields: [styleCategoryId], references: [id], onDelete: Cascade)
+  products      Product[]
+
+  @@unique([styleCategoryId, slug])
+  @@index([styleCategoryId, isActive, sortOrder])
+}
+
 model Collection {
   id        String   @id @default(cuid())
   slug      String   @unique
@@ -363,15 +400,21 @@ model Product {
   createdAt          DateTime      @default(now())
   updatedAt          DateTime      @updatedAt
 
-  categoryId   String
-  collectionId String?
-  dropId       String?
-  brandId      String?
+  /// Legacy shared product type and wardrobe; replaced by style + subcategory.
+  categoryId      String?
+  collectionId    String?
+  /// Admin-managed style (e.g. Old Money) and that style's subcategory (e.g. Jacket).
+  styleCategoryId String?
+  subcategoryId   String?
+  dropId          String?
+  brandId         String?
 
-  category   Category    @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  collection Collection? @relation(fields: [collectionId], references: [id], onDelete: SetNull)
-  drop       Drop?       @relation(fields: [dropId], references: [id], onDelete: SetNull)
-  brand      Brand?      @relation(fields: [brandId], references: [id], onDelete: SetNull)
+  category      Category?           @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  collection    Collection?         @relation(fields: [collectionId], references: [id], onDelete: SetNull)
+  styleCategory StyleCategory?      @relation(fields: [styleCategoryId], references: [id], onDelete: SetNull)
+  subcategory   ProductSubcategory? @relation(fields: [subcategoryId], references: [id], onDelete: SetNull)
+  drop          Drop?               @relation(fields: [dropId], references: [id], onDelete: SetNull)
+  brand         Brand?              @relation(fields: [brandId], references: [id], onDelete: SetNull)
 
   colors     ProductColor[]
   images     ProductImage[]
@@ -383,6 +426,7 @@ model Product {
   @@index([status, publishedAt])
   @@index([categoryId])
   @@index([collectionId])
+  @@index([styleCategoryId, subcategoryId])
   @@index([dropId])
   @@index([gender])
   @@index([priceMnt])

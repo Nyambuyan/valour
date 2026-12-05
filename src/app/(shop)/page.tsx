@@ -1,24 +1,21 @@
 import { AboutSection } from "@/components/storefront/home/AboutSection";
-import { DropSection } from "@/components/storefront/home/DropSection";
 import { FaqSection } from "@/components/storefront/home/FaqSection";
 import { HeroSection } from "@/components/storefront/home/HeroSection";
 import { StoreGrid } from "@/components/storefront/home/StoreGrid";
 import { TypeMarquee } from "@/components/storefront/home/TypeMarquee";
-import { WardrobeTiles } from "@/components/storefront/home/WardrobeTiles";
+import { StyleTiles } from "@/components/storefront/home/StyleTiles";
 
 /**
  * Valour home — section order follows the design canvas:
- * hero → (01) drop → type band → (02) wardrobes → (03) store → (04) about →
- * (05) terms & FAQ.
+ * hero → type band → (01) styles → (02) store → (03) about → (04) terms & FAQ.
  * Catalogue data comes from the shop layout's StorefrontProvider.
  */
 export default function ShopHomePage() {
   return (
     <>
       <HeroSection />
-      <DropSection />
       <TypeMarquee />
-      <WardrobeTiles />
+      <StyleTiles />
       <StoreGrid />
       <AboutSection />
       <FaqSection />

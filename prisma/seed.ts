@@ -58,6 +58,8 @@ async function resetDatabase() {
     prisma.productColor.deleteMany(),
     prisma.product.deleteMany(),
     prisma.tag.deleteMany(),
+    prisma.productSubcategory.deleteMany(),
+    prisma.styleCategory.deleteMany(),
     prisma.category.updateMany({ data: { parentId: null } }),
     prisma.category.deleteMany(),
     prisma.collection.deleteMany(),
@@ -111,6 +113,26 @@ async function main() {
   const publishedAt = new Date("2026-11-14T12:00:00.000Z");
   const productIds = new Map<string, string>();
 
+  // Sample styles for local development and tests (the live store's styles are
+  // created in admin): one per old wardrobe, with a subcategory for each product
+  // type its products use.
+  const styleIds = new Map<string, string>();
+  const subcategoryIds = new Map<string, string>(); // "<style>|<category>"
+  for (const [ci, c] of SEED_COLLECTIONS.entries()) {
+    const style = await prisma.styleCategory.create({
+      data: { slug: c.slug, name: c.nameEn, description: c.taglineEn ?? null, imageUrl: c.heroImage ?? null, sortOrder: ci },
+    });
+    styleIds.set(c.slug, style.id);
+    const types = [...new Set(SEED_PRODUCTS.filter((p) => p.collection === c.slug).map((p) => p.category))];
+    for (const [ti, type] of types.entries()) {
+      const category = SEED_CATEGORIES.find((x) => x.slug === type)!;
+      const sub = await prisma.productSubcategory.create({
+        data: { styleCategoryId: style.id, slug: category.slug, name: category.nameEn, sortOrder: ti },
+      });
+      subcategoryIds.set(`${c.slug}|${type}`, sub.id);
+    }
+  }
+
   for (const [pi, p] of SEED_PRODUCTS.entries()) {
     const categoryId = categoryIds.get(p.category);
     if (!categoryId) throw new Error(`Unknown category ${p.category}`);
@@ -136,6 +158,8 @@ async function main() {
         publishedAt: new Date(publishedAt.getTime() - pi * 36e5),
         categoryId,
         collectionId: collectionIds.get(p.collection) ?? null,
+        styleCategoryId: styleIds.get(p.collection) ?? null,
+        subcategoryId: subcategoryIds.get(`${p.collection}|${p.category}`) ?? null,
         dropId: p.inDrop ? liveDrop.id : null,
         brandId: brand.id,
         tags: { connect: p.tags.map((slug) => ({ id: tagIds.get(slug)! })) },

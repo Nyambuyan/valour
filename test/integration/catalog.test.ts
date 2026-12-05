@@ -1,22 +1,21 @@
 import { describe, expect, it } from "vitest";
 import { parseListParams } from "@/lib/catalog/list-params";
 import {
-  getCatalogScope,
+  getActiveStyles,
   getProductDetail,
   getStorefrontCatalog,
   listProducts,
   searchProducts,
 } from "@/services/catalog.service";
 
-const list = (raw: Record<string, string>, scope: Parameters<typeof parseListParams>[1] = { kind: "all" }) =>
-  listProducts(parseListParams(raw, scope));
+const list = (raw: Record<string, string>) => listProducts(parseListParams(raw));
 const slugs = (items: { slug: string }[]) => items.map((p) => p.slug);
 
 describe("storefront catalogue (seeded)", () => {
-  it("loads all active products with wardrobes and drops", async () => {
+  it("loads all active products with styles and drops", async () => {
     const catalog = await getStorefrontCatalog();
     expect(catalog.products).toHaveLength(12);
-    expect(catalog.wardrobes.map((w) => [w.slug, w.productCount])).toEqual([
+    expect(catalog.styles.map((w) => [w.slug, w.productCount])).toEqual([
       ["gorpcore", 4],
       ["old-money", 4],
       ["street", 4],
@@ -27,21 +26,43 @@ describe("storefront catalogue (seeded)", () => {
 });
 
 describe("listProducts", () => {
-  it("scopes by wardrobe and by parent category (children included)", async () => {
-    expect((await list({}, { kind: "wardrobe", slug: "gorpcore" })).total).toBe(4);
-    expect(slugs((await list({}, { kind: "category", slug: "accessories" })).items).sort()).toEqual([
+  it("filters by style, then by that style's type", async () => {
+    expect((await list({ style: "gorpcore" })).total).toBe(4);
+    expect(slugs((await list({ style: "gorpcore", type: "outerwear" })).items).sort()).toEqual([
+      "alpine-shell-jacket",
+      "cropped-down-puffer",
+    ]);
+    // A type from another style matches nothing rather than leaking across styles.
+    expect((await list({ style: "gorpcore", type: "skirts" })).total).toBe(0);
+  });
+
+  it("treats “All” pieces as both men's and women's", async () => {
+    const men = slugs((await list({ gender: "men" })).items);
+    expect(men).toContain("heavyweight-hoodie"); // all
+    expect(men).toContain("trail-cargo-pant"); // men
+    expect(men).not.toContain("pleated-midi-skirt"); // women
+  });
+
+  it("combines style, gender and type", async () => {
+    expect(slugs((await list({ style: "street", gender: "women", type: "trousers" })).items)).toEqual(["baggy-denim"]);
+    expect(slugs((await list({ style: "street", gender: "men", type: "trousers" })).items)).toEqual([]);
+    expect(slugs((await list({ style: "old-money", gender: "women" })).items).sort()).toEqual([
+      "cable-knit-crewneck",
       "penny-loafer",
-      "ribbed-beanie",
-      "ripstop-sling-bag",
+      "pleated-midi-skirt",
     ]);
   });
 
-  it("treats unisex as men + women but keeps accessories separate", async () => {
-    const men = slugs((await list({ dept: "men" })).items);
-    expect(men).toContain("heavyweight-hoodie"); // unisex
-    expect(men).toContain("trail-cargo-pant"); // men
-    expect(men).not.toContain("pleated-midi-skirt"); // women
-    expect(men).not.toContain("ribbed-beanie"); // accessory
+  it("hides a hidden style's products from its own filter and keeps them in “All”", async () => {
+    const prisma = (await import("@/db")).getPrismaClient();
+    await prisma.styleCategory.update({ where: { slug: "street" }, data: { isActive: false } });
+    try {
+      // Read straight from the service (no cache in tests).
+      expect((await list({ style: "street" })).total).toBe(0);
+      expect((await getActiveStyles()).map((s) => s.slug)).toEqual(["gorpcore", "old-money"]);
+    } finally {
+      await prisma.styleCategory.update({ where: { slug: "street" }, data: { isActive: true } });
+    }
   });
 
   it("combines colour, price band and stock filters", async () => {
@@ -73,11 +94,17 @@ describe("listProducts", () => {
   });
 });
 
-describe("getCatalogScope", () => {
-  it("resolves wardrobes, categories and nothing else", async () => {
-    expect((await getCatalogScope("old-money"))?.kind).toBe("wardrobe");
-    expect((await getCatalogScope("outerwear"))?.kind).toBe("category");
-    expect(await getCatalogScope("does-not-exist")).toBeNull();
+describe("getActiveStyles", () => {
+  it("lists active styles in admin order with their types and counts", async () => {
+    const styles = await getActiveStyles();
+    expect(styles.map((s) => s.slug)).toEqual(["gorpcore", "old-money", "street"]);
+    const street = styles.find((s) => s.slug === "street")!;
+    expect(street.subcategories.map((c) => [c.slug, c.productCount])).toEqual(
+      expect.arrayContaining([
+        ["tops", 2],
+        ["trousers", 1],
+      ]),
+    );
   });
 });
 
@@ -107,7 +134,7 @@ describe("searchProducts", () => {
     expect((await searchProducts(q))[0]?.slug).toBe(slug);
   });
 
-  it("matches wardrobe names", async () => {
+  it("matches style names", async () => {
     expect(slugs(await searchProducts("old money")).sort()).toEqual([
       "cable-knit-crewneck",
       "penny-loafer",

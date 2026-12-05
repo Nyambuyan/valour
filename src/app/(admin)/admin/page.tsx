@@ -171,9 +171,9 @@ export default async function AdminDashboardPage({ searchParams }: PageProps<"/a
         </div>
         <div className="adm-card">
           <h3 className="cap" style={{ margin: "0 0 16px" }}>
-            By wardrobe
+            By style
           </h3>
-          <RankedBars empty="No sales in this period." rows={sales.wardrobes.map((w) => ({ key: w.name, label: w.name, pieces: w.pieces, salesMnt: w.salesMnt }))} />
+          <RankedBars empty="No sales in this period." rows={sales.styles.map((w) => ({ key: w.name, label: w.name, pieces: w.pieces, salesMnt: w.salesMnt }))} />
           <p className="mono muted" style={{ margin: "16px 0 0" }}>
             Item prices before order discounts and delivery.
           </p>

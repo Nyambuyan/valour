@@ -5,24 +5,46 @@ test.beforeEach(async ({ context, baseURL }) => {
   await useEnglish(context, baseURL!);
 });
 
-test("home page renders the live drop from the database", async ({ page }) => {
+test("home page renders styles from the database, without the old drop section", async ({ page }) => {
   await page.goto("/");
   // English only: no language switch, and the page says so.
   await expect(page.getByRole("group", { name: /language/i })).toHaveCount(0);
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.getByRole("heading", { level: 1, name: "Altitude" })).toBeVisible();
-  await expect(page.locator("#drop .card")).toHaveCount(4);
-  await expect(page.getByRole("timer", { name: "Time until the next drop" })).toBeVisible();
+  await expect(page.locator("#drop")).toHaveCount(0);
+  const tiles = page.locator("#styles .tile");
+  await expect(tiles.first()).toContainText("Gorpcore");
+  await expect(tiles.nth(1)).toContainText("Old Money");
+  await expect(tiles.nth(2)).toContainText("Street");
 });
 
-test("browse a category, filter, open a product and add it to the bag", async ({ page, isMobile }) => {
+test("shop navigation: style → gender → type, then add a product to the bag", async ({ page, isMobile }) => {
+  // Old wardrobe links still land on the right style.
   await page.goto("/category/gorpcore");
+  await expect(page).toHaveURL(/\/products\?style=gorpcore$/);
   await expect(page.getByRole("heading", { level: 1, name: "Gorpcore" })).toBeVisible();
   await expect(page.locator(".pgrid .card")).toHaveCount(4);
 
-  await page.getByRole("group", { name: "Department" }).getByRole("button", { name: "Men", exact: true }).click();
-  await expect(page).toHaveURL(/dept=men/);
-  await expect(page.locator(".pgrid .card")).toHaveCount(2);
+  const nav = page.locator(".snav");
+  await nav.getByRole("group", { name: "Style category" }).getByRole("button", { name: "Old Money" }).click();
+  await expect(page).toHaveURL(/style=old-money/);
+  await expect(page.locator(".snav-title")).toHaveText("Old Money");
+  await expect(page.locator(".pgrid .card")).toHaveCount(4);
+
+  await nav.getByRole("group", { name: "Gender" }).getByRole("button", { name: "Women" }).click();
+  await expect(page).toHaveURL(/style=old-money&gender=women/);
+  await expect(page.locator(".pgrid .card")).toHaveCount(3); // the skirt + two pieces for everyone
+
+  await nav.getByRole("group", { name: "Product type" }).getByRole("button", { name: "Skirts" }).click();
+  await expect(page).toHaveURL(/style=old-money&gender=women&type=skirts/);
+  await expect(page.locator(".pgrid .card")).toHaveCount(1);
+
+  // A type that matches nothing shows the empty state.
+  await page.goto("/products?style=old-money&gender=men&type=skirts");
+  await expect(page.getByText("Nothing matches those filters.")).toBeVisible();
+
+  await page.goto("/products?style=gorpcore&gender=men");
+  await expect(page.locator(".pgrid .card")).toHaveCount(3); // cargo pant + jacket and bag for everyone
 
   await page.locator(".pgrid .card").filter({ hasText: "Alpine Shell Jacket" }).getByRole("link", { name: "Alpine Shell Jacket" }).last().click();
   await expect(page).toHaveURL(/\/products\/alpine-shell-jacket/);
@@ -56,17 +78,18 @@ test("search tolerates typos and opens the product", async ({ page }) => {
   await expect(page).toHaveURL(/\/products\/heavyweight-hoodie/);
 });
 
-test("unknown products and categories show the not-found page", async ({ page }) => {
+test("unknown products show the not-found page; unknown styles fall back to everything", async ({ page }) => {
   await page.goto("/products/does-not-exist");
   await expect(page.getByText(/not found|could not be found/i).first()).toBeVisible();
-  await page.goto("/category/does-not-exist");
-  await expect(page.getByText(/not found|could not be found/i).first()).toBeVisible();
+  await page.goto("/products?style=does-not-exist");
+  await expect(page.getByRole("heading", { level: 1, name: "Everything" })).toBeVisible();
+  await expect(page.locator(".pgrid .card")).toHaveCount(12);
 });
 
 test("wishlist asks guests to sign in and brings them back", async ({ page }) => {
-  await page.goto("/category/street");
+  await page.goto("/products?style=street");
   await page.getByRole("button", { name: "Save to wishlist: Ribbed Beanie" }).click();
-  await expect(page).toHaveURL(/\/login\?callbackUrl=%2Fcategory%2Fstreet/);
+  await expect(page).toHaveURL(/\/login\?callbackUrl=%2Fproducts%3Fstyle%3Dstreet/);
 });
 
 test("footer: shop categories, help and contact; help opens the terms & FAQ", async ({ page }) => {
@@ -75,7 +98,7 @@ test("footer: shop categories, help and contact; help opens the terms & FAQ", as
   const columns = footer.locator(".fcols > div");
   await expect(columns).toHaveCount(3);
   await expect(columns.nth(0)).toContainText("Gorpcore");
-  await expect(columns.nth(0)).toContainText("Accessories");
+  await expect(columns.nth(0)).toContainText("Shop all");
   await expect(columns.nth(0)).not.toContainText("New drop");
   await expect(columns.nth(1)).not.toContainText("Size guide");
   await expect(columns.nth(2).getByRole("link", { name: "Instagram" })).toHaveAttribute("href", "https://www.instagram.com/valour.mn/");

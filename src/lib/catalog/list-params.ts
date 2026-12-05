@@ -1,16 +1,18 @@
-import type { DepartmentKey, ProductListParams, ProductSort } from "@/types";
+import type { GenderFilter, ProductListParams, ProductSort } from "@/types";
 
 /**
  * URL ⇄ listing-params codec shared by the server pages and the client filter bar.
  *
- *   ?dept=men&size=M,L&color=black&min=100000&max=300000&stock=1&rating=4&sort=price-asc&page=2
+ *   ?style=old-money&gender=men&type=jacket&size=M,L&color=black&min=100000&max=300000&stock=1&rating=4&sort=price-asc&page=2
  *
  * Everything is validated/whitelisted here so arbitrary query strings can never
  * reach the database layer as anything other than these typed values.
  */
 
 export const SORT_OPTIONS: readonly ProductSort[] = ["newest", "popular", "price-asc", "price-desc", "rating"];
-const DEPARTMENTS: readonly DepartmentKey[] = ["men", "women", "accessories"];
+const GENDERS: readonly GenderFilter[] = ["men", "women"];
+/** Style / subcategory addresses: lowercase letters, digits and hyphens. */
+const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const TOKEN = /^[A-Za-z0-9][A-Za-z0-9 _.-]{0,23}$/;
 const MAX_PRICE = 100_000_000;
 
@@ -33,15 +35,20 @@ function int(value: string | string[] | undefined, min: number, max: number): nu
   return n >= min && n <= max ? n : null;
 }
 
-export function parseListParams(
-  raw: RawParams,
-  scope: ProductListParams["scope"],
-): ProductListParams {
-  const dept = first(raw.dept);
+function slug(value: string | string[] | undefined): string | null {
+  const raw = first(value)?.toLowerCase();
+  return raw && raw.length <= 80 && SLUG.test(raw) ? raw : null;
+}
+
+export function parseListParams(raw: RawParams): ProductListParams {
+  const gender = first(raw.gender);
   const sort = first(raw.sort);
+  const style = slug(raw.style);
   return {
-    scope,
-    department: DEPARTMENTS.includes(dept as DepartmentKey) ? (dept as DepartmentKey) : null,
+    style,
+    gender: GENDERS.includes(gender as GenderFilter) ? (gender as GenderFilter) : null,
+    // A subcategory only means something inside a style.
+    type: style ? slug(raw.type) : null,
     sizes: list(raw.size),
     colors: list(raw.color).map((c) => c.toLowerCase()),
     minPrice: int(raw.min, 0, MAX_PRICE),
@@ -54,9 +61,11 @@ export function parseListParams(
 }
 
 /** Serialises params back to a query string (defaults omitted). */
-export function toSearchParams(params: Omit<ProductListParams, "scope">): URLSearchParams {
+export function toSearchParams(params: ProductListParams): URLSearchParams {
   const sp = new URLSearchParams();
-  if (params.department) sp.set("dept", params.department);
+  if (params.style) sp.set("style", params.style);
+  if (params.gender) sp.set("gender", params.gender);
+  if (params.style && params.type) sp.set("type", params.type);
   if (params.sizes.length) sp.set("size", params.sizes.join(","));
   if (params.colors.length) sp.set("color", params.colors.join(","));
   if (params.minPrice !== null) sp.set("min", String(params.minPrice));

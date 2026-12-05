@@ -67,7 +67,7 @@ export default async function AdminProductsPage({ searchParams }: PageProps<"/ad
             <thead>
               <tr>
                 <th className="mono">Product</th>
-                <th className="mono">Wardrobe · Category</th>
+                <th className="mono">Style · Type</th>
                 <th className="mono">Price</th>
                 <th className="mono">Stock</th>
                 <th className="mono">Status</th>
@@ -89,7 +89,7 @@ export default async function AdminProductsPage({ searchParams }: PageProps<"/ad
                     </Link>
                   </td>
                   <td>
-                    {p.wardrobe ?? "—"} · {p.category}
+                    {p.style ?? "No style"}{p.subcategory ? ` · ${p.subcategory}` : ""}
                   </td>
                   <td className="tabular-price">{formatMnt(p.priceMnt)}</td>
                   <td>

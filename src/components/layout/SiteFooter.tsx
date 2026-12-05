@@ -18,13 +18,13 @@ export function SiteFooter() {
         <div className="fcols">
           <div>
             <div className="mono fhead">{t(FOOTER_COPY.shop)}</div>
-            {catalog.wardrobes.map((w) => (
-              <Link key={w.slug} className="lnk" href={`/category/${w.slug}`}>
-                {t(w.name)}
+            {catalog.styles.map((s) => (
+              <Link key={s.slug} className="lnk" href={`/products?style=${s.slug}`}>
+                {s.name}
               </Link>
             ))}
-            <Link className="lnk" href="/category/accessories">
-              {t(FOOTER_COPY.accessories)}
+            <Link className="lnk" href="/products">
+              {t(FOOTER_COPY.shopAll)}
             </Link>
           </div>
           <div>

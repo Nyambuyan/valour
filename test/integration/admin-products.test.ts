@@ -12,7 +12,9 @@ import { setWishlisted, getWishlistProductIds } from "@/services/wishlist.servic
 
 const prisma = getPrismaClient();
 let adminId = "";
-let categoryId = "";
+let styleId = "";
+let subcategoryId = "";
+let otherSubcategoryId = "";
 const created: string[] = [];
 
 function draft(overrides: Partial<AdminProductInput> = {}): AdminProductInput {
@@ -30,8 +32,8 @@ function draft(overrides: Partial<AdminProductInput> = {}): AdminProductInput {
     gender: "UNISEX",
     isNew: true,
     isFeatured: false,
-    categoryId,
-    collectionId: null,
+    styleCategoryId: styleId,
+    subcategoryId,
     dropId: null,
     tagIds: [],
     specs: [{ labelEn: "Material", labelMn: "Материал", valueEn: "Wool", valueMn: "Ноос" }],
@@ -52,7 +54,10 @@ function draft(overrides: Partial<AdminProductInput> = {}): AdminProductInput {
 
 beforeAll(async () => {
   adminId = (await prisma.user.findUniqueOrThrow({ where: { email: "admin@valour.mn" } })).id;
-  categoryId = (await prisma.category.findUniqueOrThrow({ where: { slug: "headwear" } })).id;
+  const street = await prisma.styleCategory.findUniqueOrThrow({ where: { slug: "street" }, include: { subcategories: true } });
+  styleId = street.id;
+  subcategoryId = street.subcategories.find((s) => s.slug === "headwear")!.id;
+  otherSubcategoryId = (await prisma.productSubcategory.findFirstOrThrow({ where: { styleCategory: { slug: "gorpcore" } } })).id;
 });
 
 afterAll(async () => {
@@ -117,6 +122,27 @@ describe("saveAdminProduct — create", () => {
     await expect(saveAdminProduct({ ...draft(), styleCode: input.styleCode }, adminId)).rejects.toThrow(
       new ConflictError("style_code_taken"),
     );
+  });
+});
+
+describe("saveAdminProduct — style and type", () => {
+  it("files the product under its style and type", async () => {
+    const { id } = await saveAdminProduct(draft(), adminId);
+    created.push(id);
+    const p = await prisma.product.findUniqueOrThrow({ where: { id } });
+    expect([p.styleCategoryId, p.subcategoryId]).toEqual([styleId, subcategoryId]);
+  });
+
+  it("rejects a type from another style", async () => {
+    await expect(saveAdminProduct(draft({ subcategoryId: otherSubcategoryId }), adminId)).rejects.toThrow(
+      new ConflictError("subcategory_mismatch"),
+    );
+  });
+
+  it("allows a product with no style yet", async () => {
+    const { id } = await saveAdminProduct(draft({ styleCategoryId: null, subcategoryId: null }), adminId);
+    created.push(id);
+    expect((await prisma.product.findUniqueOrThrow({ where: { id } })).styleCategoryId).toBeNull();
   });
 });
 

@@ -49,7 +49,7 @@ export const metadata: Metadata = {
     template: `%s | ${clientEnv.NEXT_PUBLIC_APP_NAME}`,
   },
   description:
-    "Valour is an Ulaanbaatar store for people who dress with intent — Gorpcore, Old Money and Street wardrobes in small drops. Prices in MNT, pay with QPay & SocialPay.",
+    "Valour is an Ulaanbaatar store for people who dress with intent — styles for men and women, in small drops. Prices in MNT, pay with QPay & SocialPay.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
