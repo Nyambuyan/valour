@@ -5,8 +5,9 @@ import { SESSION_COOKIE_NAME, SESSION_IDLE_TIMEOUT_SECONDS } from "@/constants";
 /**
  * Next.js 16 Request Proxy.
  * - Baseline security headers across customer, admin and API routes.
- * - Sliding sign-in: every page request pushes the session's expiry another
- *   10 minutes out, so only 10 idle minutes sign someone out.
+ * - Sliding sign-in: every page load (and the activity ping sent while someone
+ *   uses a page) pushes the session's expiry another 10 minutes out, so only
+ *   10 idle minutes sign someone out.
  * Authentication and RBAC are still enforced server-side inside pages, layouts
  * and Route Handlers, never solely here.
  */
@@ -25,8 +26,12 @@ const cookieName = secureCookies ? `__Secure-${SESSION_COOKIE_NAME}` : SESSION_C
 async function slideSession(request: NextRequest, response: NextResponse) {
   if (request.method !== "GET" && request.method !== "HEAD") return;
   if (request.nextUrl.pathname.startsWith("/api/auth")) return;
-  // Background link prefetches aren't the person doing anything.
-  if (request.headers.has("next-router-prefetch") || request.headers.has("next-router-segment-prefetch")) return;
+  // Only full page loads (and the page's activity ping) extend the sign-in. In-app
+  // requests from the Next.js router — link prefetches and client navigations — are
+  // skipped: one still in flight with the old cookie could otherwise land after a new
+  // sign-in and put the old cookie back. The proxy doesn't see their rsc / prefetch
+  // headers, but they always carry "next-url"; a normal page load never does.
+  if (request.headers.has("next-url") || request.headers.has("rsc") || request.nextUrl.searchParams.has("_rsc")) return;
   const raw = request.cookies.get(cookieName)?.value;
   const secret = process.env.AUTH_SECRET;
   if (!raw || !secret) return;
