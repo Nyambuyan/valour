@@ -41,6 +41,7 @@ function sizeSkuPart(size: string): string {
 async function resetDatabase() {
   // Children before parents.
   await prisma.$transaction([
+    prisma.rateLimit.deleteMany(),
     prisma.inventoryLog.deleteMany(),
     prisma.couponRedemption.deleteMany(),
     prisma.review.deleteMany(),

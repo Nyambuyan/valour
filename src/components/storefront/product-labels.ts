@@ -30,14 +30,6 @@ export function variantsForColor(product: StorefrontProduct, colorId: string) {
   return product.variants.filter((v) => v.colorId === colorId);
 }
 
-/** Home store grid filter: a style slug (or "all") and a gender (or "all"); "All" pieces count as both genders. */
-export function matchesFilters(product: StorefrontProduct, style: string, gender: string): boolean {
-  if (style !== "all" && product.style?.slug !== style) return false;
-  if (gender === "men") return product.gender === "MEN" || product.gender === "UNISEX";
-  if (gender === "women") return product.gender === "WOMEN" || product.gender === "UNISEX";
-  return true;
-}
-
 /** "12.12 · 20:00 UB" — formatted in Ulaanbaatar time regardless of the visitor's zone. */
 export function formatDropMoment(iso: string): string {
   const parts = new Intl.DateTimeFormat("en-GB", {

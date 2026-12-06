@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { BAG_COPY, CART_COPY, HERO_COPY } from "@/config";
+import { BAG_COPY, CART_COPY, HOME_COPY } from "@/config";
 import { cn, formatMnt } from "@/lib/utils";
 import { toast, useCartStore, useUiStore } from "@/stores";
 import type { CartCouponState } from "@/types";
@@ -25,7 +25,7 @@ const CloseIcon = () => (
  */
 export function BagDrawer() {
   const { t } = useStorefront();
-  const { goToSection } = useStoreActions();
+  const { goTo } = useStoreActions();
   const router = useRouter();
   const isOpen = useUiStore((s) => s.isCartOpen);
   const setCartOpen = useUiStore((s) => s.setCartOpen);
@@ -79,8 +79,8 @@ export function BagDrawer() {
           <p className="serif" style={{ margin: 0, fontSize: 42, lineHeight: 1 }}>
             {t(BAG_COPY.emptyTitle)}
           </p>
-          <button type="button" className="btn" onClick={() => goToSection("shop")}>
-            <span>{t(HERO_COPY.shopNow)}</span>
+          <button type="button" className="btn" onClick={() => goTo("/products")}>
+            <span>{t(HOME_COPY.shopNow)}</span>
           </button>
         </div>
       ) : !cart ? (

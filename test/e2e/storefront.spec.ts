@@ -5,20 +5,29 @@ test.beforeEach(async ({ context, baseURL }) => {
   await useEnglish(context, baseURL!);
 });
 
-test("home page renders styles from the database, without the old drop section", async ({ page }) => {
+test("home page: three style panels, a Featured row and a row per style", async ({ page }) => {
   await page.goto("/");
   // English only: no language switch, and the page says so.
   await expect(page.getByRole("group", { name: /language/i })).toHaveCount(0);
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await expect(page.getByRole("heading", { level: 1, name: "Altitude" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Valour — clothing store in Ulaanbaatar");
   await expect(page.locator("#drop")).toHaveCount(0);
-  const tiles = page.locator("#styles .tile");
-  await expect(tiles.first()).toContainText("Gorpcore");
-  await expect(tiles.nth(1)).toContainText("Old Money");
-  await expect(tiles.nth(2)).toContainText("Street");
+
+  const panels = page.getByRole("region", { name: "Shop by style" }).getByRole("link");
+  await expect(panels).toHaveCount(3);
+  await expect(panels.nth(0)).toContainText("Gorpcore");
+  await expect(panels.nth(1)).toContainText("Old Money");
+  await expect(panels.nth(2)).toHaveAttribute("href", "/products?style=street");
+
+  await expect(page.getByRole("region", { name: "Featured" }).locator(".card").first()).toBeVisible();
+  const gorpcore = page.getByRole("region", { name: "Gorpcore" });
+  await expect(gorpcore.locator(".card")).toHaveCount(4);
+  await gorpcore.getByRole("link", { name: "View all (4)" }).click();
+  await expect(page).toHaveURL(/\/products\?style=gorpcore$/);
+  await expect(page.locator(".snav-title")).toHaveText("Gorpcore");
 });
 
-test("shop navigation: style → gender → type, then add a product to the bag", async ({ page, isMobile }) => {
+test("shop navigation: style → gender → type, then add a product to the bag", async ({ page }) => {
   // Old wardrobe links still land on the right style.
   await page.goto("/category/gorpcore");
   await expect(page).toHaveURL(/\/products\?style=gorpcore$/);
@@ -60,7 +69,8 @@ test("shop navigation: style → gender → type, then add a product to the bag"
   await add.click();
   await expect(page.locator(".vtoast")).toContainText("Alpine Shell Jacket");
 
-  if (!isMobile) await expect(page.getByRole("button", { name: "Bag (1)" }).first()).toBeVisible();
+  // The bag floats at the bottom right on every screen size.
+  await expect(page.locator(".fbag")).toHaveAccessibleName("Bag (1)");
   await page.locator(".vtoast").getByRole("button", { name: "View bag" }).click();
   const bag = page.getByRole("complementary", { name: "Shopping bag" });
   await expect(bag).toContainText("Alpine Shell Jacket");
