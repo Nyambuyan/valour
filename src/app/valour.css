@@ -107,23 +107,35 @@
 
 /* ---------- Home: style hero panels ---------- */
 .shero { display: flex; height: max(560px, calc(100svh - 110px)); background: #0e0e0e; overflow: hidden; }
-.shp { position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; color: #fff; isolation: isolate; transition: flex-grow 1.1s var(--ease-editorial); }
+.shp { position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; color: #fff; isolation: isolate; animation: shp-in 1.3s var(--ease-editorial) both; }
+.shp:nth-child(2) { animation-delay: .12s; }
+.shp:nth-child(3) { animation-delay: .24s; }
+@keyframes shp-in { from { transform: translateY(16%); } to { transform: none; } }
 .shp + .shp { border-left: 1px solid rgba(255, 255, 255, .08); }
 .shp-v0 { background: linear-gradient(170deg, #4a4f52 0%, #1d2022 100%); }
 .shp-v1 { background: linear-gradient(170deg, #3a342c 0%, #151311 100%); }
 .shp-v2 { background: linear-gradient(170deg, #34383f 0%, #121418 100%); }
-.shp-img { object-fit: cover; z-index: -2; transition: transform 1.6s var(--ease-editorial); }
-.shp-shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(0, 0, 0, .08) 0%, rgba(0, 0, 0, .18) 45%, rgba(0, 0, 0, .62) 100%); transition: background-color .8s var(--ease-editorial); }
-.shp-name { position: absolute; left: 20px; right: 20px; top: 50%; transform: translateY(-50%); text-align: center; font-size: clamp(26px, 3vw, 50px); font-weight: 400; font-stretch: 125%; letter-spacing: .14em; text-transform: uppercase; line-height: 1.05; text-shadow: 0 1px 24px rgba(0, 0, 0, .25); }
-.shp-foot { position: absolute; left: 26px; right: 26px; bottom: 26px; display: flex; flex-direction: column; gap: 14px; }
+.shp-img { object-fit: cover; z-index: -2; transition: transform 1.2s var(--ease-editorial), filter .9s var(--ease-editorial); }
+.shp-shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(0, 0, 0, .06) 0%, rgba(0, 0, 0, .14) 45%, rgba(0, 0, 0, .58) 100%); transition: background-color .9s var(--ease-editorial); }
+.shp-mid { position: absolute; left: 16px; right: 16px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; }
+.shp-name { font-size: clamp(26px, 3vw, 50px); font-weight: 400; font-stretch: 125%; letter-spacing: .14em; text-transform: uppercase; line-height: 1.05; text-shadow: 0 1px 24px rgba(0, 0, 0, .25); transition: letter-spacing .9s var(--ease-editorial), color .9s var(--ease-editorial); }
+.shp-cta { position: absolute; top: calc(100% + 16px); padding-bottom: 5px; border-bottom: 1px solid currentColor; font-size: 10px; letter-spacing: .2em; opacity: 0; transform: translateY(8px); transition: opacity .6s var(--ease-editorial), transform .6s var(--ease-editorial); }
+.shp-foot { position: absolute; left: 26px; right: 26px; bottom: 26px; display: flex; flex-direction: column; gap: 14px; transition: opacity .9s var(--ease-editorial); }
 .shp-foot .mono { color: rgba(255, 255, 255, .82); line-height: 1.6; max-width: 360px; }
 .shp-foot .shp-count { color: rgba(255, 255, 255, .55); }
+/* Hover (as in the design): the chosen panel blurs and offers "Shop now";
+   the others turn black-and-white and step back. Widths never change. */
 @media (hover: hover) and (min-width: 761px) {
-  .shero:hover .shp { flex-grow: .85; }
-  .shero .shp:hover { flex-grow: 1.3; }
-  .shp:hover .shp-img { transform: scale(1.04); }
-  .shp:hover .shp-shade { background-color: rgba(0, 0, 0, .08); }
+  .shp:hover .shp-img { filter: blur(9px); transform: scale(1.08); }
+  .shp:hover .shp-shade { background-color: rgba(0, 0, 0, .1); }
+  .shp:hover .shp-name { letter-spacing: .17em; }
+  .shp:hover .shp-cta { opacity: 1; transform: none; }
+  .shero:hover .shp:not(:hover) .shp-img { filter: grayscale(1) brightness(.62); }
+  .shero:hover .shp:not(:hover) .shp-name { color: rgba(255, 255, 255, .6); }
+  .shero:hover .shp:not(:hover) .shp-foot { opacity: .7; }
 }
+.shp:focus-visible .shp-cta { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .shp { animation: none; } }
 .shp:focus-visible { outline-offset: -4px; outline-color: #fff; }
 @media (max-width: 760px) {
   .shero { flex-direction: column; height: auto; }

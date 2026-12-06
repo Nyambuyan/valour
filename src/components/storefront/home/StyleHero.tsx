@@ -27,7 +27,12 @@ export function StyleHero() {
             <Image className="shp-img" src={s.imageUrl} alt="" fill priority={i < 3} sizes={`(max-width: 760px) 100vw, ${Math.ceil(100 / styles.length)}vw`} />
           ) : null}
           <span className="shp-shade" aria-hidden="true" />
-          <span className="shp-name">{s.name}</span>
+          <span className="shp-mid">
+            <span className="shp-name">{s.name}</span>
+            <span className="shp-cta cap" aria-hidden="true">
+              {t(HOME_COPY.shopNow)}
+            </span>
+          </span>
           <span className="shp-foot">
             <span className="mono">
               {String(i + 1).padStart(2, "0")}
