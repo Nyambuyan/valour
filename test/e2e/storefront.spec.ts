@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { useEnglish } from "./helpers";
 
 test.beforeEach(async ({ context, baseURL }) => {
@@ -24,29 +24,52 @@ test("home page: three style panels, a Featured row and a row per style", async 
   await expect(gorpcore.locator(".card")).toHaveCount(4);
   await gorpcore.getByRole("link", { name: "View all (4)" }).click();
   await expect(page).toHaveURL(/\/products\?style=gorpcore$/);
-  await expect(page.locator(".snav-title")).toHaveText("Gorpcore");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Gorpcore (4)");
 });
 
-test("shop navigation: style → gender → type, then add a product to the bag", async ({ page }) => {
+/** The filter sidebar on desktop; on phones, the full-screen Filters panel (opened first). */
+async function openFilters(page: Page, isMobile: boolean) {
+  if (!isMobile) return page.locator("#listing-sidebar");
+  await page.getByRole("button", { name: /^Filters/ }).click();
+  return page.getByRole("dialog", { name: "Filters" });
+}
+
+async function closeFilters(page: Page, isMobile: boolean) {
+  if (isMobile) await page.getByRole("button", { name: /^Show results/ }).click();
+}
+
+test("shop navigation: style → gender → type, then add a product to the bag", async ({ page, isMobile }) => {
   // Old wardrobe links still land on the right style.
   await page.goto("/category/gorpcore");
   await expect(page).toHaveURL(/\/products\?style=gorpcore$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Gorpcore" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Gorpcore (4)");
   await expect(page.locator(".pgrid .card")).toHaveCount(4);
 
-  const nav = page.locator(".snav");
-  await nav.getByRole("group", { name: "Style category" }).getByRole("button", { name: "Old Money" }).click();
+  const filters = await openFilters(page, isMobile);
+  await filters.getByRole("button", { name: "Old Money", exact: true }).click();
   await expect(page).toHaveURL(/style=old-money/);
-  await expect(page.locator(".snav-title")).toHaveText("Old Money");
-  await expect(page.locator(".pgrid .card")).toHaveCount(4);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Old Money (4)");
 
-  await nav.getByRole("group", { name: "Gender" }).getByRole("button", { name: "Women" }).click();
+  await filters.getByRole("radio", { name: "Women" }).click();
   await expect(page).toHaveURL(/style=old-money&gender=women/);
-  await expect(page.locator(".pgrid .card")).toHaveCount(3); // the skirt + two pieces for everyone
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Old Money (3)"); // the skirt + two pieces for everyone
 
-  await nav.getByRole("group", { name: "Product type" }).getByRole("button", { name: "Skirts" }).click();
+  await filters.getByRole("group", { name: "Product type" }).getByRole("button", { name: "Skirts" }).click();
   await expect(page).toHaveURL(/style=old-money&gender=women&type=skirts/);
+  await closeFilters(page, isMobile);
   await expect(page.locator(".pgrid .card")).toHaveCount(1);
+
+  // On phones the style's types also sit in a row under the title.
+  if (isMobile) {
+    await page.locator(".lchips").getByRole("button", { name: "Knitwear" }).click();
+    await expect(page).toHaveURL(/type=knitwear/);
+  } else {
+    // "Hide filters" gives the grid the full width.
+    await page.getByRole("button", { name: "Hide filters" }).click();
+    await expect(page.locator("#listing-sidebar")).toBeHidden();
+    await page.getByRole("button", { name: "Show filters" }).click();
+    await expect(page.locator("#listing-sidebar")).toBeVisible();
+  }
 
   // A type that matches nothing shows the empty state.
   await page.goto("/products?style=old-money&gender=men&type=skirts");
@@ -92,7 +115,7 @@ test("unknown products show the not-found page; unknown styles fall back to ever
   await page.goto("/products/does-not-exist");
   await expect(page.getByText(/not found|could not be found/i).first()).toBeVisible();
   await page.goto("/products?style=does-not-exist");
-  await expect(page.getByRole("heading", { level: 1, name: "Everything" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("All products (12)");
   await expect(page.locator(".pgrid .card")).toHaveCount(12);
 });
 

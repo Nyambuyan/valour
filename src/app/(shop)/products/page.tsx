@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { ProductListing } from "@/components/catalog/ProductListing";
-import { LISTING_COPY } from "@/config";
 import { getRequestLocale } from "@/config/locale.server";
 import { parseListParams } from "@/lib/catalog/list-params";
 import { getActiveStyles, listProducts } from "@/services";
@@ -39,16 +38,6 @@ export default async function ShopPage({ searchParams }: PageProps<"/products">)
       params={params}
       result={result}
       styles={styles}
-      header={{
-        eyebrow: LISTING_COPY.allEyebrow[locale],
-        title: style?.name ?? LISTING_COPY.allTitle[locale],
-        lede: style ? style.description : LISTING_COPY.allLede[locale],
-        crumbs: [
-          { href: "/", label: LISTING_COPY.breadcrumbHome[locale] },
-          { href: "/products", label: LISTING_COPY.breadcrumbStore[locale] },
-          ...(style ? [{ href: `/products?style=${style.slug}`, label: style.name }] : []),
-        ],
-      }}
     />
   );
 }

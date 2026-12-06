@@ -180,14 +180,18 @@ export const BAG_COPY = {
 
 export const LISTING_COPY = {
   allEyebrow: t("(—) The store", "(—) Дэлгүүр"),
-  allTitle: t("Everything", "Бүх бараа"),
+  allTitle: t("All products", "Бүх бараа"),
   allLede: t(
     "Every piece in the store — ready stock and pre-order.",
     "Дэлгүүрийн бүх бараа — бэлэн болон урьдчилсан захиалга.",
   ),
   results: t("pieces", "бараа"),
   filters: t("Filters", "Шүүлтүүр"),
-  hideFilters: t("Hide filters", "Шүүлтүүр хаах"),
+  hideFilters: t("Hide filters", "Шүүлтүүр нуух"),
+  showFilters: t("Show filters", "Шүүлтүүр харуулах"),
+  sortBy: t("Sort by", "Эрэмбэлэх"),
+  showResults: t("Show results", "Үр дүнг харах"),
+  close: t("Close", "Хаах"),
   clear: t("Clear all", "Бүгдийг арилгах"),
   sort: t("Sort", "Эрэмбэ"),
   size: t("Size", "Хэмжээ"),
