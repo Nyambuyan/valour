@@ -110,8 +110,8 @@ test("an admin manages styles and types, and the shop navigation follows", async
   await expect(styles.nth(count - 2)).toContainText(styleName);
 
   await page.goto(`/products?style=coast-${stamp}`);
-  await expect(page.locator(".snav-title")).toHaveText(styleName);
-  await expect(page.getByRole("group", { name: "Product type" }).getByRole("button", { name: "Linen Shirt" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(`${styleName} (0)`);
+  await expect(page.locator("#listing-sidebar").getByRole("group", { name: "Product type" }).getByRole("button", { name: "Linen Shirt" })).toBeVisible();
   await expect(page.getByText("Nothing matches those filters.")).toBeVisible();
 
   // Hidden styles leave the shop navigation.
@@ -119,7 +119,7 @@ test("an admin manages styles and types, and the shop navigation follows", async
   await card.locator(".adm-style-head").getByRole("button", { name: "Hide", exact: true }).click();
   await expect(card).toContainText("Hidden");
   await page.goto("/products");
-  await expect(page.getByRole("group", { name: "Style category" }).getByRole("button", { name: styleName })).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "Style category" }).getByRole("button", { name: styleName })).toHaveCount(0);
 
   // Delete it again.
   await page.goto("/admin/styles");
