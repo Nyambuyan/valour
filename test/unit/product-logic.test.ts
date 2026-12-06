@@ -4,7 +4,6 @@ import {
   genderLabel,
   formatDropMoment,
   isSoldOut,
-  matchesFilters,
   productMeta,
   variantsForColor,
 } from "@/components/storefront/product-labels";
@@ -59,28 +58,6 @@ describe("formatMnt", () => {
     expect(() => formatMnt(-1)).toThrow(RangeError);
     expect(() => formatMnt(Number.NaN)).toThrow(RangeError);
     expect(() => formatMnt(Number.POSITIVE_INFINITY)).toThrow(RangeError);
-  });
-});
-
-describe("matchesFilters (home store grid)", () => {
-  const unisex = product();
-  const men = product({ gender: "MEN" });
-  const women = product({ gender: "WOMEN" });
-
-  it("puts “All” pieces under both Men and Women", () => {
-    expect(matchesFilters(unisex, "all", "men")).toBe(true);
-    expect(matchesFilters(unisex, "all", "women")).toBe(true);
-  });
-
-  it("keeps men's and women's pieces apart", () => {
-    expect(matchesFilters(men, "all", "women")).toBe(false);
-    expect(matchesFilters(women, "all", "men")).toBe(false);
-  });
-
-  it("filters by style", () => {
-    expect(matchesFilters(unisex, "street", "all")).toBe(true);
-    expect(matchesFilters(unisex, "gorpcore", "all")).toBe(false);
-    expect(matchesFilters(product({ style: null }), "street", "all")).toBe(false);
   });
 });
 

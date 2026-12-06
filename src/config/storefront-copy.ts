@@ -24,46 +24,18 @@ export const HEADER_COPY = {
   bag: t("Bag", "Сагс"),
 } satisfies Copy;
 
-export const HERO_COPY = {
-  ariaLabel: t("New drop", "Шинэ drop"),
-  kicker: t("New drop", "Шинэ drop"),
-  tagline: t(
-    "Built for the mountain, worn in the city.",
-    "Ууланд зориулж бүтээсэн, хотод өмсөхөд төгс.",
-  ),
-  shopNow: t("Shop now", "Худалдан авах"),
-  explore: t("Explore the store", "Дэлгүүрээр аялах"),
-  locationLine1: t("Ulaanbaatar, MN", "Улаанбаатар, MN"),
-  locationLine2: t("Alt. 1,350 m", "Өндөр 1,350 м"),
-} satisfies Copy;
-
-export const STYLE_TILES_COPY = {
-  eyebrow: t("(01) — Shop by style", "(01) — Хэв маягаар"),
-  titleA: t("Many ways to dress.", "Хувцаслах олон арга."),
-  titleB: t("One name.", "Нэг нэр."),
-  body: t(
-    "Shop by the way you dress. Every style carries men’s and women’s pieces — edited down, not endless racks.",
-    "Өөрийн хувцаслалтын хэв маягаар сонгоорой.",
-  ),
+export const HOME_COPY = {
+  heroLabel: t("Shop by style", "Хэв маягаар"),
   pieces: t("pieces", "бараа"),
-  men: t("Men", "Эрэгтэй"),
-  women: t("Women", "Эмэгтэй"),
-} satisfies Copy;
-
-export const STORE_COPY = {
-  eyebrow: t("(02) — The store", "(02) — Дэлгүүр"),
-  title: t("The Store", "Дэлгүүр"),
-  styleGroup: t("Style", "Хэв маяг"),
-  genderGroup: t("Men or women", "Хүйс"),
-  all: t("All", "Бүгд"),
-  men: t("Men", "Эрэгтэй"),
-  women: t("Women", "Эмэгтэй"),
-  emptyTitle: t("Nothing here yet.", "Одоохондоо бараа алга."),
-  emptyBody: t("The next drop lands", "Дараагийн drop ирэх өдөр"),
+  featured: t("Featured", "Онцлох"),
+  viewAll: t("View all", "Бүгдийг үзэх"),
+  previous: t("Previous", "Өмнөх"),
+  next: t("Next", "Дараах"),
+  shopNow: t("Shop now", "Худалдан авах"),
 } satisfies Copy;
 
 export const ABOUT_COPY = {
-  eyebrow: t("(03) — About the store", "(03) — Бидний тухай"),
+  eyebrow: t("About the store", "Бидний тухай"),
   title: t(
     "Valour is an Ulaanbaatar store for people who dress with intent.",
     "Valour бол зорилготойгоор хувцасладаг хүмүүст зориулсан Улаанбаатарын дэлгүүр.",
@@ -95,7 +67,7 @@ export const ABOUT_COPY = {
 } satisfies Copy;
 
 export const FAQ_COPY = {
-  eyebrow: t("(04) — Terms & FAQ", "(04) — Нөхцөл ба түгээмэл асуулт"),
+  eyebrow: t("Terms & FAQ", "Нөхцөл ба түгээмэл асуулт"),
   preorderQ: t("When does a pre-order arrive?", "Урьдчилсан захиалга хэзээ ирэх вэ?"),
   preorderA: t(
     "Pre-orders arrive in 7–10 days. Ready-stock pieces are ready the next day.",
