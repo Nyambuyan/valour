@@ -50,6 +50,9 @@ export const metadata: Metadata = {
   },
   description:
     "Valour is an Ulaanbaatar store for people who dress with intent — styles for men and women, in small drops. Prices in MNT, pay with QPay & SocialPay.",
+  // Site name Google and link previews show (instead of the bare domain).
+  applicationName: "VALOUR",
+  openGraph: { siteName: "VALOUR", type: "website", locale: "en_US" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

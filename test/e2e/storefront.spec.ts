@@ -181,3 +181,13 @@ test("robots.txt and sitemap.xml point Google at the shop, not private pages", a
   expect(sitemap).toContain("/products?style=old-money</loc>");
   expect(sitemap).not.toContain("/admin");
 });
+
+test("home page tells search engines the site name and logo", async ({ page, request }) => {
+  await page.goto("/");
+  const data = JSON.parse((await page.locator('script[type="application/ld+json"]').first().textContent()) ?? "[]");
+  expect(data.find((d: { "@type": string }) => d["@type"] === "WebSite").name).toBe("VALOUR");
+  const org = data.find((d: { "@type": string }) => d["@type"] === "Organization");
+  expect(org.logo).toMatch(/\/images\/valour\/logo-wordmark\.png$/);
+  expect((await request.get(new URL(org.logo).pathname)).status()).toBe(200);
+  await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute("content", "VALOUR");
+});
