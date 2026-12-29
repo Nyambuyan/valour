@@ -59,6 +59,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      // New pages open at the top at once instead of smooth-scrolling there.
+      data-scroll-behavior="smooth"
       className={`${archivo.variable} ${dmMono.variable} ${instrumentSerif.variable} ${geistCyrillic.variable} h-full`}
     >
       <body className="min-h-full antialiased">

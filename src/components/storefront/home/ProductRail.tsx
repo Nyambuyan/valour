@@ -33,7 +33,10 @@ export function ProductRail({ id, title, products, viewAll }: ProductRailProps) 
   const measure = useCallback(() => {
     const el = railRef.current;
     if (!el) return;
-    setEdges({ start: el.scrollLeft <= 2, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 2 });
+    const start = el.scrollLeft <= 2;
+    const end = el.scrollLeft + el.clientWidth >= el.scrollWidth - 2;
+    // Same object while nothing changed, so swiping doesn't re-render the cards.
+    setEdges((prev) => (prev.start === start && prev.end === end ? prev : { start, end }));
   }, []);
 
   useEffect(() => {

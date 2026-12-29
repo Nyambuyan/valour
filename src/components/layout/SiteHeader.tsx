@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { AUTH_COPY, HEADER_COPY, SEARCH_COPY, WISHLIST_COPY } from "@/config";
 import { useMounted } from "@/hooks";
 import { cn } from "@/lib/utils";
@@ -10,6 +10,12 @@ import { useCartStore, useUiStore } from "@/stores";
 import { useStorefront } from "@/components/storefront/StorefrontProvider";
 import { useStoreActions } from "@/components/storefront/useStoreActions";
 import { useWishlist } from "@/components/storefront/WishlistProvider";
+
+/** Always shown this close to the top of the page (px). */
+const SHOW_ABOVE = 180;
+/** Travel in one direction before the header hides / comes back (px). */
+const HIDE_AFTER = 12;
+const SHOW_AFTER = 24;
 
 /**
  * Sticky header: burger · centred logo · search, account, wishlist + bag. Turns frosted after 24px
@@ -30,23 +36,51 @@ export function SiteHeader() {
 
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
-  const lastY = useRef(0);
 
   useEffect(() => {
-    lastY.current = window.scrollY;
-    const onScroll = () => {
-      const y = window.scrollY;
-      const dy = y - lastY.current;
-      lastY.current = y;
+    // Phones bounce past both ends of the page and jitter during a fast flick,
+    // so positions are clamped to the page and the header only reacts after the
+    // finger has clearly travelled one way (measured from the last turn).
+    const position = () =>
+      Math.min(Math.max(window.scrollY, 0), Math.max(0, document.documentElement.scrollHeight - window.innerHeight));
+    let last = position();
+    let turn = last;
+    let goingDown = false;
+    let frame = 0;
+
+    const read = () => {
+      frame = 0;
+      const y = position();
+      if (y !== last) {
+        const down = y > last;
+        if (down !== goingDown) {
+          goingDown = down;
+          turn = last;
+        }
+        last = y;
+      }
       setScrolled(y > 24);
-      setHidden((prev) =>
-        y < 180 ? false : dy > 4 ? true : dy < -4 ? false : prev,
-      );
+      if (y < SHOW_ABOVE) setHidden(false);
+      else if (goingDown && y - turn > HIDE_AFTER) setHidden(true);
+      else if (!goingDown && turn - y > SHOW_AFTER) setHidden(false);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(read);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+    };
   }, []);
+
+  // Bars that stick under the header (shop title and filters) follow it.
+  const isHidden = hidden && !isMenuOpen;
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-header-hidden", isHidden);
+    return () => document.documentElement.removeAttribute("data-header-hidden");
+  }, [isHidden]);
 
   return (
     <>
@@ -54,7 +88,7 @@ export function SiteHeader() {
         className={cn(
           "hdr",
           scrolled && "is-scrolled",
-          hidden && !isMenuOpen && "is-hidden",
+          isHidden && "is-hidden",
           isMenuOpen && "is-menu",
         )}
       >

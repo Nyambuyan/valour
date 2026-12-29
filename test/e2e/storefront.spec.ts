@@ -191,3 +191,44 @@ test("home page tells search engines the site name and logo", async ({ page, req
   expect((await request.get(new URL(org.logo).pathname)).status()).toBe(200);
   await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute("content", "VALOUR");
 });
+
+test("scrolling: product rows only move sideways, and the header hides and returns cleanly", async ({ page }) => {
+  await page.goto("/");
+  // A row must not scroll up/down inside itself, only left/right.
+  const row = await page.locator(".rail").first().evaluate((el) => {
+    const { overflowY, overflowX } = getComputedStyle(el);
+    return { overflowY, overflowX };
+  });
+  expect(row).toEqual({ overflowY: "hidden", overflowX: "auto" });
+
+  const header = page.locator("header.hdr");
+  const scrollTo = (y: number) => page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
+  await scrollTo(900);
+  await expect(header).toHaveClass(/is-hidden/);
+  // A tiny wobble the other way doesn't bring it back; a real scroll up does.
+  await scrollTo(892);
+  await page.waitForTimeout(150);
+  await expect(header).toHaveClass(/is-hidden/);
+  await scrollTo(800);
+  await expect(header).not.toHaveClass(/is-hidden/);
+
+  // In the shop, the title bar sits right under the header instead of behind it.
+  await page.goto("/products");
+  await expect(page.locator(".pgrid .card")).toHaveCount(12);
+  // From the top again if the page wasn't interactive yet.
+  await expect(async () => {
+    await scrollTo(0);
+    await page.waitForTimeout(100);
+    await scrollTo(600);
+    await expect(header).toHaveClass(/is-hidden/, { timeout: 500 });
+  }).toPass();
+  await scrollTo(450);
+  await expect(header).not.toHaveClass(/is-hidden/);
+  await expect
+    .poll(async () => {
+      const h = (await header.boundingBox())!;
+      const bar = (await page.locator(".lhead").boundingBox())!;
+      return Math.round(bar.y - (h.y + h.height));
+    })
+    .toBeGreaterThanOrEqual(-2);
+});
