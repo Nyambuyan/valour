@@ -232,3 +232,33 @@ test("scrolling: product rows only move sideways, and the header hides and retur
     })
     .toBeGreaterThanOrEqual(-2);
 });
+
+test("clothes stay still when the page is scrolled with the mouse over them", async ({ page, isMobile }) => {
+  test.skip(isMobile, "mouse only");
+  await page.goto("/");
+  const row = page.locator(".rail").first();
+  await row.scrollIntoViewIfNeeded();
+  const garment = row.locator(".st").first();
+  await garment.hover();
+  const state = () =>
+    row.evaluate((el) => {
+      const st = el.querySelector(".st")!;
+      const card = el.querySelector(".cm")!;
+      return {
+        // Position inside its card, so scrolling the page itself doesn't count.
+        inCard: Math.round(st.getBoundingClientRect().top - card.getBoundingClientRect().top),
+        height: Math.round(st.getBoundingClientRect().height),
+        rowX: el.scrollLeft,
+        rowY: el.scrollTop,
+      };
+    });
+  const before = await state();
+  const y = await page.evaluate(() => window.scrollY);
+  for (const dy of [60, 60, -40, 60]) {
+    await page.mouse.wheel(0, dy);
+    await page.waitForTimeout(200);
+    expect(await state()).toEqual(before);
+  }
+  // The page took the scroll, not the row.
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(y);
+});

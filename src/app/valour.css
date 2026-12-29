@@ -207,14 +207,14 @@
 .card { position: relative; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .cm { position: relative; aspect-ratio: 4 / 5; border-radius: 3px; overflow: hidden; background: radial-gradient(95% 80% at 50% 38%, #fff 0%, #f0f0ee 50%, #e2e2df 100%); }
 .copen { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.st { position: absolute; inset: 8% 9% 13%; transition: transform 1.2s var(--ease-editorial); }
+.st { position: absolute; inset: 8% 9% 13%; }
 .st img, .mpc img, .qstage img {
   object-fit: contain; opacity: 0; filter: drop-shadow(0 22px 18px rgba(0, 0, 0, .15));
   transition: opacity .8s var(--ease-editorial), transform 1.1s var(--ease-editorial);
 }
 .st img.on, .mpc img.on, .qstage img.on { opacity: 1; transform: none; }
-/* Only with a mouse: on touch, :hover sticks to whatever the finger scrolls over. */
-@media (hover: hover) { .card:hover .st { transform: translateY(-12px) scale(1.045); } }
+/* The garment itself never moves on hover: while scrolling, every card passing
+   under the cursor (or finger) would lift and drop. */
 .badge {
   position: absolute; top: 12px; left: 12px; height: 24px; padding: 0 11px; border-radius: 99px; background: #fff;
   display: flex; align-items: center; font-size: 9px; font-weight: 600; font-stretch: 125%; letter-spacing: .14em;
@@ -230,6 +230,8 @@
 .qa.many { padding-left: 5px; justify-content: space-between; }
 .qa.many b { display: none; }
 .card:hover .qa, .card:focus-within .qa { transform: none; opacity: 1; }
+/* Wait for the cursor to rest, so the bar doesn't pop up on cards scrolling past. */
+.card:hover .qa { transition-delay: .18s; }
 .qz { min-width: 34px; height: 32px; padding: 0 9px; border-radius: 99px; font-size: 10px; font-weight: 600; transition: background-color .45s var(--ease-editorial), color .45s; }
 .vl .qz:hover { background: var(--accent-solid); color: var(--accent-contrast); }
 .qz:disabled { opacity: .3; cursor: not-allowed; text-decoration: line-through; }
